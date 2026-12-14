@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materiales/sillon.tres" id="m_sillon"]
+[ext_resource type="Material" path="res://materiales/mesa_plegable.tres" id="m_mesa"]
+[ext_resource type="Material" path="res://materiales/metal.tres" id="m_metal"]
+[ext_resource type="Material" path="res://materiales/parrilla.tres" id="m_parrilla"]
+[ext_resource type="Material" path="res://materiales/cooler.tres" id="m_cooler"]
+[ext_resource type="Material" path="res://materiales/cooler_tapa.tres" id="m_cooler_tapa"]
+
+[node name="Mobiliario" type="Node3D"]
+
+[node name="Sillon_Viejo" type="CSGCombiner3D" parent="."]
+position = Vector3(-4.3, 0, 4.5)
+rotation = Vector3(0, -0.5, 0)
+use_collision = true
+
+[node name="Asiento" type="CSGBox3D" parent="Sillon_Viejo"]
+position = Vector3(0, 0.225, 0)
+size = Vector3(2, 0.45, 0.9)
+material = ExtResource("m_sillon")
+
+[node name="Respaldo" type="CSGBox3D" parent="Sillon_Viejo"]
+position = Vector3(0, 0.725, 0.325)
+size = Vector3(2, 0.55, 0.25)
+material = ExtResource("m_sillon")
+
+[node name="Brazo_Izq" type="CSGBox3D" parent="Sillon_Viejo"]
+position = Vector3(-0.89, 0.325, 0)
+size = Vector3(0.22, 0.65, 0.9)
+material = ExtResource("m_sillon")
+
+[node name="Brazo_Der" type="CSGBox3D" parent="Sillon_Viejo"]
+position = Vector3(0.89, 0.325, 0)
+size = Vector3(0.22, 0.65, 0.9)
+material = ExtResource("m_sillon")
+
+[node name="Mesa_Plegable" type="CSGCombiner3D" parent="."]
+position = Vector3(3.4, 0, 6.5)
+use_collision = true
+
+[node name="Cubierta" type="CSGBox3D" parent="Mesa_Plegable"]
+position = Vector3(0, 0.74, 0)
+size = Vector3(1.8, 0.05, 0.75)
+material = ExtResource("m_mesa")
+
+[node name="Pata_1" type="CSGBox3D" parent="Mesa_Plegable"]
+position = Vector3(0.8, 0.36, 0.32)
+size = Vector3(0.04, 0.72, 0.04)
+material = ExtResource("m_metal")
+
+[node name="Pata_2" type="CSGBox3D" parent="Mesa_Plegable"]
+position = Vector3(-0.8, 0.36, 0.32)
+size = Vector3(0.04, 0.72, 0.04)
+material = ExtResource("m_metal")
+
+[node name="Pata_3" type="CSGBox3D" parent="Mesa_Plegable"]
+position = Vector3(0.8, 0.36, -0.32)
+size = Vector3(0.04, 0.72, 0.04)
+material = ExtResource("m_metal")
+
+[node name="Pata_4" type="CSGBox3D" parent="Mesa_Plegable"]
+position = Vector3(-0.8, 0.36, -0.32)
+size = Vector3(0.04, 0.72, 0.04)
+material = ExtResource("m_metal")
+
+[node name="Cooler" type="CSGCombiner3D" parent="."]
+position = Vector3(2.05, 0, 6.6)
+use_collision = true
+
+[node name="Cuerpo" type="CSGBox3D" parent="Cooler"]
+position = Vector3(0, 0.19, 0)
+size = Vector3(0.6, 0.38, 0.4)
+material = ExtResource("m_cooler")
+
+[node name="Tapa" type="CSGBox3D" parent="Cooler"]
+position = Vector3(0, 0.41, 0)
+size = Vector3(0.62, 0.06, 0.42)
+material = ExtResource("m_cooler_tapa")
+
+[node name="Parrilla" type="CSGCombiner3D" parent="."]
+position = Vector3(4.3, 0, 10.5)
+use_collision = true
+
+[node name="Olla" type="CSGCylinder3D" parent="Parrilla"]
+position = Vector3(0, 0.75, 0)
+radius = 0.32
+height = 0.4
+sides = 10
+material = ExtResource("m_parrilla")
+
+[node name="Tapa" type="CSGSphere3D" parent="Parrilla"]
+position = Vector3(0, 0.95, 0)
+radius = 0.32
+radial_segments = 10
+rings = 5
+material = ExtResource("m_parrilla")
+
+[node name="Pata_1" type="CSGCylinder3D" parent="Parrilla"]
+position = Vector3(0.22, 0.3, 0)
+radius = 0.02
+height = 0.6
+sides = 4
+material = ExtResource("m_metal")
+
+[node name="Pata_2" type="CSGCylinder3D" parent="Parrilla"]
+position = Vector3(-0.11, 0.3, 0.19)
+radius = 0.02
+height = 0.6
+sides = 4
+material = ExtResource("m_metal")
+
+[node name="Pata_3" type="CSGCylinder3D" parent="Parrilla"]
+position = Vector3(-0.11, 0.3, -0.19)
+radius = 0.02
+height = 0.6
+sides = 4
+material = ExtResource("m_metal")

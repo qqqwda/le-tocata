@@ -1,0 +1,455 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materiales/botella_verde.tres" id="m_verde"]
+[ext_resource type="Material" path="res://materiales/botella_cafe.tres" id="m_cafe"]
+[ext_resource type="Material" path="res://materiales/silla_plastico.tres" id="m_silla"]
+[ext_resource type="Material" path="res://materiales/caja_cerveza.tres" id="m_caja"]
+[ext_resource type="Material" path="res://materiales/bolsa_basura.tres" id="m_bolsa"]
+[ext_resource type="Material" path="res://materiales/afiche_1.tres" id="m_af1"]
+[ext_resource type="Material" path="res://materiales/afiche_2.tres" id="m_af2"]
+[ext_resource type="Material" path="res://materiales/afiche_3.tres" id="m_af3"]
+[ext_resource type="Material" path="res://materiales/tela_escenario.tres" id="m_tela"]
+[ext_resource type="Material" path="res://materiales/mueble_cocina.tres" id="m_mueble"]
+[ext_resource type="Material" path="res://materiales/mesa_plegable.tres" id="m_mesa"]
+[ext_resource type="Material" path="res://materiales/metal.tres" id="m_metal"]
+[ext_resource type="Material" path="res://materiales/luz_fria.tres" id="m_fria"]
+
+[ext_resource type="Material" path="res://materiales/flyers/flyer_01_cables_pelaos.tres" id="f01"]
+[ext_resource type="Material" path="res://materiales/flyers/flyer_02_tocata_patio.tres" id="f02"]
+[ext_resource type="Material" path="res://materiales/flyers/flyer_03_jauria.tres" id="f03"]
+[ext_resource type="Material" path="res://materiales/flyers/flyer_04_vecinos_furiosos.tres" id="f04"]
+[ext_resource type="Material" path="res://materiales/flyers/flyer_05_patio_ruido.tres" id="f05"]
+[ext_resource type="Material" path="res://materiales/flyers/flyer_06_perro_perdido.tres" id="f06"]
+[ext_resource type="Material" path="res://materiales/flyers/flyer_07_baterista.tres" id="f07"]
+[ext_resource type="Material" path="res://materiales/flyers/flyer_09_tocata_hoy.tres" id="f09"]
+[ext_resource type="Material" path="res://materiales/flyers/flyer_10_junta_vecinos.tres" id="f10"]
+
+[sub_resource type="QuadMesh" id="flyer_grande"]
+size = Vector2(0.42, 0.58)
+
+[sub_resource type="QuadMesh" id="flyer_chico"]
+size = Vector2(0.28, 0.385)
+
+[sub_resource type="CylinderMesh" id="malla_botella"]
+top_radius = 0.014
+bottom_radius = 0.035
+height = 0.26
+radial_segments = 6
+rings = 1
+
+[node name="Detalles" type="Node3D"]
+
+[node name="Botellas" type="Node3D" parent="."]
+
+[node name="Botella_1" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(3, 0.895, 6.4)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Botella_2" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(3.12, 0.895, 6.62)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_cafe")
+
+[node name="Botella_3" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(3.55, 0.895, 6.35)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Botella_4" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(3.7, 0.895, 6.62)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Botella_5" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(3.86, 0.895, 6.42)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_cafe")
+
+[node name="Botella_6" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(2.8, 0.895, 6.7)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_cafe")
+
+[node name="Botella_7" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(-1.55, 0.53, 1.62)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Botella_8" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(1.55, 0.53, 1.75)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_cafe")
+
+[node name="Botella_9" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(-2.3, 0.53, 0.3)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_cafe")
+
+[node name="Botella_10" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(-0.8, 0.15, 5.4)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Botella_11" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(1.9, 0.15, 9.2)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_cafe")
+
+[node name="Botella_12" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(-3.4, 0.15, 5.6)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Botella_13" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(1.85, 1.29, -3)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Botella_14" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(2.15, 1.29, -3.15)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_cafe")
+
+[node name="Botella_Tirada_1" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(3.3, 0.795, 6.72)
+rotation = Vector3(0, 0.4, 1.571)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Botella_Tirada_2" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(0.3, 0.05, 6)
+rotation = Vector3(0, 1.2, 1.571)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_cafe")
+
+[node name="Botella_Tirada_3" type="MeshInstance3D" parent="Botellas"]
+position = Vector3(-1.9, 0.05, 9.6)
+rotation = Vector3(0, 2.4, 1.571)
+mesh = SubResource("malla_botella")
+material_override = ExtResource("m_verde")
+
+[node name="Sillas" type="Node3D" parent="."]
+
+[node name="Silla_1" type="CSGCombiner3D" parent="Sillas"]
+position = Vector3(-1.6, 0, 6.8)
+rotation = Vector3(0, 0.15, 0)
+use_collision = true
+
+[node name="Asiento" type="CSGBox3D" parent="Sillas/Silla_1"]
+position = Vector3(0, 0.44, 0)
+size = Vector3(0.46, 0.04, 0.42)
+material = ExtResource("m_silla")
+
+[node name="Respaldo" type="CSGBox3D" parent="Sillas/Silla_1"]
+position = Vector3(0, 0.68, 0.22)
+rotation = Vector3(-0.15, 0, 0)
+size = Vector3(0.46, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_1" type="CSGBox3D" parent="Sillas/Silla_1"]
+position = Vector3(0.19, 0.21, 0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_2" type="CSGBox3D" parent="Sillas/Silla_1"]
+position = Vector3(-0.19, 0.21, 0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_3" type="CSGBox3D" parent="Sillas/Silla_1"]
+position = Vector3(0.19, 0.21, -0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_4" type="CSGBox3D" parent="Sillas/Silla_1"]
+position = Vector3(-0.19, 0.21, -0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Silla_2" type="CSGCombiner3D" parent="Sillas"]
+position = Vector3(0.5, 0, 7.7)
+rotation = Vector3(0, -0.1, 0)
+use_collision = true
+
+[node name="Asiento" type="CSGBox3D" parent="Sillas/Silla_2"]
+position = Vector3(0, 0.44, 0)
+size = Vector3(0.46, 0.04, 0.42)
+material = ExtResource("m_silla")
+
+[node name="Respaldo" type="CSGBox3D" parent="Sillas/Silla_2"]
+position = Vector3(0, 0.68, 0.22)
+rotation = Vector3(-0.15, 0, 0)
+size = Vector3(0.46, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_1" type="CSGBox3D" parent="Sillas/Silla_2"]
+position = Vector3(0.19, 0.21, 0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_2" type="CSGBox3D" parent="Sillas/Silla_2"]
+position = Vector3(-0.19, 0.21, 0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_3" type="CSGBox3D" parent="Sillas/Silla_2"]
+position = Vector3(0.19, 0.21, -0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_4" type="CSGBox3D" parent="Sillas/Silla_2"]
+position = Vector3(-0.19, 0.21, -0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Silla_3" type="CSGCombiner3D" parent="Sillas"]
+position = Vector3(-2.9, 0, 8.4)
+rotation = Vector3(0, 0.5, 0)
+use_collision = true
+
+[node name="Asiento" type="CSGBox3D" parent="Sillas/Silla_3"]
+position = Vector3(0, 0.44, 0)
+size = Vector3(0.46, 0.04, 0.42)
+material = ExtResource("m_silla")
+
+[node name="Respaldo" type="CSGBox3D" parent="Sillas/Silla_3"]
+position = Vector3(0, 0.68, 0.22)
+rotation = Vector3(-0.15, 0, 0)
+size = Vector3(0.46, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_1" type="CSGBox3D" parent="Sillas/Silla_3"]
+position = Vector3(0.19, 0.21, 0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_2" type="CSGBox3D" parent="Sillas/Silla_3"]
+position = Vector3(-0.19, 0.21, 0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_3" type="CSGBox3D" parent="Sillas/Silla_3"]
+position = Vector3(0.19, 0.21, -0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_4" type="CSGBox3D" parent="Sillas/Silla_3"]
+position = Vector3(-0.19, 0.21, -0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Silla_4" type="CSGCombiner3D" parent="Sillas"]
+position = Vector3(2.4, 0, 5.6)
+rotation = Vector3(0, -0.6, 0)
+use_collision = true
+
+[node name="Asiento" type="CSGBox3D" parent="Sillas/Silla_4"]
+position = Vector3(0, 0.44, 0)
+size = Vector3(0.46, 0.04, 0.42)
+material = ExtResource("m_silla")
+
+[node name="Respaldo" type="CSGBox3D" parent="Sillas/Silla_4"]
+position = Vector3(0, 0.68, 0.22)
+rotation = Vector3(-0.15, 0, 0)
+size = Vector3(0.46, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_1" type="CSGBox3D" parent="Sillas/Silla_4"]
+position = Vector3(0.19, 0.21, 0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_2" type="CSGBox3D" parent="Sillas/Silla_4"]
+position = Vector3(-0.19, 0.21, 0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_3" type="CSGBox3D" parent="Sillas/Silla_4"]
+position = Vector3(0.19, 0.21, -0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Pata_4" type="CSGBox3D" parent="Sillas/Silla_4"]
+position = Vector3(-0.19, 0.21, -0.17)
+size = Vector3(0.035, 0.42, 0.035)
+material = ExtResource("m_silla")
+
+[node name="Cajas_Cerveza" type="CSGCombiner3D" parent="."]
+position = Vector3(2.15, 0, 7.35)
+use_collision = true
+
+[node name="Caja_1" type="CSGBox3D" parent="Cajas_Cerveza"]
+position = Vector3(0, 0.15, 0)
+size = Vector3(0.45, 0.3, 0.32)
+material = ExtResource("m_caja")
+
+[node name="Caja_2" type="CSGBox3D" parent="Cajas_Cerveza"]
+position = Vector3(0.03, 0.45, 0.02)
+rotation = Vector3(0, 0.25, 0)
+size = Vector3(0.45, 0.3, 0.32)
+material = ExtResource("m_caja")
+
+[node name="Caja_3" type="CSGBox3D" parent="Cajas_Cerveza"]
+position = Vector3(0.5, 0.15, 0.05)
+rotation = Vector3(0, -0.3, 0)
+size = Vector3(0.45, 0.3, 0.32)
+material = ExtResource("m_caja")
+
+[node name="Bolsas_Basura" type="CSGCombiner3D" parent="."]
+position = Vector3(-5.8, 0, 14.3)
+use_collision = true
+
+[node name="Bolsa_1" type="CSGSphere3D" parent="Bolsas_Basura"]
+position = Vector3(0, 0.22, 0)
+scale = Vector3(1, 0.75, 1)
+radius = 0.3
+radial_segments = 7
+rings = 4
+material = ExtResource("m_bolsa")
+
+[node name="Bolsa_2" type="CSGSphere3D" parent="Bolsas_Basura"]
+position = Vector3(0.45, 0.18, 0.2)
+scale = Vector3(1, 0.7, 1.1)
+radius = 0.26
+radial_segments = 7
+rings = 4
+material = ExtResource("m_bolsa")
+
+[node name="Tela_Escenario" type="CSGBox3D" parent="."]
+position = Vector3(-0.7, 1.8, 0.02)
+size = Vector3(1.8, 1.6, 0.02)
+material = ExtResource("m_tela")
+
+[node name="Flyers" type="Node3D" parent="."]
+
+[node name="Flyer_Fachada_1" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(-3.4, 1.5, 0.015)
+rotation = Vector3(0, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("flyer_grande")
+material_override = ExtResource("f01")
+
+[node name="Flyer_Fachada_2" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(-2.95, 1, 0.025)
+rotation = Vector3(0, 0, -0.1)
+cast_shadow = 0
+mesh = SubResource("flyer_chico")
+material_override = ExtResource("f03")
+
+[node name="Flyer_Fachada_3" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(-3.5, 0.8, 0.02)
+rotation = Vector3(0, 0, 0.08)
+cast_shadow = 0
+mesh = SubResource("flyer_chico")
+material_override = ExtResource("f02")
+
+[node name="Flyer_Fachada_4" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(1.9, 2, 0.015)
+rotation = Vector3(0, 0, -0.04)
+cast_shadow = 0
+mesh = SubResource("flyer_grande")
+material_override = ExtResource("f05")
+
+[node name="Flyer_Cocina_Puerta" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(1.9, 1.65, -0.215)
+rotation = Vector3(0, 3.142, 0.03)
+cast_shadow = 0
+mesh = SubResource("flyer_grande")
+material_override = ExtResource("f04")
+
+[node name="Flyer_Cocina_Muro" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(2.3, 1.85, -3.985)
+rotation = Vector3(0, 0, -0.06)
+cast_shadow = 0
+mesh = SubResource("flyer_grande")
+material_override = ExtResource("f03")
+
+[node name="Flyer_Refrigerador" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(0.915, 1.55, -3.6)
+rotation = Vector3(0, 1.571, 0.04)
+cast_shadow = 0
+mesh = SubResource("flyer_chico")
+material_override = ExtResource("f10")
+
+[node name="Flyer_Entrada" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(1, 1.5, -10.03)
+rotation = Vector3(0, 3.142, -0.05)
+cast_shadow = 0
+mesh = SubResource("flyer_grande")
+material_override = ExtResource("f09")
+
+[node name="Flyer_Porton" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(4.06, 1.5, -10.07)
+rotation = Vector3(0, 3.142, 0.06)
+cast_shadow = 0
+mesh = SubResource("flyer_chico")
+material_override = ExtResource("f02")
+
+[node name="Flyer_Cerco_1" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(5.485, 1.3, 6)
+rotation = Vector3(0, -1.571, 0.05)
+cast_shadow = 0
+mesh = SubResource("flyer_grande")
+material_override = ExtResource("f07")
+
+[node name="Flyer_Cerco_2" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(5.485, 1.25, 9.2)
+rotation = Vector3(0, -1.571, -0.07)
+cast_shadow = 0
+mesh = SubResource("flyer_grande")
+material_override = ExtResource("f06")
+
+[node name="Flyer_Cerco_3" type="MeshInstance3D" parent="Flyers"]
+position = Vector3(-6.485, 1.35, 3)
+rotation = Vector3(0, 1.571, 0)
+cast_shadow = 0
+mesh = SubResource("flyer_grande")
+material_override = ExtResource("f10")
+
+[node name="Mesa_Cocina" type="CSGCombiner3D" parent="."]
+position = Vector3(2, 0.4, -3.05)
+use_collision = true
+
+[node name="Cubierta" type="CSGBox3D" parent="Mesa_Cocina"]
+position = Vector3(0, 0.74, 0)
+size = Vector3(1, 0.04, 0.7)
+material = ExtResource("m_mesa")
+
+[node name="Pata_1" type="CSGBox3D" parent="Mesa_Cocina"]
+position = Vector3(0.45, 0.36, 0.3)
+size = Vector3(0.04, 0.72, 0.04)
+material = ExtResource("m_metal")
+
+[node name="Pata_2" type="CSGBox3D" parent="Mesa_Cocina"]
+position = Vector3(-0.45, 0.36, 0.3)
+size = Vector3(0.04, 0.72, 0.04)
+material = ExtResource("m_metal")
+
+[node name="Pata_3" type="CSGBox3D" parent="Mesa_Cocina"]
+position = Vector3(0.45, 0.36, -0.3)
+size = Vector3(0.04, 0.72, 0.04)
+material = ExtResource("m_metal")
+
+[node name="Pata_4" type="CSGBox3D" parent="Mesa_Cocina"]
+position = Vector3(-0.45, 0.36, -0.3)
+size = Vector3(0.04, 0.72, 0.04)
+material = ExtResource("m_metal")
+
+[node name="Muebles_Altos" type="CSGBox3D" parent="."]
+position = Vector3(3.6, 2.3, -3)
+size = Vector3(0.4, 0.6, 2)
+material = ExtResource("m_mueble")
+
+[node name="Tubo_Fluorescente" type="Node3D" parent="."]
+position = Vector3(2, 2.97, -2.1)
+
+[node name="Carcasa" type="CSGBox3D" parent="Tubo_Fluorescente"]
+position = Vector3(0, 0.015, 0)
+size = Vector3(0.2, 0.03, 1.2)
+material = ExtResource("m_metal")
+
+[node name="Tubo" type="CSGBox3D" parent="Tubo_Fluorescente"]
+position = Vector3(0, -0.02, 0)
+size = Vector3(0.1, 0.04, 1.1)
+material = ExtResource("m_fria")

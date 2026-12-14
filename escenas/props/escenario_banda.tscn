@@ -1,0 +1,1519 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materiales/bateria.tres" id="bateria"]
+[ext_resource type="Material" path="res://materiales/platillo.tres" id="platillo"]
+[ext_resource type="Material" path="res://materiales/metal.tres" id="metal"]
+[ext_resource type="Material" path="res://materiales/ampli.tres" id="negro"]
+[ext_resource type="Material" path="res://materiales/ampli_rejilla.tres" id="rejilla"]
+[ext_resource type="Material" path="res://materiales/parche.tres" id="parche"]
+[ext_resource type="Material" path="res://materiales/tolex.tres" id="tolex"]
+[ext_resource type="Material" path="res://materiales/cono_parlante.tres" id="cono"]
+[ext_resource type="Material" path="res://materiales/guitarra.tres" id="guitarra"]
+[ext_resource type="Material" path="res://materiales/mastil.tres" id="mastil"]
+[ext_resource type="Material" path="res://materiales/alfombra.tres" id="alfombra"]
+[ext_resource type="Material" path="res://materiales/ampolleta_roja.tres" id="piloto_rojo"]
+[ext_resource type="Material" path="res://materiales/ampolleta_azul.tres" id="piloto_azul"]
+[ext_resource type="Material" path="res://materiales/botella_cafe.tres" id="botella"]
+
+[sub_resource type="Curve3D" id="ruta_cable_microfono"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0.2, 1.88, 2.11, 0, 0, 0, 0, 0, 0, 0.205, 1.75, 2.37, 0, 0, 0, 0, 0, 0, 0.21, 1.3, 2.415, 0, 0, 0, 0, 0, 0, 0.21, 0.7, 2.415, 0, 0, 0, 0, 0, 0, 0.24, 0.43, 2.47, 0, 0, 0, 0, 0, 0, 0.55, 0.415, 2.3, 0, 0, 0, 0, 0, 0, 0.95, 0.415, 1.7, 0, 0, 0, 0, 0, 0, 1.25, 0.415, 1.05, 0, 0, 0, 0, 0, 0, 1.42, 0.43, 0.66),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="ruta_cable_guitarra"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 1.5, 0.56, 1.93, 0, 0, 0, 0, 0, 0, 1.56, 0.415, 2.02, 0, 0, 0, 0, 0, 0, 1.85, 0.415, 1.8, 0, 0, 0, 0, 0, 0, 2.1, 0.415, 1.5, 0, 0, 0, 0, 0, 0, 2.34, 0.42, 1.45, 0, 0, 0, 0, 0, 0, 2.345, 0.6, 1.42, 0, 0, 0, 0, 0, 0, 2.345, 1.24, 1.38, 0, 0, 0, 0, 0, 0, 2.24, 1.3, 1.345),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Curve3D" id="ruta_cable_ampli_1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -1.85, 0.8, 1, 0, 0, 0, 0, 0, 0, -1.75, 0.43, 0.9, 0, 0, 0, 0, 0, 0, -1.6, 0.415, 0.3, 0, 0, 0, 0, 0, 0, -1.5, 0.435, 0.09, 0, 0, 0, 0, 0, 0, 0.4, 0.435, 0.09, 0, 0, 0, 0, 0, 0, 0.9, 0.415, 0.2, 0, 0, 0, 0, 0, 0, 1.16, 0.43, 0.6),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[node name="Escenario_Banda" type="Node3D"]
+
+[node name="Alfombra" type="CSGBox3D" parent="."]
+position = Vector3(-0.6, 0.41, 0.85)
+size = Vector3(1.9, 0.02, 1.6)
+material = ExtResource("alfombra")
+
+[node name="Bateria" type="CSGCombiner3D" parent="."]
+position = Vector3(-0.6, 0.42, 0.8)
+use_collision = true
+
+[node name="Bombo" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.27, 0.25)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.26
+height = 0.36
+sides = 12
+material = ExtResource("bateria")
+
+[node name="Bombo_Parche" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.27, 0.43)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.2522
+height = 0.008
+sides = 12
+material = ExtResource("parche")
+
+[node name="Bombo_Aro" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(0, 0.27, 0.426)
+rotation = Vector3(1.5708, 0, 0)
+inner_radius = 0.252
+outer_radius = 0.274
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Bombo_Aro_Inf" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(0, 0.27, 0.074)
+rotation = Vector3(1.5708, 0, 0)
+inner_radius = 0.252
+outer_radius = 0.274
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Bombo_Logo" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.27, 0.435)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.12
+height = 0.006
+sides = 12
+material = ExtResource("bateria")
+
+[node name="Bombo_Logo_Centro" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.27, 0.438)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.085
+height = 0.006
+sides = 12
+material = ExtResource("parche")
+
+[node name="Bombo_Puerto" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.12, 0.17, 0.44)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.045
+height = 0.006
+sides = 8
+material = ExtResource("negro")
+
+[node name="Bombo_Espuela_Izq" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.27, 0.06, 0.39)
+rotation = Vector3(2.1477, 0.8622, 0)
+radius = 0.01
+height = 0.22
+sides = 4
+material = ExtResource("metal")
+
+[node name="Bombo_Espuela_Der" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.27, 0.06, 0.39)
+rotation = Vector3(2.1477, -0.8622, 0)
+radius = 0.01
+height = 0.22
+sides = 4
+material = ExtResource("metal")
+
+[node name="Pedal_Base" type="CSGBox3D" parent="Bateria"]
+position = Vector3(0, 0.012, -0.12)
+size = Vector3(0.09, 0.02, 0.26)
+material = ExtResource("metal")
+
+[node name="Pedal_Mazo" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.18, 0.015)
+rotation = Vector3(0.2838, 0, 0)
+radius = 0.006
+height = 0.25
+sides = 4
+material = ExtResource("metal")
+
+[node name="Pedal_Cabeza" type="CSGSphere3D" parent="Bateria"]
+position = Vector3(0, 0.3, 0.055)
+radius = 0.03
+radial_segments = 6
+rings = 4
+material = ExtResource("parche")
+
+[node name="Soporte_Toms" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.59, 0.26)
+rotation = Vector3(0.2783, 3.1416, 0)
+radius = 0.012
+height = 0.1456
+sides = 4
+material = ExtResource("metal")
+
+[node name="Brazo_Tom_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.075, 0.7, 0.21)
+rotation = Vector3(1.111, 1.9513, 0)
+radius = 0.008
+height = 0.1803
+sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.15, 0.74, 0.18)
+rotation = Vector3(0.5596, 2.8501, 0)
+radius = 0.12
+height = 0.17
+sides = 12
+material = ExtResource("bateria")
+
+[node name="Tom_1_Parche" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.163, 0.812, 0.1368)
+rotation = Vector3(0.5596, 2.8501, 0)
+radius = 0.1164
+height = 0.008
+sides = 12
+material = ExtResource("parche")
+
+[node name="Tom_1_Aro" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(0.1624, 0.8086, 0.1388)
+rotation = Vector3(0.5596, 2.8501, 0)
+inner_radius = 0.112
+outer_radius = 0.134
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_1_Aro_Inf" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(0.1376, 0.6714, 0.2212)
+rotation = Vector3(0.5596, 2.8501, 0)
+inner_radius = 0.112
+outer_radius = 0.134
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Brazo_Tom_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.075, 0.7, 0.21)
+rotation = Vector3(1.111, -1.9513, 0)
+radius = 0.008
+height = 0.1803
+sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.15, 0.74, 0.18)
+rotation = Vector3(0.5596, -2.8501, 0)
+radius = 0.135
+height = 0.17
+sides = 12
+material = ExtResource("bateria")
+
+[node name="Tom_2_Parche" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.163, 0.812, 0.1368)
+rotation = Vector3(0.5596, -2.8501, 0)
+radius = 0.131
+height = 0.008
+sides = 12
+material = ExtResource("parche")
+
+[node name="Tom_2_Aro" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(-0.1624, 0.8086, 0.1388)
+rotation = Vector3(0.5596, -2.8501, 0)
+inner_radius = 0.127
+outer_radius = 0.149
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_2_Aro_Inf" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(-0.1376, 0.6714, 0.2212)
+rotation = Vector3(0.5596, -2.8501, 0)
+inner_radius = 0.127
+outer_radius = 0.149
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_Piso" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.52, 0.43, 0.02)
+radius = 0.19
+height = 0.32
+sides = 12
+material = ExtResource("bateria")
+
+[node name="Tom_Piso_Parche" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.52, 0.59, 0.02)
+radius = 0.1843
+height = 0.008
+sides = 12
+material = ExtResource("parche")
+
+[node name="Tom_Piso_Aro" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(-0.52, 0.586, 0.02)
+inner_radius = 0.182
+outer_radius = 0.204
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_Piso_Aro_Inf" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(-0.52, 0.274, 0.02)
+inner_radius = 0.182
+outer_radius = 0.204
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_Piso_Pata_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.3873, 0.25, 0.214)
+rotation = Vector3(3.0025, 0.6, 0)
+radius = 0.008
+height = 0.5049
+sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_Piso_Pata_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.3448, 0.25, -0.1366)
+rotation = Vector3(3.0025, 2.3, 0)
+radius = 0.008
+height = 0.5049
+sides = 4
+material = ExtResource("metal")
+
+[node name="Tom_Piso_Pata_3" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.7248, 0.25, -0.0952)
+rotation = Vector3(3.0025, -2.0832, 0)
+radius = 0.008
+height = 0.5049
+sides = 4
+material = ExtResource("metal")
+
+[node name="Caja_Atril_Pata_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.36, 0.1125, 0.04)
+rotation = Vector3(2.3923, 0, 0)
+radius = 0.008
+height = 0.2936
+sides = 4
+material = ExtResource("metal")
+
+[node name="Caja_Atril_Pata_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.4466, 0.1125, -0.11)
+rotation = Vector3(2.3923, 2.0944, 0)
+radius = 0.008
+height = 0.2936
+sides = 4
+material = ExtResource("metal")
+
+[node name="Caja_Atril_Pata_3" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.2734, 0.1125, -0.11)
+rotation = Vector3(2.3923, -2.0944, 0)
+radius = 0.008
+height = 0.2936
+sides = 4
+material = ExtResource("metal")
+
+[node name="Caja_Atril_Vara" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.36, 0.375, -0.06)
+radius = 0.009
+height = 0.31
+sides = 4
+material = ExtResource("metal")
+
+[node name="Caja" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.36, 0.6, -0.06)
+rotation = Vector3(0.155, 2.4469, 0)
+radius = 0.165
+height = 0.13
+sides = 12
+material = ExtResource("bateria")
+
+[node name="Caja_Parche" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.3664, 0.6642, -0.0677)
+rotation = Vector3(0.155, 2.4469, 0)
+radius = 0.16
+height = 0.008
+sides = 12
+material = ExtResource("parche")
+
+[node name="Caja_Aro" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(0.366, 0.6603, -0.0672)
+rotation = Vector3(0.155, 2.4469, 0)
+inner_radius = 0.157
+outer_radius = 0.179
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Caja_Aro_Inf" type="CSGTorus3D" parent="Bateria"]
+position = Vector3(0.354, 0.5397, -0.0528)
+rotation = Vector3(0.155, 2.4469, 0)
+inner_radius = 0.157
+outer_radius = 0.179
+sides = 12
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Hihat_Pata_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.72, 0.1275, 0.1)
+rotation = Vector3(2.3665, 0, 0)
+radius = 0.008
+height = 0.343
+sides = 4
+material = ExtResource("metal")
+
+[node name="Hihat_Pata_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.8239, 0.1275, -0.08)
+rotation = Vector3(2.3665, 2.0944, 0)
+radius = 0.008
+height = 0.343
+sides = 4
+material = ExtResource("metal")
+
+[node name="Hihat_Pata_3" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.6161, 0.1275, -0.08)
+rotation = Vector3(2.3665, -2.0944, 0)
+radius = 0.008
+height = 0.343
+sides = 4
+material = ExtResource("metal")
+
+[node name="Hihat_Vara" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.72, 0.485, -0.02)
+radius = 0.009
+height = 0.97
+sides = 4
+material = ExtResource("metal")
+
+[node name="Hihat_Pedal" type="CSGBox3D" parent="Bateria"]
+position = Vector3(0.72, 0.012, -0.22)
+size = Vector3(0.09, 0.02, 0.22)
+material = ExtResource("metal")
+
+[node name="Hihat_Inferior" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.72, 0.9, -0.02)
+radius = 0.17
+height = 0.008
+sides = 14
+material = ExtResource("platillo")
+
+[node name="Hihat_Inferior_Campana" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.72, 0.91, -0.02)
+radius = 0.034
+height = 0.02
+sides = 8
+material = ExtResource("platillo")
+
+[node name="Hihat_Superior" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.72, 0.935, -0.02)
+radius = 0.17
+height = 0.008
+sides = 14
+material = ExtResource("platillo")
+
+[node name="Hihat_Superior_Campana" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.72, 0.945, -0.02)
+radius = 0.034
+height = 0.02
+sides = 8
+material = ExtResource("platillo")
+
+[node name="Crash_Atril_Pata_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.78, 0.1525, 0.7)
+rotation = Vector3(2.3478, 0, 0)
+radius = 0.008
+height = 0.4207
+sides = 4
+material = ExtResource("metal")
+
+[node name="Crash_Atril_Pata_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.9099, 0.1525, 0.475)
+rotation = Vector3(2.3478, 2.0944, 0)
+radius = 0.008
+height = 0.4207
+sides = 4
+material = ExtResource("metal")
+
+[node name="Crash_Atril_Pata_3" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.6501, 0.1525, 0.475)
+rotation = Vector3(2.3478, -2.0944, 0)
+radius = 0.008
+height = 0.4207
+sides = 4
+material = ExtResource("metal")
+
+[node name="Crash_Vara" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.78, 0.51, 0.55)
+radius = 0.01
+height = 1.02
+sides = 4
+material = ExtResource("metal")
+
+[node name="Crash_Brazo" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.67, 1.115, 0.485)
+rotation = Vector3(0.9315, -2.1045, 0)
+radius = 0.008
+height = 0.3184
+sides = 4
+material = ExtResource("metal")
+
+[node name="Crash" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.56, 1.23, 0.42)
+rotation = Vector3(0.4062, -2.5213, 0)
+radius = 0.21
+height = 0.008
+sides = 14
+material = ExtResource("platillo")
+
+[node name="Crash_Campana" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.5577, 1.2392, 0.4168)
+rotation = Vector3(0.4062, -2.5213, 0)
+radius = 0.042
+height = 0.02
+sides = 8
+material = ExtResource("platillo")
+
+[node name="Ride_Atril_Pata_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.9081, 0.1525, 0.6316)
+rotation = Vector3(2.3478, 0.5, 0)
+radius = 0.008
+height = 0.4207
+sides = 4
+material = ExtResource("metal")
+
+[node name="Ride_Atril_Pata_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.902, 0.1525, 0.3719)
+rotation = Vector3(2.3478, 2.5944, 0)
+radius = 0.008
+height = 0.4207
+sides = 4
+material = ExtResource("metal")
+
+[node name="Ride_Atril_Pata_3" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-1.13, 0.1525, 0.4965)
+rotation = Vector3(2.3478, -1.5944, 0)
+radius = 0.008
+height = 0.4207
+sides = 4
+material = ExtResource("metal")
+
+[node name="Ride_Vara" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.98, 0.46, 0.5)
+radius = 0.01
+height = 0.92
+sides = 4
+material = ExtResource("metal")
+
+[node name="Ride_Brazo" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.86, 0.99, 0.415)
+rotation = Vector3(1.1265, 2.1871, 0)
+radius = 0.008
+height = 0.3257
+sides = 4
+material = ExtResource("metal")
+
+[node name="Ride" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.74, 1.08, 0.33)
+rotation = Vector3(0.3098, 2.4669, 0)
+radius = 0.24
+height = 0.008
+sides = 14
+material = ExtResource("platillo")
+
+[node name="Ride_Campana" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.7381, 1.0895, 0.3276)
+rotation = Vector3(0.3098, 2.4669, 0)
+radius = 0.048
+height = 0.02
+sides = 8
+material = ExtResource("platillo")
+
+[node name="Banqueta_Pata_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.0355, 0.1025, -0.3054)
+rotation = Vector3(2.2531, 0.3, 0)
+radius = 0.008
+height = 0.3092
+sides = 4
+material = ExtResource("negro")
+
+[node name="Banqueta_Pata_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0.0816, 0.1025, -0.508)
+rotation = Vector3(2.2531, 2.3944, 0)
+radius = 0.008
+height = 0.3092
+sides = 4
+material = ExtResource("negro")
+
+[node name="Banqueta_Pata_3" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.117, 0.1025, -0.4466)
+rotation = Vector3(2.2531, -1.7944, 0)
+radius = 0.008
+height = 0.3092
+sides = 4
+material = ExtResource("negro")
+
+[node name="Banqueta_Vara" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.34, -0.42)
+radius = 0.014
+height = 0.28
+sides = 4
+material = ExtResource("negro")
+
+[node name="Banqueta_Asiento" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.52, -0.42)
+radius = 0.17
+height = 0.08
+sides = 10
+material = ExtResource("negro")
+
+[node name="Banqueta_Borde" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(0, 0.52, -0.42)
+radius = 0.175
+height = 0.03
+sides = 10
+material = ExtResource("metal")
+
+[node name="Baqueta_1" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.52, 0.605, 0.04)
+rotation = Vector3(1.5973, -0.5586, 0)
+radius = 0.007
+height = 0.3775
+sides = 4
+material = ExtResource("mastil")
+
+[node name="Baqueta_2" type="CSGCylinder3D" parent="Bateria"]
+position = Vector3(-0.495, 0.605, 0.06)
+rotation = Vector3(1.5969, -0.5808, 0)
+radius = 0.007
+height = 0.3829
+sides = 4
+material = ExtResource("mastil")
+
+[node name="Amplificador_1" type="CSGCombiner3D" parent="."]
+position = Vector3(-2, 0.4, 1.2)
+use_collision = true
+
+[node name="Caja" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0, 0.36, 0)
+size = Vector3(0.74, 0.72, 0.36)
+material = ExtResource("tolex")
+
+[node name="Rejilla" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0, 0.36, 0.183)
+size = Vector3(0.64, 0.62, 0.01)
+material = ExtResource("rejilla")
+
+[node name="Ribete_Sup" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0, 0.675, 0.19)
+size = Vector3(0.66, 0.014, 0.012)
+material = ExtResource("parche")
+
+[node name="Ribete_Inf" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0, 0.045, 0.19)
+size = Vector3(0.66, 0.014, 0.012)
+material = ExtResource("parche")
+
+[node name="Ribete_Izq" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(-0.327, 0.36, 0.19)
+size = Vector3(0.014, 0.644, 0.012)
+material = ExtResource("parche")
+
+[node name="Ribete_Der" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0.327, 0.36, 0.19)
+size = Vector3(0.014, 0.644, 0.012)
+material = ExtResource("parche")
+
+[node name="Placa_Logo" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0.19, 0.6, 0.192)
+size = Vector3(0.14, 0.035, 0.008)
+material = ExtResource("parche")
+
+[node name="Esquina_1" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(-0.355, 0.025, -0.165)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_2" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(-0.355, 0.025, 0.165)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_3" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(-0.355, 0.695, -0.165)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_4" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(-0.355, 0.695, 0.165)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_5" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0.355, 0.025, -0.165)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_6" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0.355, 0.025, 0.165)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_7" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0.355, 0.695, -0.165)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_8" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0.355, 0.695, 0.165)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Cabezal" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0, 0.855, -0.02)
+size = Vector3(0.74, 0.25, 0.3)
+material = ExtResource("tolex")
+
+[node name="Panel" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0, 0.85, 0.133)
+size = Vector3(0.66, 0.12, 0.006)
+material = ExtResource("platillo")
+
+[node name="Perilla_1" type="CSGCylinder3D" parent="Amplificador_1"]
+position = Vector3(-0.26, 0.85, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.016
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_2" type="CSGCylinder3D" parent="Amplificador_1"]
+position = Vector3(-0.185, 0.85, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.016
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_3" type="CSGCylinder3D" parent="Amplificador_1"]
+position = Vector3(-0.11, 0.85, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.016
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_4" type="CSGCylinder3D" parent="Amplificador_1"]
+position = Vector3(-0.035, 0.85, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.016
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_5" type="CSGCylinder3D" parent="Amplificador_1"]
+position = Vector3(0.04, 0.85, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.016
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_6" type="CSGCylinder3D" parent="Amplificador_1"]
+position = Vector3(0.115, 0.85, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.016
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Interruptor" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0.22, 0.85, 0.142)
+size = Vector3(0.02, 0.04, 0.016)
+material = ExtResource("negro")
+
+[node name="Piloto" type="CSGSphere3D" parent="Amplificador_1"]
+position = Vector3(0.28, 0.85, 0.138)
+radius = 0.013
+radial_segments = 6
+rings = 4
+material = ExtResource("piloto_rojo")
+
+[node name="Asa" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0, 1, -0.02)
+size = Vector3(0.22, 0.018, 0.035)
+material = ExtResource("negro")
+
+[node name="Asa_Soporte_1" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(-0.1, 0.988, -0.02)
+size = Vector3(0.03, 0.02, 0.04)
+material = ExtResource("metal")
+
+[node name="Asa_Soporte_2" type="CSGBox3D" parent="Amplificador_1"]
+position = Vector3(0.1, 0.988, -0.02)
+size = Vector3(0.03, 0.02, 0.04)
+material = ExtResource("metal")
+
+[node name="Botella" type="CSGCylinder3D" parent="Amplificador_1"]
+position = Vector3(0.25, 1.055, 0.02)
+radius = 0.03
+height = 0.15
+sides = 8
+material = ExtResource("botella")
+
+[node name="Botella_Cuello" type="CSGCylinder3D" parent="Amplificador_1"]
+position = Vector3(0.25, 1.16, 0.02)
+radius = 0.012
+height = 0.07
+sides = 6
+material = ExtResource("botella")
+
+[node name="Amplificador_2" type="CSGCombiner3D" parent="."]
+position = Vector3(2, 0.4, 1.2)
+use_collision = true
+
+[node name="Caja" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0, 0.4, 0)
+size = Vector3(0.62, 0.8, 0.42)
+material = ExtResource("tolex")
+
+[node name="Hueco_Frontal" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0, 0.4, 0.2)
+operation = 2
+size = Vector3(0.56, 0.74, 0.06)
+material = ExtResource("negro")
+
+[node name="Cono_1" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(-0.135, 0.22, 0.142)
+rotation = Vector3(1.5708, 3.1416, 0)
+operation = 2
+radius = 0.105
+height = 0.06
+sides = 12
+cone = true
+material = ExtResource("cono")
+
+[node name="Suspension_1" type="CSGTorus3D" parent="Amplificador_2"]
+position = Vector3(-0.135, 0.22, 0.17)
+rotation = Vector3(1.5708, 0, 0)
+inner_radius = 0.098
+outer_radius = 0.122
+sides = 12
+ring_sides = 4
+material = ExtResource("cono")
+
+[node name="Tapa_1" type="CSGSphere3D" parent="Amplificador_2"]
+position = Vector3(-0.135, 0.22, 0.118)
+radius = 0.034
+radial_segments = 8
+rings = 4
+material = ExtResource("negro")
+
+[node name="Cono_2" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(0.135, 0.22, 0.142)
+rotation = Vector3(1.5708, 3.1416, 0)
+operation = 2
+radius = 0.105
+height = 0.06
+sides = 12
+cone = true
+material = ExtResource("cono")
+
+[node name="Suspension_2" type="CSGTorus3D" parent="Amplificador_2"]
+position = Vector3(0.135, 0.22, 0.17)
+rotation = Vector3(1.5708, 0, 0)
+inner_radius = 0.098
+outer_radius = 0.122
+sides = 12
+ring_sides = 4
+material = ExtResource("cono")
+
+[node name="Tapa_2" type="CSGSphere3D" parent="Amplificador_2"]
+position = Vector3(0.135, 0.22, 0.118)
+radius = 0.034
+radial_segments = 8
+rings = 4
+material = ExtResource("negro")
+
+[node name="Cono_3" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(-0.135, 0.58, 0.142)
+rotation = Vector3(1.5708, 3.1416, 0)
+operation = 2
+radius = 0.105
+height = 0.06
+sides = 12
+cone = true
+material = ExtResource("cono")
+
+[node name="Suspension_3" type="CSGTorus3D" parent="Amplificador_2"]
+position = Vector3(-0.135, 0.58, 0.17)
+rotation = Vector3(1.5708, 0, 0)
+inner_radius = 0.098
+outer_radius = 0.122
+sides = 12
+ring_sides = 4
+material = ExtResource("cono")
+
+[node name="Tapa_3" type="CSGSphere3D" parent="Amplificador_2"]
+position = Vector3(-0.135, 0.58, 0.118)
+radius = 0.034
+radial_segments = 8
+rings = 4
+material = ExtResource("negro")
+
+[node name="Cono_4" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(0.135, 0.58, 0.142)
+rotation = Vector3(1.5708, 3.1416, 0)
+operation = 2
+radius = 0.105
+height = 0.06
+sides = 12
+cone = true
+material = ExtResource("cono")
+
+[node name="Suspension_4" type="CSGTorus3D" parent="Amplificador_2"]
+position = Vector3(0.135, 0.58, 0.17)
+rotation = Vector3(1.5708, 0, 0)
+inner_radius = 0.098
+outer_radius = 0.122
+sides = 12
+ring_sides = 4
+material = ExtResource("cono")
+
+[node name="Tapa_4" type="CSGSphere3D" parent="Amplificador_2"]
+position = Vector3(0.135, 0.58, 0.118)
+radius = 0.034
+radial_segments = 8
+rings = 4
+material = ExtResource("negro")
+
+[node name="Esquina_1" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(-0.295, 0.025, -0.195)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_2" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(-0.295, 0.025, 0.195)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_3" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(-0.295, 0.775, -0.195)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_4" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(-0.295, 0.775, 0.195)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_5" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0.295, 0.025, -0.195)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_6" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0.295, 0.025, 0.195)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_7" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0.295, 0.775, -0.195)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Esquina_8" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0.295, 0.775, 0.195)
+size = Vector3(0.05, 0.05, 0.05)
+material = ExtResource("metal")
+
+[node name="Cabezal" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0, 0.92, -0.03)
+size = Vector3(0.58, 0.22, 0.32)
+material = ExtResource("tolex")
+
+[node name="Panel" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0, 0.92, 0.133)
+size = Vector3(0.52, 0.12, 0.006)
+material = ExtResource("metal")
+
+[node name="Perilla_1" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(-0.2, 0.92, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.015
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_2" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(-0.132, 0.92, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.015
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_3" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(-0.064, 0.92, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.015
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_4" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(0.004, 0.92, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.015
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_5" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(0.072, 0.92, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.015
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Perilla_6" type="CSGCylinder3D" parent="Amplificador_2"]
+position = Vector3(0.14, 0.92, 0.145)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.015
+height = 0.022
+sides = 6
+material = ExtResource("negro")
+
+[node name="Piloto" type="CSGSphere3D" parent="Amplificador_2"]
+position = Vector3(0.23, 0.92, 0.138)
+radius = 0.013
+radial_segments = 6
+rings = 4
+material = ExtResource("piloto_azul")
+
+[node name="Asa" type="CSGBox3D" parent="Amplificador_2"]
+position = Vector3(0, 1.045, -0.03)
+size = Vector3(0.2, 0.018, 0.035)
+material = ExtResource("negro")
+
+[node name="Pie_Microfono" type="CSGCombiner3D" parent="."]
+position = Vector3(0.2, 0.4, 2.4)
+use_collision = true
+
+[node name="Pie_Pata_1" type="CSGCylinder3D" parent="Pie_Microfono"]
+position = Vector3(0, 0.0925, -0.13)
+rotation = Vector3(2.1632, 3.1416, 0)
+radius = 0.008
+height = 0.3134
+sides = 4
+material = ExtResource("negro")
+
+[node name="Pie_Pata_2" type="CSGCylinder3D" parent="Pie_Microfono"]
+position = Vector3(-0.1126, 0.0925, 0.065)
+rotation = Vector3(2.1632, -1.0472, 0)
+radius = 0.008
+height = 0.3134
+sides = 4
+material = ExtResource("negro")
+
+[node name="Pie_Pata_3" type="CSGCylinder3D" parent="Pie_Microfono"]
+position = Vector3(0.1126, 0.0925, 0.065)
+rotation = Vector3(2.1632, 1.0472, 0)
+radius = 0.008
+height = 0.3134
+sides = 4
+material = ExtResource("negro")
+
+[node name="Vara" type="CSGCylinder3D" parent="Pie_Microfono"]
+position = Vector3(0, 0.475, 0)
+radius = 0.013
+height = 0.95
+sides = 4
+material = ExtResource("negro")
+
+[node name="Embrague" type="CSGCylinder3D" parent="Pie_Microfono"]
+position = Vector3(0, 0.95, 0)
+radius = 0.02
+height = 0.05
+sides = 6
+material = ExtResource("metal")
+
+[node name="Vara_Superior" type="CSGCylinder3D" parent="Pie_Microfono"]
+position = Vector3(0, 1.135, 0)
+radius = 0.009
+height = 0.37
+sides = 4
+material = ExtResource("metal")
+
+[node name="Rotula" type="CSGSphere3D" parent="Pie_Microfono"]
+position = Vector3(0, 1.32, 0)
+radius = 0.022
+radial_segments = 6
+rings = 4
+material = ExtResource("negro")
+
+[node name="Brazo" type="CSGCylinder3D" parent="Pie_Microfono"]
+position = Vector3(0, 1.38, -0.1)
+rotation = Vector3(1.1479, 3.1416, 0)
+radius = 0.008
+height = 0.4386
+sides = 4
+material = ExtResource("negro")
+
+[node name="Pinza" type="CSGBox3D" parent="Pie_Microfono"]
+position = Vector3(0, 1.47, -0.3)
+size = Vector3(0.035, 0.035, 0.04)
+material = ExtResource("negro")
+
+[node name="Microfono_Mango" type="CSGCylinder3D" parent="Pie_Microfono"]
+position = Vector3(0, 1.485, -0.37)
+rotation = Vector3(1.3597, 3.1416, 0)
+radius = 0.018
+height = 0.1432
+sides = 8
+material = ExtResource("negro")
+
+[node name="Microfono_Anillo" type="CSGTorus3D" parent="Pie_Microfono"]
+position = Vector3(0, 1.5, -0.445)
+rotation = Vector3(1.3734, 3.1416, 0)
+inner_radius = 0.017
+outer_radius = 0.03
+sides = 8
+ring_sides = 4
+material = ExtResource("metal")
+
+[node name="Microfono_Rejilla" type="CSGSphere3D" parent="Pie_Microfono"]
+position = Vector3(0, 1.505, -0.468)
+radius = 0.031
+radial_segments = 8
+rings = 6
+material = ExtResource("metal")
+
+[node name="Monitor" type="CSGCombiner3D" parent="."]
+position = Vector3(0.2, 0.4, 2.62)
+use_collision = true
+
+[node name="Cuerpo" type="CSGPolygon3D" parent="Monitor"]
+position = Vector3(-0.3, 0, 0)
+rotation = Vector3(0, -1.5708, 0)
+polygon = PackedVector2Array(0, 0, 0, 0.11, 0.3, 0.3, 0.42, 0.3, 0.42, 0)
+depth = 0.6
+material = ExtResource("tolex")
+
+[node name="Rejilla" type="CSGBox3D" parent="Monitor"]
+position = Vector3(0, 0.2101, 0.1468)
+rotation = Vector3(-0.5646, 0, 0)
+size = Vector3(0.52, 0.012, 0.31)
+material = ExtResource("rejilla")
+
+[node name="Logo" type="CSGBox3D" parent="Monitor"]
+position = Vector3(0.18, 0.304, 0.36)
+size = Vector3(0.1, 0.008, 0.03)
+material = ExtResource("parche")
+
+[node name="PA_Izquierdo" type="CSGCombiner3D" parent="."]
+position = Vector3(-3.15, 0, 2.7)
+rotation = Vector3(0, 0.35, 0)
+use_collision = true
+
+[node name="Tripode_Pata_1" type="CSGCylinder3D" parent="PA_Izquierdo"]
+position = Vector3(0.2165, 0.3125, 0.125)
+rotation = Vector3(2.459, 1.0472, 0)
+radius = 0.012
+height = 0.7926
+sides = 4
+material = ExtResource("negro")
+
+[node name="Tripode_Pata_2" type="CSGCylinder3D" parent="PA_Izquierdo"]
+position = Vector3(0, 0.3125, -0.25)
+rotation = Vector3(2.459, 3.1416, 0)
+radius = 0.012
+height = 0.7926
+sides = 4
+material = ExtResource("negro")
+
+[node name="Tripode_Pata_3" type="CSGCylinder3D" parent="PA_Izquierdo"]
+position = Vector3(-0.2165, 0.3125, 0.125)
+rotation = Vector3(2.459, -1.0472, 0)
+radius = 0.012
+height = 0.7926
+sides = 4
+material = ExtResource("negro")
+
+[node name="Vara" type="CSGCylinder3D" parent="PA_Izquierdo"]
+position = Vector3(0, 0.8, 0)
+radius = 0.02
+height = 1.6
+sides = 6
+material = ExtResource("negro")
+
+[node name="Caja" type="CSGBox3D" parent="PA_Izquierdo"]
+position = Vector3(0, 1.92, 0)
+size = Vector3(0.42, 0.64, 0.34)
+material = ExtResource("tolex")
+
+[node name="Frente" type="CSGBox3D" parent="PA_Izquierdo"]
+position = Vector3(0, 1.92, 0.17)
+operation = 2
+size = Vector3(0.36, 0.58, 0.03)
+material = ExtResource("negro")
+
+[node name="Woofer" type="CSGCylinder3D" parent="PA_Izquierdo"]
+position = Vector3(0, 1.8, 0.12)
+rotation = Vector3(1.5708, 3.1416, 0)
+operation = 2
+radius = 0.15
+height = 0.07
+sides = 12
+cone = true
+material = ExtResource("cono")
+
+[node name="Woofer_Suspension" type="CSGTorus3D" parent="PA_Izquierdo"]
+position = Vector3(0, 1.8, 0.155)
+rotation = Vector3(1.5708, 0, 0)
+inner_radius = 0.14
+outer_radius = 0.168
+sides = 12
+ring_sides = 4
+material = ExtResource("cono")
+
+[node name="Woofer_Tapa" type="CSGSphere3D" parent="PA_Izquierdo"]
+position = Vector3(0, 1.8, 0.095)
+radius = 0.045
+radial_segments = 8
+rings = 4
+material = ExtResource("negro")
+
+[node name="Bocina" type="CSGBox3D" parent="PA_Izquierdo"]
+position = Vector3(0, 2.11, 0.13)
+operation = 2
+size = Vector3(0.24, 0.09, 0.1)
+material = ExtResource("cono")
+
+[node name="Logo" type="CSGBox3D" parent="PA_Izquierdo"]
+position = Vector3(0.11, 1.65, 0.163)
+size = Vector3(0.09, 0.025, 0.008)
+material = ExtResource("metal")
+
+[node name="Esquina_1" type="CSGBox3D" parent="PA_Izquierdo"]
+position = Vector3(-0.195, 1.615, 0.15)
+size = Vector3(0.04, 0.04, 0.04)
+material = ExtResource("metal")
+
+[node name="Esquina_2" type="CSGBox3D" parent="PA_Izquierdo"]
+position = Vector3(-0.195, 2.225, 0.15)
+size = Vector3(0.04, 0.04, 0.04)
+material = ExtResource("metal")
+
+[node name="Esquina_3" type="CSGBox3D" parent="PA_Izquierdo"]
+position = Vector3(0.195, 1.615, 0.15)
+size = Vector3(0.04, 0.04, 0.04)
+material = ExtResource("metal")
+
+[node name="Esquina_4" type="CSGBox3D" parent="PA_Izquierdo"]
+position = Vector3(0.195, 2.225, 0.15)
+size = Vector3(0.04, 0.04, 0.04)
+material = ExtResource("metal")
+
+[node name="PA_Derecho" type="CSGCombiner3D" parent="."]
+position = Vector3(3.25, 0, 2.7)
+rotation = Vector3(0, -0.35, 0)
+use_collision = true
+
+[node name="Tripode_Pata_1" type="CSGCylinder3D" parent="PA_Derecho"]
+position = Vector3(0.2165, 0.3125, 0.125)
+rotation = Vector3(2.459, 1.0472, 0)
+radius = 0.012
+height = 0.7926
+sides = 4
+material = ExtResource("negro")
+
+[node name="Tripode_Pata_2" type="CSGCylinder3D" parent="PA_Derecho"]
+position = Vector3(0, 0.3125, -0.25)
+rotation = Vector3(2.459, 3.1416, 0)
+radius = 0.012
+height = 0.7926
+sides = 4
+material = ExtResource("negro")
+
+[node name="Tripode_Pata_3" type="CSGCylinder3D" parent="PA_Derecho"]
+position = Vector3(-0.2165, 0.3125, 0.125)
+rotation = Vector3(2.459, -1.0472, 0)
+radius = 0.012
+height = 0.7926
+sides = 4
+material = ExtResource("negro")
+
+[node name="Vara" type="CSGCylinder3D" parent="PA_Derecho"]
+position = Vector3(0, 0.8, 0)
+radius = 0.02
+height = 1.6
+sides = 6
+material = ExtResource("negro")
+
+[node name="Caja" type="CSGBox3D" parent="PA_Derecho"]
+position = Vector3(0, 1.92, 0)
+size = Vector3(0.42, 0.64, 0.34)
+material = ExtResource("tolex")
+
+[node name="Frente" type="CSGBox3D" parent="PA_Derecho"]
+position = Vector3(0, 1.92, 0.17)
+operation = 2
+size = Vector3(0.36, 0.58, 0.03)
+material = ExtResource("negro")
+
+[node name="Woofer" type="CSGCylinder3D" parent="PA_Derecho"]
+position = Vector3(0, 1.8, 0.12)
+rotation = Vector3(1.5708, 3.1416, 0)
+operation = 2
+radius = 0.15
+height = 0.07
+sides = 12
+cone = true
+material = ExtResource("cono")
+
+[node name="Woofer_Suspension" type="CSGTorus3D" parent="PA_Derecho"]
+position = Vector3(0, 1.8, 0.155)
+rotation = Vector3(1.5708, 0, 0)
+inner_radius = 0.14
+outer_radius = 0.168
+sides = 12
+ring_sides = 4
+material = ExtResource("cono")
+
+[node name="Woofer_Tapa" type="CSGSphere3D" parent="PA_Derecho"]
+position = Vector3(0, 1.8, 0.095)
+radius = 0.045
+radial_segments = 8
+rings = 4
+material = ExtResource("negro")
+
+[node name="Bocina" type="CSGBox3D" parent="PA_Derecho"]
+position = Vector3(0, 2.11, 0.13)
+operation = 2
+size = Vector3(0.24, 0.09, 0.1)
+material = ExtResource("cono")
+
+[node name="Logo" type="CSGBox3D" parent="PA_Derecho"]
+position = Vector3(0.11, 1.65, 0.163)
+size = Vector3(0.09, 0.025, 0.008)
+material = ExtResource("metal")
+
+[node name="Esquina_1" type="CSGBox3D" parent="PA_Derecho"]
+position = Vector3(-0.195, 1.615, 0.15)
+size = Vector3(0.04, 0.04, 0.04)
+material = ExtResource("metal")
+
+[node name="Esquina_2" type="CSGBox3D" parent="PA_Derecho"]
+position = Vector3(-0.195, 2.225, 0.15)
+size = Vector3(0.04, 0.04, 0.04)
+material = ExtResource("metal")
+
+[node name="Esquina_3" type="CSGBox3D" parent="PA_Derecho"]
+position = Vector3(0.195, 1.615, 0.15)
+size = Vector3(0.04, 0.04, 0.04)
+material = ExtResource("metal")
+
+[node name="Esquina_4" type="CSGBox3D" parent="PA_Derecho"]
+position = Vector3(0.195, 2.225, 0.15)
+size = Vector3(0.04, 0.04, 0.04)
+material = ExtResource("metal")
+
+[node name="Guitarra" type="CSGCombiner3D" parent="."]
+position = Vector3(1.4, 0.4, 1.9)
+rotation = Vector3(0, -0.35, 0)
+
+[node name="Atril_Pata_1" type="CSGCylinder3D" parent="Guitarra"]
+position = Vector3(0, 0.1525, 0.02)
+rotation = Vector3(2.5458, 0, 0)
+radius = 0.008
+height = 0.3564
+sides = 4
+material = ExtResource("negro")
+
+[node name="Atril_Pata_2" type="CSGCylinder3D" parent="Guitarra"]
+position = Vector3(0.0866, 0.1525, -0.13)
+rotation = Vector3(2.5458, 2.0944, 0)
+radius = 0.008
+height = 0.3564
+sides = 4
+material = ExtResource("negro")
+
+[node name="Atril_Pata_3" type="CSGCylinder3D" parent="Guitarra"]
+position = Vector3(-0.0866, 0.1525, -0.13)
+rotation = Vector3(2.5458, -2.0944, 0)
+radius = 0.008
+height = 0.3564
+sides = 4
+material = ExtResource("negro")
+
+[node name="Atril_Vara" type="CSGCylinder3D" parent="Guitarra"]
+position = Vector3(0, 0.36, -0.14)
+rotation = Vector3(0.1651, 3.1416, 0)
+radius = 0.01
+height = 0.7299
+sides = 4
+material = ExtResource("negro")
+
+[node name="Atril_Horquilla" type="CSGBox3D" parent="Guitarra"]
+position = Vector3(0, 0.73, -0.2)
+size = Vector3(0.08, 0.03, 0.03)
+material = ExtResource("negro")
+
+[node name="Atril_Cuna" type="CSGBox3D" parent="Guitarra"]
+position = Vector3(0, 0.11, -0.02)
+size = Vector3(0.3, 0.025, 0.07)
+material = ExtResource("negro")
+
+[node name="Instrumento" type="CSGCombiner3D" parent="Guitarra"]
+position = Vector3(0, 0.11, -0.02)
+rotation = Vector3(-0.2, 0, 0)
+
+[node name="Cuerpo" type="CSGPolygon3D" parent="Guitarra/Instrumento"]
+position = Vector3(0, 0, 0.022)
+polygon = PackedVector2Array(-0.1, 0, 0.1, 0, 0.16, 0.06, 0.17, 0.15, 0.12, 0.22, 0.12, 0.28, 0.16, 0.36, 0.13, 0.44, 0.07, 0.41, 0.04, 0.34, -0.04, 0.34, -0.08, 0.42, -0.14, 0.4, -0.13, 0.3, -0.11, 0.24, -0.16, 0.16, -0.16, 0.06)
+depth = 0.044
+material = ExtResource("guitarra")
+
+[node name="Golpeador" type="CSGBox3D" parent="Guitarra/Instrumento"]
+position = Vector3(-0.03, 0.22, 0.025)
+rotation = Vector3(0, 0, 0.25)
+size = Vector3(0.17, 0.2, 0.004)
+material = ExtResource("parche")
+
+[node name="Microfono_Mastil" type="CSGBox3D" parent="Guitarra/Instrumento"]
+position = Vector3(0, 0.31, 0.029)
+size = Vector3(0.075, 0.022, 0.006)
+material = ExtResource("negro")
+
+[node name="Microfono_Puente" type="CSGBox3D" parent="Guitarra/Instrumento"]
+position = Vector3(0, 0.2, 0.029)
+size = Vector3(0.075, 0.022, 0.006)
+material = ExtResource("negro")
+
+[node name="Puente" type="CSGBox3D" parent="Guitarra/Instrumento"]
+position = Vector3(0, 0.12, 0.028)
+size = Vector3(0.08, 0.02, 0.008)
+material = ExtResource("metal")
+
+[node name="Perilla_1" type="CSGCylinder3D" parent="Guitarra/Instrumento"]
+position = Vector3(0.09, 0.12, 0.03)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.013
+height = 0.012
+sides = 6
+material = ExtResource("parche")
+
+[node name="Perilla_2" type="CSGCylinder3D" parent="Guitarra/Instrumento"]
+position = Vector3(0.11, 0.17, 0.03)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.013
+height = 0.012
+sides = 6
+material = ExtResource("parche")
+
+[node name="Mastil" type="CSGBox3D" parent="Guitarra/Instrumento"]
+position = Vector3(0, 0.65, 0)
+size = Vector3(0.05, 0.6, 0.024)
+material = ExtResource("mastil")
+
+[node name="Diapason" type="CSGBox3D" parent="Guitarra/Instrumento"]
+position = Vector3(0, 0.67, 0.015)
+size = Vector3(0.048, 0.56, 0.006)
+material = ExtResource("negro")
+
+[node name="Clavijero" type="CSGBox3D" parent="Guitarra/Instrumento"]
+position = Vector3(0, 1.02, -0.01)
+rotation = Vector3(-0.2, 0, 0)
+size = Vector3(0.075, 0.15, 0.018)
+material = ExtResource("mastil")
+
+[node name="Clavija_1_1" type="CSGCylinder3D" parent="Guitarra/Instrumento"]
+position = Vector3(-0.045, 0.98, -0.012)
+rotation = Vector3(1.5708, 1.5708, 0)
+radius = 0.007
+height = 0.02
+sides = 4
+material = ExtResource("metal")
+
+[node name="Clavija_1_2" type="CSGCylinder3D" parent="Guitarra/Instrumento"]
+position = Vector3(0.045, 0.98, -0.012)
+rotation = Vector3(1.5708, 1.5708, 0)
+radius = 0.007
+height = 0.02
+sides = 4
+material = ExtResource("metal")
+
+[node name="Clavija_2_1" type="CSGCylinder3D" parent="Guitarra/Instrumento"]
+position = Vector3(-0.045, 1.02, -0.02)
+rotation = Vector3(1.5708, 1.5708, 0)
+radius = 0.007
+height = 0.02
+sides = 4
+material = ExtResource("metal")
+
+[node name="Clavija_2_2" type="CSGCylinder3D" parent="Guitarra/Instrumento"]
+position = Vector3(0.045, 1.02, -0.02)
+rotation = Vector3(1.5708, 1.5708, 0)
+radius = 0.007
+height = 0.02
+sides = 4
+material = ExtResource("metal")
+
+[node name="Clavija_3_1" type="CSGCylinder3D" parent="Guitarra/Instrumento"]
+position = Vector3(-0.045, 1.06, -0.028)
+rotation = Vector3(1.5708, 1.5708, 0)
+radius = 0.007
+height = 0.02
+sides = 4
+material = ExtResource("metal")
+
+[node name="Clavija_3_2" type="CSGCylinder3D" parent="Guitarra/Instrumento"]
+position = Vector3(0.045, 1.06, -0.028)
+rotation = Vector3(1.5708, 1.5708, 0)
+radius = 0.007
+height = 0.02
+sides = 4
+material = ExtResource("metal")
+
+[node name="Cables" type="Node3D" parent="."]
+
+[node name="Ruta_Cable_Microfono" type="Path3D" parent="Cables"]
+curve = SubResource("ruta_cable_microfono")
+
+[node name="Cable_Microfono" type="CSGPolygon3D" parent="Cables"]
+polygon = PackedVector2Array(-0.011, -0.011, -0.011, 0.011, 0.011, 0.011, 0.011, -0.011)
+mode = 2
+path_node = NodePath("../Ruta_Cable_Microfono")
+path_interval_type = 0
+path_interval = 0.08
+path_local = true
+material = ExtResource("negro")
+
+[node name="Ruta_Cable_Guitarra" type="Path3D" parent="Cables"]
+curve = SubResource("ruta_cable_guitarra")
+
+[node name="Cable_Guitarra" type="CSGPolygon3D" parent="Cables"]
+polygon = PackedVector2Array(-0.011, -0.011, -0.011, 0.011, 0.011, 0.011, 0.011, -0.011)
+mode = 2
+path_node = NodePath("../Ruta_Cable_Guitarra")
+path_interval_type = 0
+path_interval = 0.08
+path_local = true
+material = ExtResource("negro")
+
+[node name="Ruta_Cable_Ampli_1" type="Path3D" parent="Cables"]
+curve = SubResource("ruta_cable_ampli_1")
+
+[node name="Cable_Ampli_1" type="CSGPolygon3D" parent="Cables"]
+polygon = PackedVector2Array(-0.011, -0.011, -0.011, 0.011, 0.011, 0.011, 0.011, -0.011)
+mode = 2
+path_node = NodePath("../Ruta_Cable_Ampli_1")
+path_interval_type = 0
+path_interval = 0.08
+path_local = true
+material = ExtResource("negro")
+
+[node name="Ampli_1" type="Marker3D" parent="."]
+position = Vector3(-2, 0.4, 1.2)
+
+[node name="Ampli_2" type="Marker3D" parent="."]
+position = Vector3(2, 0.4, 1.2)

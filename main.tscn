@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/entorno/ambiente.tscn" id="1_ambiente"]
+[ext_resource type="PackedScene" path="res://escenas/casa/casa.tscn" id="2_casa"]
+[ext_resource type="PackedScene" path="res://escenas/patio/patio.tscn" id="3_patio"]
+[ext_resource type="PackedScene" path="res://escenas/props/escenario_banda.tscn" id="4_escenario"]
+[ext_resource type="PackedScene" path="res://escenas/props/alargador.tscn" id="5_alargador"]
+[ext_resource type="PackedScene" path="res://escenas/props/guirnalda.tscn" id="6_guirnalda"]
+[ext_resource type="PackedScene" path="res://escenas/props/mobiliario.tscn" id="7_mobiliario"]
+[ext_resource type="PackedScene" path="res://escenas/jugador/jugador.tscn" id="8_jugador"]
+[ext_resource type="PackedScene" path="res://escenas/props/iluminacion.tscn" id="9_iluminacion"]
+[ext_resource type="PackedScene" path="res://escenas/props/detalles.tscn" id="10_detalles"]
+[ext_resource type="Script" path="res://scripts/barrio.gd" id="11_barrio"]
+[ext_resource type="Script" path="res://scripts/demo/juego.gd" id="12_juego"]
+
+[node name="Main" type="Node3D"]
+
+[node name="Ambiente" parent="." instance=ExtResource("1_ambiente")]
+
+[node name="Casa" parent="." instance=ExtResource("2_casa")]
+
+[node name="Patio" parent="." instance=ExtResource("3_patio")]
+
+[node name="Barrio" type="Node3D" parent="."]
+script = ExtResource("11_barrio")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Escenario_Banda" parent="Props" instance=ExtResource("4_escenario")]
+
+[node name="Alargador" parent="Props" instance=ExtResource("5_alargador")]
+
+[node name="Guirnaldas" type="Node3D" parent="Props"]
+
+[node name="Guirnalda_Arbol" parent="Props/Guirnaldas" instance=ExtResource("6_guirnalda")]
+
+[node name="Guirnalda_Derecha" parent="Props/Guirnaldas" instance=ExtResource("6_guirnalda")]
+punto_a = Vector3(3.5, 2.9, 0.05)
+punto_b = Vector3(4.9, 3, 12.5)
+caida = 0.7
+ampolletas = 12
+colores = 1
+luces = 3
+poste_en_b = true
+
+[node name="Guirnalda_Cruzada" parent="Props/Guirnaldas" instance=ExtResource("6_guirnalda")]
+punto_a = Vector3(-4.8, 3.6, 9.8)
+punto_b = Vector3(4.9, 3, 12.5)
+caida = 0.8
+ampolletas = 11
+luces = 2
+
+[node name="Guirnalda_Centro" parent="Props/Guirnaldas" instance=ExtResource("6_guirnalda")]
+punto_a = Vector3(-1.2, 3.05, 0.05)
+punto_b = Vector3(1, 3, 14.8)
+caida = 0.6
+ampolletas = 14
+colores = 1
+luces = 3
+energia_luz = 0.6
+poste_en_b = true
+
+[node name="Mobiliario" parent="Props" instance=ExtResource("7_mobiliario")]
+
+[node name="Detalles" parent="Props" instance=ExtResource("10_detalles")]
+
+[node name="Iluminacion" parent="." instance=ExtResource("9_iluminacion")]
+
+[node name="Jugador" parent="." instance=ExtResource("8_jugador")]
+position = Vector3(0.8, 0.45, -2.8)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Juego" type="Node" parent="."]
+script = ExtResource("12_juego")

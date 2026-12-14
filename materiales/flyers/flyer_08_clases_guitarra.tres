@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx_papel.gdshader" id="1_papel"]
+[ext_resource type="Texture2D" path="res://texturas/flyers/flyer_08_clases_guitarra.png" id="2_tex"]
+
+[resource]
+shader = ExtResource("1_papel")
+shader_parameter/textura = ExtResource("2_tex")
+shader_parameter/destenido = 0.3

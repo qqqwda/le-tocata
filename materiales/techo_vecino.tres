@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx.gdshader" id="1_psx"]
+[ext_resource type="Texture2D" path="res://texturas/ruido_suciedad.tres" id="2_ruido"]
+
+[resource]
+shader = ExtResource("1_psx")
+shader_parameter/color_base = Color(0.18, 0.18, 0.22, 1)
+shader_parameter/textura_mundo = ExtResource("2_ruido")
+shader_parameter/intensidad_mundo = 0.4
+shader_parameter/escala_mundo = 0.5

@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/jugador.gd" id="1_jugador"]
+
+[sub_resource type="CapsuleShape3D" id="forma_jugador"]
+radius = 0.3
+height = 1.75
+
+[node name="Jugador" type="CharacterBody3D"]
+script = ExtResource("1_jugador")
+
+[node name="Colision_Cuerpo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.875, 0)
+shape = SubResource("forma_jugador")
+
+[node name="Cabeza" type="Node3D" parent="."]
+position = Vector3(0, 1.6, 0)
+
+[node name="Camara" type="Camera3D" parent="Cabeza"]
+fov = 70.0
+near = 0.05
+far = 120.0
+current = true
+
+[node name="Rayo_Interaccion" type="RayCast3D" parent="Cabeza/Camara"]
+target_position = Vector3(0, 0, -2.5)

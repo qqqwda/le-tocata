@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materiales/madera_blanca.tres" id="m_madera"]
+[ext_resource type="Material" path="res://materiales/techo.tres" id="m_techo"]
+[ext_resource type="Material" path="res://materiales/muro_interior.tres" id="m_muro"]
+[ext_resource type="Material" path="res://materiales/piso_interior.tres" id="m_piso"]
+[ext_resource type="Material" path="res://materiales/puerta.tres" id="m_puerta"]
+[ext_resource type="Material" path="res://materiales/vidrio_oscuro.tres" id="m_vidrio"]
+[ext_resource type="Material" path="res://materiales/ventana_calida.tres" id="m_calida"]
+[ext_resource type="Material" path="res://materiales/mueble_cocina.tres" id="m_mueble"]
+[ext_resource type="Material" path="res://materiales/electrodomestico.tres" id="m_electro"]
+[ext_resource type="Material" path="res://materiales/tablero_electrico.tres" id="m_tablero"]
+[ext_resource type="Script" path="res://scripts/parpadeo.gd" id="s_parpadeo"]
+
+[node name="Casa" type="Node3D"]
+
+[node name="Estructura" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Volumen_Casa" type="CSGBox3D" parent="Estructura"]
+position = Vector3(0, 3, -5)
+size = Vector3(8, 6, 10)
+material = ExtResource("m_madera")
+
+[node name="Hueco_Cocina" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(2, 1.7, -2.1)
+size = Vector3(3.6, 2.6, 3.8)
+material = ExtResource("m_muro")
+
+[node name="Hueco_Puerta_Patio" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(0.8, 1.45, -0.1)
+size = Vector3(0.9, 2.1, 0.6)
+material = ExtResource("m_madera")
+
+[node name="Hueco_Ventana_Cocina" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(3, 1.8, -0.1)
+size = Vector3(0.8, 0.8, 0.6)
+material = ExtResource("m_madera")
+
+[node name="Techo_Dos_Aguas" type="CSGPolygon3D" parent="."]
+position = Vector3(0, 6, 0.3)
+use_collision = true
+polygon = PackedVector2Array(-4.4, -0.1, 0, 2.6, 4.4, -0.1, 4, -0.1, 0, 2.35, -4, -0.1)
+depth = 10.6
+material = ExtResource("m_techo")
+
+[node name="Frontones" type="CSGPolygon3D" parent="."]
+position = Vector3(0, 6, 0)
+polygon = PackedVector2Array(-4, 0, 4, 0, 0, 2.3)
+depth = 10.0
+material = ExtResource("m_madera")
+
+[node name="Ventanas" type="Node3D" parent="."]
+
+[node name="Ventana_Piso2_Encendida" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(-2, 4.5, 0.02)
+size = Vector3(1, 1.3, 0.04)
+material = ExtResource("m_calida")
+
+[node name="Ventana_Piso2_Trasera" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(2, 4.5, 0.02)
+size = Vector3(1, 1.3, 0.04)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Piso1_Trasera" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(-2.2, 1.9, 0.02)
+size = Vector3(1, 1.2, 0.04)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Frontal_1" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(-2.5, 1.9, -10.02)
+size = Vector3(1, 1.2, 0.04)
+material = ExtResource("m_calida")
+
+[node name="Ventana_Frontal_2" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(2.5, 1.9, -10.02)
+size = Vector3(1, 1.2, 0.04)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Frontal_3" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(-2, 4.5, -10.02)
+size = Vector3(1, 1.3, 0.04)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Frontal_4" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(2, 4.5, -10.02)
+size = Vector3(1, 1.3, 0.04)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Lateral_Der_1" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(4.02, 1.9, -6)
+size = Vector3(0.04, 1.2, 1)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Lateral_Der_2" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(4.02, 4.5, -6)
+size = Vector3(0.04, 1.3, 1)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Lateral_Der_3" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(4.02, 4.5, -2)
+size = Vector3(0.04, 1.3, 1)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Lateral_Izq_1" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(-4.02, 1.9, -5)
+size = Vector3(0.04, 1.2, 1)
+material = ExtResource("m_vidrio")
+
+[node name="Ventana_Lateral_Izq_2" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(-4.02, 4.5, -5)
+size = Vector3(0.04, 1.3, 1)
+material = ExtResource("m_vidrio")
+
+[node name="Puerta_Principal" type="CSGBox3D" parent="."]
+position = Vector3(0, 1.2, -10.02)
+size = Vector3(1, 2.2, 0.04)
+material = ExtResource("m_puerta")
+
+[node name="Cocina" type="Node3D" parent="."]
+
+[node name="Piso_Cocina" type="CSGBox3D" parent="Cocina"]
+position = Vector3(2, 0.41, -2.1)
+size = Vector3(3.6, 0.02, 3.8)
+material = ExtResource("m_piso")
+
+[node name="Meson_Cocina" type="CSGBox3D" parent="Cocina"]
+position = Vector3(3.5, 0.85, -3)
+use_collision = true
+size = Vector3(0.6, 0.9, 2)
+material = ExtResource("m_mueble")
+
+[node name="Refrigerador" type="CSGBox3D" parent="Cocina"]
+position = Vector3(0.55, 1.3, -3.6)
+use_collision = true
+size = Vector3(0.7, 1.8, 0.7)
+material = ExtResource("m_electro")
+
+[node name="Puerta_Interior_Cerrada" type="CSGBox3D" parent="Cocina"]
+position = Vector3(0.22, 1.45, -1.8)
+use_collision = true
+size = Vector3(0.04, 2.1, 0.9)
+material = ExtResource("m_puerta")
+
+[node name="Caja_Tablero_Electrico" type="CSGBox3D" parent="Cocina"]
+position = Vector3(3.76, 1.7, -1.2)
+use_collision = true
+size = Vector3(0.08, 0.5, 0.35)
+material = ExtResource("m_tablero")
+
+[node name="Tablero_Electrico" type="Marker3D" parent="Cocina"]
+position = Vector3(3.5, 1.7, -1.2)
+
+[node name="Luz_Cocina" type="OmniLight3D" parent="Cocina"]
+position = Vector3(2, 2.85, -2.1)
+light_color = Color(0.85, 0.95, 1, 1)
+light_energy = 1.4
+shadow_enabled = true
+omni_range = 5.5
+omni_attenuation = 1.4
+script = ExtResource("s_parpadeo")
+temblor = 0.03
+velocidad = 20.0
+cortes_por_segundo = 0.12
+
+[node name="Luz_Ventana_Piso2" type="OmniLight3D" parent="."]
+position = Vector3(-2, 4.5, 0.8)
+light_color = Color(1, 0.7, 0.4, 1)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 6.0

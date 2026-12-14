@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/farol.gd" id="1_farol"]
+[ext_resource type="Script" path="res://scripts/foco_escenario.gd" id="2_foco"]
+[ext_resource type="Script" path="res://scripts/parpadeo.gd" id="3_parpadeo"]
+[ext_resource type="Material" path="res://materiales/luz_fria.tres" id="m_fria"]
+[ext_resource type="Material" path="res://materiales/foco_cian.tres" id="m_cian"]
+[ext_resource type="Material" path="res://materiales/ampolleta.tres" id="m_ampolleta"]
+[ext_resource type="Material" path="res://materiales/ampli.tres" id="m_negro"]
+
+[node name="Iluminacion" type="Node3D"]
+
+[node name="Faroles" type="Node3D" parent="."]
+
+[node name="Farol_Calle_Izq" type="Node3D" parent="Faroles"]
+position = Vector3(-7, 0, -11.7)
+script = ExtResource("1_farol")
+
+[node name="Farol_Calle_Der" type="Node3D" parent="Faroles"]
+position = Vector3(9, 0, -11.7)
+script = ExtResource("1_farol")
+parpadea = true
+
+[node name="Farol_Callejon" type="Node3D" parent="Faroles"]
+position = Vector3(-3, 0, 16.6)
+script = ExtResource("1_farol")
+altura = 4.5
+largo_brazo = 1.2
+color_luz = Color(0.7, 0.85, 1, 1)
+energia = 5.0
+alcance = 9.0
+material_foco = ExtResource("m_fria")
+
+[node name="Escenario" type="Node3D" parent="."]
+
+[node name="Foco_Magenta" type="Node3D" parent="Escenario"]
+position = Vector3(-2.2, 0.4, 2.75)
+script = ExtResource("2_foco")
+objetivo = Vector3(-0.4, 1.1, 0.7)
+
+[node name="Foco_Cian" type="Node3D" parent="Escenario"]
+position = Vector3(2.25, 0.4, 2.75)
+script = ExtResource("2_foco")
+objetivo = Vector3(0.0, 1.4, 1.6)
+color_luz = Color(0.2, 0.7, 1, 1)
+material_lente = ExtResource("m_cian")
+
+[node name="Ampolleta_Porche" type="Node3D" parent="."]
+position = Vector3(0.8, 2.85, 0)
+
+[node name="Soquete" type="CSGBox3D" parent="Ampolleta_Porche"]
+position = Vector3(0, 0, 0.05)
+size = Vector3(0.08, 0.1, 0.1)
+material = ExtResource("m_negro")
+
+[node name="Ampolleta" type="CSGSphere3D" parent="Ampolleta_Porche"]
+position = Vector3(0, -0.09, 0.08)
+radius = 0.05
+radial_segments = 6
+rings = 3
+material = ExtResource("m_ampolleta")
+
+[node name="Luz" type="OmniLight3D" parent="Ampolleta_Porche"]
+position = Vector3(0, -0.15, 0.3)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.6
+light_volumetric_fog_energy = 1.5
+shadow_enabled = true
+omni_range = 6.5
+script = ExtResource("3_parpadeo")
+temblor = 0.08
+
+[node name="Ampolleta_Entrada" type="Node3D" parent="."]
+position = Vector3(0, 2.55, -10)
+
+[node name="Soquete" type="CSGBox3D" parent="Ampolleta_Entrada"]
+position = Vector3(0, 0, -0.05)
+size = Vector3(0.08, 0.1, 0.1)
+material = ExtResource("m_negro")
+
+[node name="Ampolleta" type="CSGSphere3D" parent="Ampolleta_Entrada"]
+position = Vector3(0, -0.09, -0.08)
+radius = 0.05
+radial_segments = 6
+rings = 3
+material = ExtResource("m_ampolleta")
+
+[node name="Luz" type="OmniLight3D" parent="Ampolleta_Entrada"]
+position = Vector3(0, -0.15, -0.3)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.2
+light_volumetric_fog_energy = 1.5
+shadow_enabled = true
+omni_range = 6.0

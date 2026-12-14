@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx.gdshader" id="1_psx"]
+
+[resource]
+shader = ExtResource("1_psx")
+shader_parameter/color_base = Color(0.3, 0.2, 0.1, 1)
+shader_parameter/color_emision = Color(1.0, 0.72, 0.38, 1)
+shader_parameter/energia_emision = 3.0
