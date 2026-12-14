@@ -377,6 +377,27 @@ func fundido(alfa: float, tiempo: float) -> void:
 	await tw.finished
 
 
+## Franjas negras de cine arriba y abajo (cinemáticas cortas).
+var _franjas: Array[ColorRect] = []
+
+func cine(si: bool) -> void:
+	if _franjas.is_empty():
+		for arriba in [true, false]:
+			var f := ColorRect.new()
+			f.color = Color.BLACK
+			f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			f.set_anchors_preset(Control.PRESET_TOP_WIDE if arriba else Control.PRESET_BOTTOM_WIDE)
+			f.offset_top = 0.0
+			f.offset_bottom = 0.0
+			_raiz.add_child(f)
+			_franjas.append(f)
+	prompt("")
+	var alto := 52.0 if si else 0.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_franjas[0], "offset_bottom", alto, 0.35)
+	tw.tween_property(_franjas[1], "offset_top", -alto, 0.35)
+
+
 func destello() -> void:
 	_blanco.color.a = 1.0
 	var tw := create_tween()

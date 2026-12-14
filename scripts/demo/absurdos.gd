@@ -150,26 +150,155 @@ func _en_la_calle(a: Node3D) -> void:
 func _vuela(a: Node3D) -> void:
 	a.hablando = false
 	var inicio: Vector3 = a.global_position
-	var fin := inicio + Vector3(19.0, 0, -9.5)  # por encima de las casas de enfrente
-	var dur := 2.6 * maxf(_k(), 0.3)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_method(func(t: float):
-		if is_instance_valid(a):
-			a.global_position = inicio.lerp(fin, t) + Vector3(0, sin(t * PI) * 16.0, 0)
-		, 0.0, 1.0, dur)
-	tw.tween_property(a, "rotation", Vector3(TAU * 3.0, TAU * 2.0, TAU * 1.5), dur)
+	# Sale disparado por encima de las casas de enfrente, hacia la cordillera, fuera del mapa.
+	var avance := Vector3(28.0, 0, -170.0)
+	var dur := 4.2 * maxf(_k(), 0.3)
+	var giro_ini: Vector3 = a.rotation
 	juego.hud.decir("Kevin", "¡¡AAAAAAAAAAAAAAAAAAAAAH!!")
-	await tw.finished
-	var son: Node = juego.get("sonido")
-	if son:
-		# Cae lejos, en algún techo de enfrente: zinc y un perro que se asusta.
-		son.efecto("porton_metal", fin + Vector3(0, 3.0, 0), 2.0, 0.8, 10.0)
-		get_tree().create_timer(0.6).timeout.connect(func(): son.efecto("perro_ladra", fin + Vector3(2, 0.5, -3), 0.0, 1.1, 8.0))
+	var cine := _Cinematica.new(self, a)
+	# Una luz suave lo acompaña para que se vea contra el cielo de noche (sin sombra, lejos del jugador).
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.85, 0.65)
+	luz.light_energy = 2.5
+	luz.omni_range = 5.0
+	luz.shadow_enabled = false
+	juego.main.add_child(luz)
+	var t := 0.0
+	while t < 1.0 and is_instance_valid(a):
+		var dt := get_process_delta_time()
+		t = minf(t + dt / dur, 1.0)
+		var h := 60.0 * (1.0 - pow(1.0 - t, 2.2))
+		a.global_position = inicio + avance * pow(t, 1.15) + Vector3(0, h, 0)
+		a.rotation = giro_ini + Vector3(TAU * 4.0, TAU * 2.5, TAU * 1.5) * t
+		luz.global_position = a.global_position + Vector3(-1.2, 1.6, 1.5)
+		cine.seguir(a.global_position + Vector3(0, 0.9, 0), dt, t < 0.62)
+		await get_tree().process_frame
+	# Se pierde en el cielo como una estrellita.
+	var ultimo: Vector3 = a.global_position + Vector3(0, 0.9, 0) if is_instance_valid(a) else cine.cam.global_position
 	if is_instance_valid(a):
 		a.visible = false
+	luz.queue_free()
+	await cine.estrellita(ultimo)
+	cine.terminar()
 	juego.hud.decir("", "...")
-	juego.hud.decir("Kevin", "(a lo lejos) ¡¡ESTOY BIEEEEN!!")
+	juego.hud.decir("Kevin", "(muy, muy a lo lejos) ¡¡ESTOY BIEEEEN!!")
 	juego.hud.decir("Público", "¡JAJAJAJAJA! ¡OTRA, OTRA!")
+
+
+## Cámara que persigue al Kevin por el aire y después devuelve el control al jugador.
+class _Cinematica:
+	var dueno: Node
+	var juego: Node
+	var cam: Camera3D
+	var cam_jugador: Camera3D
+	var _mezcla := 0.15
+
+	func _init(d: Node, a: Node3D) -> void:
+		dueno = d
+		juego = d.juego
+		var j: Node3D = juego.jugador
+		j.bloqueado = true
+		cam_jugador = j.get_node_or_null("Cabeza/Camara")
+		cam = Camera3D.new()
+		cam.name = "Camara_Vuelo"
+		cam.far = 900.0
+		juego.main.add_child(cam)
+		if cam_jugador:
+			cam.fov = cam_jugador.fov
+			cam.global_transform = cam_jugador.global_transform
+		cam.current = true
+		juego.hud.cine(true)
+
+	## Lo sigue desde atrás y abajo, con algo de retraso, para que se vea subir contra el cielo.
+	## Al final (pegado = false) la cámara se queda quieta y lo ve perderse hacia la cordillera.
+	func seguir(objetivo: Vector3, dt: float, pegado: bool) -> void:
+		if not pegado:
+			cam.look_at(objetivo)
+			return
+		var deseado := objetivo + Vector3(-1.5, -0.5, 2.6)
+		deseado.y = maxf(deseado.y, 1.7)
+		# Mientras va bajo, la cámara no sale del pasaje (si no, se mete en las casas).
+		if deseado.y < 9.0:
+			deseado.z = clampf(deseado.z, -15.5, -11.5)
+		cam.global_position = cam.global_position.lerp(deseado, _mezcla)
+		_mezcla = minf(_mezcla + dt * 2.5, 1.0)
+		if cam.global_position.distance_to(objetivo) > 0.5:
+			cam.look_at(objetivo)
+
+	func estrellita(pos: Vector3) -> void:
+		var e := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(1, 1)
+		e.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		m.no_depth_test = true
+		m.disable_fog = true
+		m.albedo_texture = _textura_estrella()
+		e.material_override = m
+		e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		juego.main.add_child(e)
+		e.global_position = pos
+		var tam := cam.global_position.distance_to(pos) * 0.2
+		e.scale = Vector3.ONE * 0.01
+		cam.look_at(pos)
+		_ting()
+		var tw := dueno.create_tween()
+		tw.tween_property(e, "scale", Vector3.ONE * tam, 0.15)
+		tw.tween_property(e, "scale", Vector3.ONE * tam * 0.6, 0.25)
+		tw.tween_property(e, "scale", Vector3.ONE * 0.01, 0.35)
+		await tw.finished
+		e.queue_free()
+		await dueno.get_tree().create_timer(0.6).timeout
+
+	func terminar() -> void:
+		juego.hud.cine(false)
+		if cam_jugador and is_instance_valid(cam_jugador):
+			cam_jugador.current = true
+		juego.jugador.bloqueado = false
+		cam.queue_free()
+
+	## Destello de 4 puntas, en pixel art.
+	func _textura_estrella() -> ImageTexture:
+		var img := Image.create(15, 15, false, Image.FORMAT_RGBA8)
+		var c := Color(1.0, 0.97, 0.75)
+		for i in 15:
+			var d := absi(i - 7)
+			if d <= 6:
+				img.set_pixel(7, i, c)
+				img.set_pixel(i, 7, c)
+			if d <= 1:
+				img.set_pixel(6, i, c if d == 0 else Color(1, 1, 1, 0))
+				img.set_pixel(8, i, c if d == 0 else Color(1, 1, 1, 0))
+		for p in [Vector2i(6, 6), Vector2i(8, 6), Vector2i(6, 8), Vector2i(8, 8)]:
+			img.set_pixelv(p, Color(1, 1, 1))
+		img.set_pixel(7, 7, Color(1, 1, 1))
+		return ImageTexture.create_from_image(img)
+
+	## "Ting" sintetizado: dos parciales de campanita con caída rápida.
+	func _ting() -> void:
+		var mix := 22050
+		var n := int(mix * 0.9)
+		var datos := PackedByteArray()
+		datos.resize(n * 2)
+		for i in n:
+			var t := float(i) / mix
+			var v := (sin(TAU * 1975.0 * t) * 0.6 + sin(TAU * 2960.0 * t) * 0.3 + sin(TAU * 3950.0 * t) * 0.1) * exp(-t * 5.5)
+			datos.encode_s16(i * 2, int(clampf(v * 0.55, -1.0, 1.0) * 32767.0))
+		var w := AudioStreamWAV.new()
+		w.format = AudioStreamWAV.FORMAT_16_BITS
+		w.mix_rate = mix
+		w.data = datos
+		var r := AudioStreamPlayer.new()
+		r.stream = w
+		r.volume_db = -8.0
+		r.bus = "Efectos" if AudioServer.get_bus_index("Efectos") >= 0 else "Master"
+		juego.main.add_child(r)
+		r.play()
+		r.finished.connect(r.queue_free)
 
 
 func _vuelve_colado() -> void:
@@ -217,7 +346,7 @@ func _charla_kevin(a: Node3D) -> void:
 	if juego._en_dialogo > 0:
 		return
 	juego._empezar_dialogo(a)
-	var frases := ["Vi una luz blanca, hermano. Y después vi el techo de la botillería.",
+	var frases := ["Vi una luz blanca, hermano. Y después la cordillera. Desde arriba. Tiene nieve.",
 		"Dicen que el próximo año cambian todas las micros. Ojalá las nuevas frenen.",
 		"No le digai a mi mamá. Le dije que me caí de la bici."]
 	await juego._linea("Kevin", frases[randi() % frases.size()], a)
