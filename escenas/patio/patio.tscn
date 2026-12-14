@@ -17,7 +17,7 @@
 size = Vector3(1, 6, 87)
 
 [sub_resource type="BoxShape3D" id="limite_frontal"]
-size = Vector3(142, 6, 1)
+size = Vector3(232, 6, 1)
 
 [node name="Patio" type="Node3D"]
 
@@ -204,11 +204,11 @@ position = Vector3(-2, 4.5, -3.8)
 [node name="Limites_Mundo" type="StaticBody3D" parent="."]
 
 [node name="Limite_Izq" type="CollisionShape3D" parent="Limites_Mundo"]
-position = Vector3(-70.5, 3, -2.5)
+position = Vector3(-114.5, 3, -2.5)
 shape = SubResource("limite_lateral")
 
 [node name="Limite_Der" type="CollisionShape3D" parent="Limites_Mundo"]
-position = Vector3(70.5, 3, -2.5)
+position = Vector3(114.5, 3, -2.5)
 shape = SubResource("limite_lateral")
 
 [node name="Limite_Calle" type="CollisionShape3D" parent="Limites_Mundo"]

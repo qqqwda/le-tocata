@@ -323,7 +323,7 @@ func _cocina() -> void:
 	_cilindro(k, mesa + Vector3(0.15, 0.8, 0.1), 0.04, 0.035, 0.09, _m_color(Color(0.9, 0.88, 0.85)), 6)  # taza
 	_cilindro(k, mesa + Vector3(-0.2, 0.78, -0.1), 0.14, 0.14, 0.02, _m_color(Color(0.92, 0.92, 0.9)), 10)  # plato
 	_caja(k, mesa + Vector3(-0.25, 0.77, 0.18), Vector3(0.2, 0.02, 0.28), _m_color(Color(0.85, 0.82, 0.75)))  # diario
-	for dx in [-0.55, 0.55]:
+	for dx in [-0.72, 0.72]:
 		var silla := Node3D.new()
 		silla.position = mesa + Vector3(dx, 0, 0.1)
 		k.add_child(silla)

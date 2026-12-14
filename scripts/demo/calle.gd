@@ -10,17 +10,17 @@ var juego: Node
 
 ## clave: [estilo, nombre, posición, rot_y, mujer, aparece de tarde, aparece de noche, texto]
 const GENTE := {
-	"sopaipillero": [Asistente.Estilo.VENDEDOR, "Sopaipillero", Vector3(-15.5, 0.04, -17.7), PI, false, true, false, "Hablar con el sopaipillero"],
-	"cuidador": [Asistente.Estilo.NORMAL, "Cuidador", Vector3(12.5, 0.04, -18.0), PI * 1.1, false, true, true, "Hablar con el cuidador de autos"],
-	"senora_paradero": [Asistente.Estilo.ABUELA, "Señora", Vector3(-9.6, 0.04, -18.4), PI, true, true, true, "Hablar con la señora del paradero"],
-	"cabro_1": [Asistente.Estilo.POLERON, "Cabro", Vector3(26.0, 0.04, -18.3), PI * 0.8, false, true, true, "Hablar con los cabros de la esquina"],
-	"cabro_2": [Asistente.Estilo.POLERON, "Cabra", Vector3(26.9, 0.04, -18.0), PI * 1.25, true, true, true, ""],
-	"curao": [Asistente.Estilo.NORMAL, "Don Enrique", Vector3(-20.5, -0.22, -18.75), PI, false, true, true, "Hablar con el curao de la esquina"],
+	"sopaipillero": [Asistente.Estilo.VENDEDOR, "Sopaipillero", Vector3(-15.5, 0.04, -17.7), -0.35, false, true, false, "Hablar con el sopaipillero"],
+	"cuidador": [Asistente.Estilo.NORMAL, "Cuidador", Vector3(12.5, 0.04, -17.9), 0.25, false, true, true, "Hablar con el cuidador de autos"],
+	"senora_paradero": [Asistente.Estilo.ABUELA, "Señora", Vector3(-9.85, 0.04, -18.2), 0.0, true, true, true, "Hablar con la señora del paradero"],
+	"cabro_1": [Asistente.Estilo.POLERON, "Cabro", Vector3(26.0, 0.04, -18.0), 0.75, false, true, true, "Hablar con los cabros de la esquina"],
+	"cabro_2": [Asistente.Estilo.POLERON, "Cabra", Vector3(26.9, 0.04, -17.6), -1.2, true, true, true, ""],
+	"curao": [Asistente.Estilo.NORMAL, "Don Enrique", Vector3(-20.5, -0.22, -18.75), 0.15, false, true, true, "Hablar con el curao de la esquina"],
 	"nina_pelota": [Asistente.Estilo.NORMAL, "Niña", Vector3(-6.0, 0.02, -14.6), PI * 0.5, true, true, false, "Hablar con la niña de la pelota"],
-	"pokemon_1": [Asistente.Estilo.EMO, "Pokemona", Vector3(-87.5, 0.07, -0.5), PI * 0.3, true, true, true, "Hablar con los de la plaza"],
-	"pokemon_2": [Asistente.Estilo.EMO, "Pokemón", Vector3(-86.6, 0.07, 0.4), PI * 1.3, false, true, true, ""],
-	"pokemon_3": [Asistente.Estilo.PUNK, "Pokemona", Vector3(-88.4, 0.07, 0.6), PI * 0.8, true, true, true, ""],
-	"evangelico": [Asistente.Estilo.VENDEDOR, "Hermano", Vector3(-34.0, 0.04, -18.0), PI, false, false, true, "Hablar con el predicador"],
+	"pokemon_1": [Asistente.Estilo.EMO, "Pokemona", Vector3(-89.5, 0.07, -0.5), 0.0, true, true, true, "Hablar con los de la plaza"],
+	"pokemon_2": [Asistente.Estilo.EMO, "Pokemón", Vector3(-88.6, 0.07, 0.4), -1.8, false, true, true, ""],
+	"pokemon_3": [Asistente.Estilo.PUNK, "Pokemona", Vector3(-90.4, 0.07, 0.6), 2.0, true, true, true, ""],
+	"evangelico": [Asistente.Estilo.VENDEDOR, "Hermano", Vector3(-34.0, 0.04, -17.8), 0.0, false, false, true, "Hablar con el predicador"],
 }
 
 const _POKE_TARDE := [
@@ -111,6 +111,8 @@ func _ready() -> void:
 		a.rotation.y = d[3]
 		a.mujer = d[4]
 		a.paciencia = 9999.0
+		if clave == "senora_paradero":
+			a.sentado = true  # en la banca del paradero, esperando la micro
 		if clave == "curao":
 			a.sentado = true
 			a.con_chela = true
