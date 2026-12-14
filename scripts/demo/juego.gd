@@ -660,7 +660,8 @@ func _tareas_tarde() -> Array:
 			lista.append(["Pegar flyers en los postes de enfrente (%d/5)" % flyers_pegados, false])
 		3:
 			lista.append(["Comprar chelas y hielo donde Don Lucho", chelas_compradas])
-			lista.append(["Echarlas al cooler (%d/2)" % cooler_listo, cooler_listo >= 2])
+			if chelas_compradas:
+				lista.append(["Traerlas de la vereda de la botillería al cooler (%d/2)" % cooler_listo, cooler_listo >= 2])
 	# Lo opcional aparece cuando alguien lo menciona.
 	if _etapa_tarde() >= 1 and not hablo_con_carmen:
 		lista.append(["(Opcional) Hablar con la señora Carmen", false])
@@ -719,7 +720,9 @@ func _texto_objetivo() -> String:
 					return "Pega los flyers en los postes de la vereda de enfrente"
 				3:
 					if chelas_compradas:
-						return "Lleva las chelas y el hielo al cooler del patio"
+						if jugador.cargado and _carga_tipo in ["pack", "hielo"]:
+							return "Echa %s al cooler (junto a la mesa del patio)" % ("las chelas" if _carga_tipo == "pack" else "el hielo")
+						return "Toma las chelas y el hielo de la vereda de la botillería"
 					return "Compra chelas y hielo donde Don Lucho (botillería)"
 			return ""
 		Fase.BANDA:
@@ -857,6 +860,7 @@ func _on_don_lucho() -> void:
 		await _linea("Don Lucho", "Te dejo las cosas en la vereda. Las chelas pesan, ojo con la espalda.", don_lucho)
 		_cargable("pack", Vector3(3.3, 0, -18.3), 0.2)
 		_cargable("hielo", Vector3(4.9, 0, -18.3), -0.3)
+		hud.aviso("Las chelas y el hielo quedaron en la vereda, frente a la reja. Tómalos (E) y llévalos al cooler.", 5.0)
 	elif fase == Fase.ENTRETIEMPO and not repuso_chelas:
 		await _linea("Don Lucho", "¿Más? Ya iba a cerrar. Te queda un pack, nada más.", don_lucho)
 		var e := await _elegir(["Lo llevo. ($4.000)", "No, gracias."])
@@ -1079,6 +1083,10 @@ func _on_cooler() -> void:
 		return
 	if chelas <= 0 and fase >= Fase.TOCATA:
 		hud.aviso("El cooler está vacío.")
+	elif fase == Fase.TARDE and chelas_compradas and cooler_listo < 2:
+		hud.aviso("Está vacío. Las chelas y el hielo quedaron en la vereda de la botillería: tráelos de a uno.", 5.0)
+	elif fase == Fase.TARDE and not chelas_compradas:
+		hud.aviso("Está vacío. Hay que comprar chelas y hielo donde Don Lucho (la botillería de enfrente).", 5.0)
 	elif fase < Fase.TOCATA:
 		hud.aviso("Las chelas son pa la tocata, Nico.")
 
