@@ -47,8 +47,8 @@ const PRESETS := {
 
 ## Valores base del post-proceso por hora (juego.gd los vuelve a pedir tras el recuerdo).
 const POST := {
-	Hora.ATARDECER: {"tinte": Color(1.04, 0.97, 0.95), "grano": 0.035, "saturacion": 1.1, "contraste": 1.1},
-	Hora.NOCHE: {"tinte": Color(0.96, 0.9, 1.1), "grano": 0.05, "saturacion": 1.18, "contraste": 1.12},
+	Hora.ATARDECER: {"tinte": Color(1.04, 0.97, 0.95), "grano": 0.018, "saturacion": 1.1, "contraste": 1.1},
+	Hora.NOCHE: {"tinte": Color(0.96, 0.9, 1.1), "grano": 0.025, "saturacion": 1.18, "contraste": 1.12},
 }
 
 

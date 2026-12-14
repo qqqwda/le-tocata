@@ -308,8 +308,26 @@ func _quad(padre: Node3D, pos: Vector3, tam: Vector2, mat: Material, rot_y := PI
 
 
 ## Calcomanía en el suelo (mancha, hojarasca), con dither.
+## Altura de la cara superior del suelo en (x, z) del mundo: las calcomanías van 2 cm encima.
+## Si quedan más cerca, pelean con el piso (z-fighting) y "cambian de color" al caminar.
+func _suelo_y(x: float, z: float) -> float:
+	if z > -12.0 and z < -10.0:
+		return 0.04  # nuestra vereda (patio.tscn)
+	if z >= -17.0 and z <= -12.0:
+		return 0.02  # calle
+	if z > -19.0 and z < -17.0:
+		return 0.04  # vereda de enfrente
+	if z >= 0.0 and z <= 15.0 and x > -6.5 and x < 5.5:
+		return 0.02  # pasto del patio
+	if z > -10.0 and z < 0.0 and x > 4.0 and x < 5.5:
+		return 0.02  # pasillo
+	return 0.035  # suelos de los lotes y entradas de autos
+
+
 func _calco(padre: Node3D, pos: Vector3, tam: float, tex: String, opacidad := 0.8) -> void:
-	var mi := _quad(padre, pos + Vector3(0, 0.012, 0), Vector2(tam, tam), _m_mancha(tex, opacidad), 0.0)
+	var g := padre.global_transform * pos if padre.is_inside_tree() else pos
+	var y := maxf(pos.y, _suelo_y(g.x, g.z)) + 0.02
+	var mi := _quad(padre, Vector3(pos.x, y, pos.z), Vector2(tam, tam), _m_mancha(tex, opacidad), 0.0)
 	mi.rotation = Vector3(-PI * 0.5, rng.randf() * TAU, 0)
 	# rotation en orden YXZ: primero gira en Y, luego acuesta.
 	mi.rotation_order = EULER_ORDER_YXZ
@@ -1215,7 +1233,7 @@ func _autos_en_calle() -> void:
 	# Solo en la vereda de enfrente: por nuestro lado pasa la micro.
 	var x := -62.0
 	while x < 62.0:
-		var libre := absf(x - (-10.5)) > 4.5 and absf(x) > 5.0 and absf(x + 32.0) > 5.0
+		var libre := absf(x - (-10.5)) > 4.5 and absf(x) > 5.0 and absf(x + 32.0) > 5.0 and absf(x - 9.0) > 5.5  # 9: furgón de la banda
 		if libre and rng.randf() < 0.45:
 			_auto(a, Vector3(x, 0, -16.1), -PI * 0.5 + rng.randf_range(-0.04, 0.04), rng.randf() < 0.1)
 		x += rng.randf_range(6.5, 10.0)

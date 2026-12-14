@@ -15,6 +15,8 @@ uniform float tope = 1.8;
 uniform bool repetir_v = false;
 uniform float emision_textura : hint_range(0.0, 8.0) = 0.0;
 uniform float resolucion_snap : hint_range(16.0, 480.0) = 90.0;
+// Apagado: una calcomanía que tiembla distinto que el piso de abajo se ve "pelear" con él.
+uniform bool usar_vertex_snap = false;
 
 varying vec3 pos_mundo;
 varying vec3 normal_mundo;
@@ -23,7 +25,7 @@ void vertex() {
 	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	normal_mundo = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
-	if (clip.w > 0.0 && PROJECTION_MATRIX[3][3] < 0.5) {
+	if (usar_vertex_snap && clip.w > 0.0 && PROJECTION_MATRIX[3][3] < 0.5) {
 		vec2 grilla = vec2(resolucion_snap * VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, resolucion_snap);
 		vec3 ndc = clip.xyz / clip.w;
 		ndc.xy = round(ndc.xy * grilla) / grilla;

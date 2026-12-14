@@ -42,8 +42,10 @@ group_uniforms PSX;
 // Líneas de la grilla de snapping en vertical (120 = un píxel a 240p).
 // Más bajo = más temblor de vértices.
 uniform float resolucion_snap : hint_range(16.0, 480.0) = 90.0;
-uniform bool usar_vertex_snap = true;
-uniform bool usar_mapeo_afin = true;
+// Apagados por defecto: en el mundo (pisos, muros) el temblor de vértices y el mapeo afín hacen
+// que el piso cambie de forma y que las sombras se arrastren al caminar. Solo las personas los usan.
+uniform bool usar_vertex_snap = false;
+uniform bool usar_mapeo_afin = false;
 
 // UV * w y w: al dividir en el fragment se anula la corrección de perspectiva (mapeo afín).
 varying vec3 uv_afin;
