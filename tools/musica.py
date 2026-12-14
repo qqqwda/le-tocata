@@ -2,7 +2,15 @@
 # -*- coding: utf-8 -*-
 """Genera la música y los ambientes del demo en audio/canciones/*.wav.
 
-Todo sale de síntesis por código y es determinista (semillas fijas):
+Las bandas suenan con instrumentos reales: muestras CC0 en audio/instrumentos/
+(batería Big Rusty Drums, guitarra DI Emilyguitar y bajo DI Growlybass, ver
+LICENCIAS.md; las prepara tools/preparar_instrumentos.py). Las guitarras pasan
+por `ampli` (saturación a válvula con sobremuestreo) y `gabinete` (parlante de
+12" hecho con EQ), y la mezcla está en `mezclar_real`. Las voces siguen siendo
+sintéticas y van muy atrás.
+
+Si falta esa carpeta (o soundfile/scipy), o con MUSICA_SINTETICA=1, todo sale de
+la síntesis original, idéntica bit a bit a la de antes. Siempre es determinista:
 - Guitarras con Karplus-Strong (cuerda pulsada con retardo fraccional para
   que afinen bien). Las distorsionadas pasan por tanh y un "parlante" barato.
 - Bajo aditivo (armónicos que decaen) con un poco de saturación.
@@ -31,6 +39,100 @@ SALIDA = os.path.join(RAIZ, "audio", "canciones")
 
 def semilla(*cosas):
 	return zlib.crc32(repr(cosas).encode("utf-8"))
+
+
+# ======================================================================
+# Muestras de instrumentos reales (audio/instrumentos/, ver LICENCIAS.md)
+# Las prepara tools/preparar_instrumentos.py. Si faltan (o falta soundfile
+# o scipy) todo vuelve a la síntesis de siempre.
+# ======================================================================
+
+INSTRUMENTOS = os.path.join(RAIZ, "audio", "instrumentos")
+try:
+	import soundfile as _sf
+	from scipy.signal import resample_poly as _resample_poly
+	USAR_MUESTRAS = all(os.path.isdir(os.path.join(INSTRUMENTOS, d)) for d in ("bateria", "guitarra", "bajo"))
+except ImportError:
+	USAR_MUESTRAS = False
+if os.environ.get("MUSICA_SINTETICA"):
+	USAR_MUESTRAS = False
+
+_cache_archivo = {}
+
+
+def _archivo(sub, nombre_a):
+	"""Muestra mono a SR, o None si no existe."""
+	clave = (sub, nombre_a)
+	if clave not in _cache_archivo:
+		ruta = os.path.join(INSTRUMENTOS, sub, nombre_a + ".flac")
+		x = None
+		if os.path.exists(ruta):
+			x, sr = _sf.read(ruta, dtype="float64", always_2d=True)
+			x = x.mean(axis=1)
+			if sr != SR:
+				g = np.gcd(int(sr), SR)
+				x = _resample_poly(x, SR // g, int(sr) // g)
+		_cache_archivo[clave] = x
+	return _cache_archivo[clave]
+
+
+_indice = {}
+
+
+def _notas_disponibles(sub):
+	"""Notas MIDI muestreadas de guitarra o bajo (cada tercera menor)."""
+	if sub not in _indice:
+		ms = set()
+		for f in os.listdir(os.path.join(INSTRUMENTOS, sub)):
+			p = f[:-5].split("_")
+			if f.endswith(".flac") and p[0].isdigit():
+				ms.add(int(p[0]))
+		_indice[sub] = np.array(sorted(ms))
+	return _indice[sub]
+
+
+_cache_tono = {}
+
+
+def _transpuesta(sub, nombre_a, semis):
+	"""Cambia el tono remuestreando (a 2x para no ensuciar): |semis| <= 2 en la práctica."""
+	clave = (sub, nombre_a, round(semis, 3))
+	if clave in _cache_tono:
+		return _cache_tono[clave]
+	x = _archivo(sub, nombre_a)
+	if x is not None and abs(semis) > 1e-3:
+		x2 = _resample_poly(x, 2, 1)
+		r = 2.0 ** (semis / 12.0)
+		pos = np.arange(0, len(x2) - 1, 2 * r)
+		x = np.interp(pos, np.arange(len(x2)), x2)
+		if r > 1.0:  # lo que subió por encima de Nyquist se va
+			x = filtrar(x, hi=SR / 2 / r * 0.95, orden=6)
+	_cache_tono[clave] = x
+	return x
+
+
+def _nota_real(sub, m, capa, rr, fmt="%d_%d_%d"):
+	"""Busca la muestra más cercana a la nota `m` (fraccional) y la afina."""
+	ms = _notas_disponibles(sub)
+	d = ms - m
+	# ante empate se prefiere bajar una muestra más aguda (suena más natural)
+	i = int(np.argmin(np.abs(d) - 1e-6 * np.sign(d)))
+	base = int(ms[i])
+	nombre_a = fmt % ((base, capa, rr) if fmt.count("%d") == 3 else (base, rr))
+	x = _transpuesta(sub, nombre_a, m - base)
+	if x is None and rr:
+		return _nota_real(sub, m, capa, 0, fmt)
+	return x
+
+
+def _a_largo(x, n, rel=0.02):
+	"""Recorta o rellena a `n` muestras y apaga la cuerda al final (mano que la para)."""
+	out = np.zeros(n)
+	k = min(n, len(x))
+	out[:k] = x[:k]
+	r = min(n, int(rel * SR))
+	out[n - r:] *= np.linspace(1, 0, r) ** 2
+	return out
 
 
 # ======================================================================
@@ -153,6 +255,9 @@ def ks(m, dur, brillo=0.7, t60=3.0, var=0, pos=0.18):
 	clave = (round(m, 2), round(dur, 2), brillo, t60, var, pos)
 	if clave in _cache_ks:
 		return _cache_ks[clave]
+	if USAR_MUESTRAS:
+		_cache_ks[clave] = guitarra_real(m, dur, brillo, t60, var)
+		return _cache_ks[clave]
 	f = hz(m)
 	P = SR / f
 	N = int(np.floor(P - 0.5))
@@ -183,6 +288,23 @@ def ks(m, dur, brillo=0.7, t60=3.0, var=0, pos=0.18):
 	return out
 
 
+def guitarra_real(m, dur, brillo=0.7, t60=3.0, var=0):
+	"""Nota de guitarra DI muestreada (Epiphone, ver LICENCIAS.md). Misma firma que
+	`ks`: brillo alto = púa fuerte (capa f); t60 corto = palm mute o nota apagada."""
+	n = max(int(dur * SR), 16)
+	capa = 1 if brillo >= 0.9 else 0
+	x = _nota_real("guitarra", m, capa, var % 3)
+	out = _a_largo(x, n, 0.015)
+	if t60 < 0.8:
+		# palm mute: la palma frena la cuerda y se come los agudos
+		t = np.arange(n) / SR
+		out *= np.exp(-6.9 * t / max(t60, 0.05))
+		out = filtrar(out, hi=900 + 1400 * brillo, orden=2)
+		r = min(n, int(0.01 * SR))
+		out[n - r:] *= np.linspace(1, 0, r)
+	return out
+
+
 def acorde_power(raiz, dur, apagado, var):
 	"""Power chord (raíz, quinta, octava) rasgueado. `apagado` = palm mute."""
 	n = int(dur * SR)
@@ -206,10 +328,20 @@ _cache_bajo = {}
 
 
 def nota_bajo(m, dur, apagado=False, var=0):
-	clave = (m, round(dur, 2), apagado, var % 2)
+	clave = (m, round(dur, 2), apagado, var % 4)
 	if clave in _cache_bajo:
 		return _cache_bajo[clave]
 	n = max(int(dur * SR), 32)
+	if USAR_MUESTRAS:
+		# Jazz Bass DI (ver LICENCIAS.md): var elige capa (f/ff) y round robin;
+		# las apagadas usan las muestras de staccato
+		if apagado:
+			x = _nota_real("bajo", m, 0, var % 3, fmt="%d_st_%d")
+		else:
+			x = _nota_real("bajo", m, (var // 2) % 2, var % 2)
+		s = _a_largo(x, n, 0.025)
+		_cache_bajo[clave] = s
+		return s
 	t = np.arange(n) / SR
 	f = hz(m)
 	s = np.zeros(n)
@@ -273,11 +405,30 @@ def nota_voz(m, dur, vocal="o", grito=False, var=0):
 _cache_bat = {}
 
 
-def muestra(nombre_inst, var):
+CAPAS_BAT = (0.45, 0.85)  # fuerza bajo la que se usa la capa suave / media
+
+
+def muestra(nombre_inst, var, fuerza=None):
+	"""Golpe de batería. Con muestras reales (Big Rusty Drums, ver LICENCIAS.md)
+	`fuerza` elige la capa (suave, media, fuerte) y `var` el round robin; el
+	volumen lo sigue poniendo quien llama."""
+	if USAR_MUESTRAS:
+		capa = 2 if fuerza is None else (0 if fuerza < CAPAS_BAT[0] else (1 if fuerza < CAPAS_BAT[1] else 2))
+		clave = ("real", nombre_inst, capa, var)
+		if clave not in _cache_bat:
+			x = None
+			for rr in (var % 4, var % 3, var % 2, 0):
+				x = _archivo("bateria", "%s_%d_%d" % ({"h": "hc", "H": "ha"}.get(nombre_inst, nombre_inst), capa, rr))
+				if x is not None:
+					break
+			if x is None:
+				raise ValueError(nombre_inst)
+			_cache_bat[clave] = x
+		return _cache_bat[clave]
 	clave = (nombre_inst, var)
 	if clave in _cache_bat:
 		return _cache_bat[clave]
-	rng = np.random.default_rng(semilla("bat", nombre_inst, var))
+	rng =np.random.default_rng(semilla("bat", nombre_inst, var))
 
 	def tiempo(seg):
 		n = int(seg * SR)
@@ -439,7 +590,7 @@ class Cancion:
 		self._mono(seq, paso, "distor", vel, lambda m, d, a, v: acorde_power(m, d, a, int(self.rng.integers(6))), t0, extra)
 
 	def bajo(self, seq, paso=2, vel=1.0, extra=0.0, t0=None):
-		self._mono(seq, paso, "bajo", vel, lambda m, d, a, v: nota_bajo(m, d, a, int(self.rng.integers(2))), t0, extra)
+		self._mono(seq, paso, "bajo", vel, lambda m, d, a, v: nota_bajo(m, d, a, int(self.rng.integers(4 if USAR_MUESTRAS else 2))), t0, extra)
 
 	def lead(self, seq, paso=2, vel=1.0, extra=0.0, t0=None):
 		self._mono(seq, paso, "lead", vel, lambda m, d, a, v: ks(m, min(d, 3.0), 0.95, 2.2, 0), t0, extra)
@@ -459,7 +610,7 @@ class Cancion:
 				if ch == ".":
 					continue
 				v = VEL[ch] * vel * self.rng.uniform(0.88, 1.04)
-				self.p["bat"].poner(t0 + i * self.s16 + self._j(3), muestra(inst, int(self.rng.integers(4))), v)
+				self.p["bat"].poner(t0 + i * self.s16 + self._j(3), muestra(inst, int(self.rng.integers(4)), v), v)
 
 	def avanzar(self, n16):
 		self.t += n16 * self.s16
@@ -619,7 +770,40 @@ def saturar(x, drive):
 	return np.tanh(drive * x / ref)
 
 
+# --- Ampli y parlante para las guitarras DI ------------------------------
+
+def _ref(x):
+	a = np.abs(x)
+	a = a[a > 1e-6]
+	return float(np.percentile(a, 99.5)) if len(a) else 1.0
+
+
+def ampli(x, ganancia, asim=0.15, apriete=120, medios_db=4.0, sobre=4, etapa2=1.8):
+	"""Pedal + preamp a válvula: aprieta el grave, empuja los medios y satura en
+	dos etapas asimétricas (se calcula a `sobre`x para que no haya aliasing)."""
+	x = filtrar(x, lo=apriete, hi=6500, orden=2, picos=[(850, medios_db, 550)] if medios_db else ())
+	x = x / _ref(x)
+	y = _resample_poly(x, sobre, 1)
+	y = np.tanh(ganancia * (y + asim)) - np.tanh(ganancia * asim)
+	y = y - ventana_movil(y, int(SR * sobre / 60))  # acople entre etapas: se va la continua
+	# la frecuencia de `filtrar` va escalada porque aquí la señal está a SR*sobre
+	y = filtrar(y, hi=7000.0 / sobre, orden=1)
+	if etapa2:
+		y = np.tanh(etapa2 * y / (_ref(y) + 1e-9))
+	return _resample_poly(y, 1, sobre)
+
+
+def gabinete(x, agudos=4800, grave_db=3.0):
+	"""Parlante de 12" en caja cerrada, hecho con EQ (no encontramos una IR CC0):
+	resonancia en el grave, hueco en 400 Hz, presencia en 2-3 kHz y caída fuerte
+	sobre `agudos`, que es lo que le quita el zumbido 'de abeja' a la distorsión."""
+	return filtrar(x, lo=75, hi=agudos, orden=4,
+				   picos=[(115, grave_db, 45), (420, -3.5, 220), (1700, 2.0, 700), (2800, 3.5, 700), (3900, -3.0, 350)])
+
+
 def mezclar(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms=-14.0, final_extra=4.0, lofi=7000):
+	if USAR_MUESTRAS:
+		return mezclar_real(c, niveles, rev, drive_distor, drive_lead, objetivo_rms, final_extra, lofi)
 	largo = c.t + final_extra if c.corte is None else c.corte + 1.0
 	n = int(largo * SR)
 	tramos = {}
@@ -647,6 +831,60 @@ def mezclar(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms
 	envio = sum(v * (1.0 if k in ("limpia", "limpia2", "voz", "lead") else 0.4) for k, v in tramos.items() if k != "bajo")
 	mezcla = mezcla + rev * convolver(envio, ir_patio(1.1, np.random.default_rng(semilla(c.nombre, "rev"))))
 	mezcla = filtrar(mezcla, lo=38, hi=lofi, orden=2)  # ampli barato en un patio
+	mezcla = mezcla * c.curva_niveles(len(mezcla))
+	return masterizar(mezcla, objetivo_rms, corte=c.corte)
+
+
+# Con instrumentos reales las voces sintéticas se notan falsas: quedan muy atrás,
+# como gente gritando el coro desde el público.
+VOZ_ATRAS_DB = -9.0
+
+
+def mezclar_real(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms=-14.0, final_extra=4.0, lofi=7000):
+	"""Mezcla de una banda en un patio: guitarras DI por ampli y parlante, bajo DI
+	con un poco de mugre, batería con compresión en paralelo."""
+	largo = c.t + final_extra if c.corte is None else c.corte + 1.0
+	n = int(largo * SR)
+	tramos = {}
+	for k, p in c.p.items():
+		x = p.x[:n].copy()
+		if not np.any(np.abs(x) > 1e-7) or niveles.get(k) is None:
+			continue
+		if k in ("limpia", "limpia2"):
+			# combo limpio con el volumen arriba: rompe apenas en los ataques
+			x = ampli(x, 0.7, asim=0.03, apriete=70, medios_db=1.0, sobre=2, etapa2=0)
+			x = gabinete(x, 6500, 2.0)
+			x = filtrar(x, picos=[(250, -2, 150), (3200, 3.0, 1200)])
+		elif k == "distor":
+			x = ampli(x, 2.3 * drive_distor, asim=0.2, apriete=140, medios_db=5.0)
+			x = gabinete(x, 5000)
+			x = filtrar(x, picos=[(520, -2.0, 250)])
+		elif k == "lead":
+			x = ampli(x, 2.3 * drive_lead, asim=0.15, apriete=220, medios_db=4.0)
+			x = gabinete(x, 5200, 1.0)
+			eco = np.zeros_like(x)
+			d = int(0.11 * SR)
+			eco[d:] = x[:-d]
+			x = x + 0.22 * filtrar(eco, lo=400, hi=2500)  # slapback de pedal barato
+		elif k == "bajo":
+			x = np.tanh(1.4 * filtrar(x, lo=30, hi=5000) / _ref(x))  # ampli de bajo empujado
+			x = comprimir(x, -18, 3.0, hop=64)
+			x = filtrar(x, lo=32, hi=3800, picos=[(65, 6.0, 40), (250, -3.0, 120), (850, 1.5, 400)])
+		elif k == "bat":
+			x = filtrar(x, lo=32, hi=10000, picos=[(60, 3.5, 30), (450, -3.5, 220), (5000, 1.5, 2000)])
+			aplastada = comprimir(x / _ref(x), -30, 5.0, hop=32)
+			x = x / rms_activo(x) + 0.6 * aplastada / rms_activo(aplastada)  # compresión en paralelo
+		elif k == "voz":
+			x = filtrar(x, lo=300, hi=3200, picos=[(1400, 3, 600)])
+		g = niveles[k] + (VOZ_ATRAS_DB if k == "voz" else 0.0)
+		tramos[k] = x / rms_activo(x) * 10 ** (g / 20)
+	mezclar.tramos = tramos
+	mezcla = sum(tramos.values())
+	envio = sum(v * {"limpia": 1.0, "limpia2": 1.0, "lead": 0.9, "voz": 2.5, "bat": 0.45, "distor": 0.35}.get(k, 0.0)
+				for k, v in tramos.items())
+	mezcla = mezcla + rev * convolver(envio, ir_patio(1.1, np.random.default_rng(semilla(c.nombre, "rev"))))
+	# ampli barato en un patio (un poco más de aire que con síntesis: platillos reales)
+	mezcla = filtrar(mezcla, lo=38, hi=lofi + 1200, orden=2, picos=[(330, -2.0, 180)])
 	mezcla = mezcla * c.curva_niveles(len(mezcla))
 	return masterizar(mezcla, objetivo_rms, corte=c.corte)
 
