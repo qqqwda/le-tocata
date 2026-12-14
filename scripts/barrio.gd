@@ -1300,8 +1300,9 @@ func _postes_y_cables() -> void:
 			_farol(p, base + Vector3(0, 0, 0.12), PI, rng.randf() < 0.25, absf(x) < 30.0, 7.0)
 		if flyers_en_postes:
 			for i in rng.randi_range(1, 3):
-				var ang := rng.randf() * TAU
-				_flyer(p, base + Vector3(sin(ang) * 0.17, rng.randf_range(1.2, 1.9), cos(ang) * 0.17), ang)
+				# A los costados que se ven desde la calle (el frente lo tapa el farol), mirando hacia afuera.
+				var ang := rng.randf_range(0.7, 1.5) * (1.0 if rng.randf() < 0.5 else -1.0)
+				_flyer(p, base + Vector3(sin(ang) * 0.19, rng.randf_range(1.2, 1.9), cos(ang) * 0.19), ang)
 		if not anterior.is_empty():
 			for i in 3:
 				_catenaria(cables, anterior[i], actuales[i], 0.7)

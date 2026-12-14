@@ -496,13 +496,15 @@ func _basurero() -> void:
 
 
 ## La oveja meme ("hi... im new"): alguien la pegó por todo el barrio.
+## El papel se lee derecho desde el lado de la normal del quad (rot_y = 0 → se lee desde +z).
 func _ovejas() -> void:
 	var m: Material = load("res://materiales/flyers/flyer_11_oveja.tres")
 	var o := Node3D.new()
 	o.name = "Ovejas"
 	_raiz.add_child(o)
 	var lugares := [
-		[Vector3(0.0, 1.75, -18.52), 0.0],     # poste frente a la botillería
+		# Poste frente a la botillería: al costado poniente del poste (el frente lo tapa el farol).
+		[Vector3(sin(-1.0) * 0.2, 1.75, -18.7 + cos(-1.0) * 0.2), -1.0],
 		[Vector3(-3.3, 1.55, 0.03), 0.0],      # muro del patio junto al escenario
 		[Vector3(-10.5, 1.3, -18.55), 0.0],    # paradero
 		[Vector3(-23.97, 1.75, -8.0), PI * 0.5],  # muro del vecino

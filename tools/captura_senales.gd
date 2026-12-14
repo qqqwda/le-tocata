@@ -54,6 +54,27 @@ func _correr() -> void:
 	_poner(Vector3(2.0, 0.05, -12.0), Vector3(0.0, 1.5, -18.5))
 	await create_timer(1.0).timeout
 	await _foto("4_postes")
+	# El poste de la oveja, de cerca.
+	juego._flyer_pegado(0)
+	_poner(Vector3(-1.2, 0.05, -17.4), Vector3(0.0, 1.75, -18.6))
+	await create_timer(0.8).timeout
+	await _foto("4b_oveja")
+	_poner(Vector3(-42.8, 0.05, -17.4), Vector3(-44.0, 1.7, -18.6))
+	await create_timer(0.8).timeout
+	await _foto("4c_flyer_pegado")
+	# Las chelas (Baltazar) en la vereda y una lata en la mano.
+	juego.chelas_compradas = true
+	juego._cargable("pack", Vector3(3.3, 0, -18.3), 0.0)
+	_poner(Vector3(3.3, 0.05, -17.2), Vector3(3.3, 0.3, -18.3))
+	await create_timer(1.0).timeout
+	await _foto("5_pack")
+	var lata: Node3D = juego._visual_carga("lata")
+	juego.main.add_child(lata)
+	j.tomar(lata)
+	juego._carga_tipo = "lata"
+	_poner(Vector3(2.0, 0.05, 8.0), Vector3(0.0, 1.0, 2.0))
+	await create_timer(1.0).timeout
+	await _foto("6_lata")
 
 	if antes.is_empty():
 		cfg.borrar_partida(3)

@@ -45,7 +45,14 @@ var cara := -1
 var mirar_a = null
 ## Gira la cabeza hacia el jugador cuando está cerca.
 var mirar_jugador := true
-var instrumento: Instrumento = Instrumento.NINGUNO
+## Se puede cambiar en cualquier momento: la guitarra o el bajo aparecen y desaparecen
+## (antes solo se armaban al crear la persona, y la banda que sube a tocar quedaba sin ellos).
+var instrumento: Instrumento = Instrumento.NINGUNO:
+	set(v):
+		instrumento = v
+		if _torso != null:
+			_poner_instrumento()
+var _piezas_instrumento: Array[Node3D] = []
 var tocando := false
 var sin_interaccion := false
 var solo_busto := false
@@ -602,8 +609,9 @@ func _armar() -> void:
 	_codo_d = codos[1]
 	# Lata en la mano derecha.
 	_lata = _pivote(_codo_d, Vector3(0, -0.3, 0.035))
-	_cil(_lata, Vector3.ZERO, 0.03, 0.03, 0.11, _mat(Color(0.75, 0.65, 0.25)), 8)
-	_cil(_lata, Vector3(0, 0.01, 0), 0.031, 0.031, 0.05, _mat(Color(0.65, 0.1, 0.1)), 8)
+	# Lata de Baltazar (la misma del cooler): azul con franja dorada.
+	_cil(_lata, Vector3.ZERO, 0.03, 0.03, 0.11, _mat(Color(0.12, 0.16, 0.42)), 8)
+	_cil(_lata, Vector3(0, 0.01, 0), 0.031, 0.031, 0.035, _mat(Color(0.9, 0.75, 0.3)), 8)
 
 	# ---------------- cuello y cabeza
 	_cuello = _pivote(_torso, Vector3(0, 0.5, 0.0))
@@ -620,11 +628,9 @@ func _armar() -> void:
 	if solo_busto:
 		_muslo_i.visible = false
 		_muslo_d.visible = false
-	match instrumento:
-		Instrumento.GUITARRA, Instrumento.BAJO:
-			_guitarra(instrumento == Instrumento.BAJO)
-		Instrumento.BATERIA:
-			sentado = true
+	_poner_instrumento()
+	if instrumento == Instrumento.BATERIA:
+		sentado = true
 
 
 func _pelo(tipo: String, gorra) -> void:
@@ -670,15 +676,25 @@ func _pelo(tipo: String, gorra) -> void:
 			_caja(_cabeza, Vector3(0, 0.215, 0.07), Vector3(0.05, 0.03, 0.01), _mat(Color(0.75, 0.65, 0.3)))
 
 
+func _poner_instrumento() -> void:
+	for n in _piezas_instrumento:
+		if is_instance_valid(n):
+			n.queue_free()
+	_piezas_instrumento.clear()
+	if instrumento in [Instrumento.GUITARRA, Instrumento.BAJO]:
+		_guitarra(instrumento == Instrumento.BAJO)
+
+
 func _guitarra(bajo: bool) -> void:
 	var g := _pivote(_torso, Vector3(-0.02, 0.17, 0.16))
+	_piezas_instrumento.append(g)
 	g.rotation.z = 0.5
 	var cuerpo := _mat(Color(0.55, 0.06, 0.08) if not bajo else Color(0.08, 0.08, 0.1))
 	_caja(g, Vector3(-0.08, 0, 0), Vector3(0.3, 0.34 if not bajo else 0.38, 0.06), cuerpo)
 	_caja(g, Vector3(-0.08, 0, 0.032), Vector3(0.1, 0.07, 0.005), _mat(Color(0.85, 0.85, 0.82)))
 	_caja(g, Vector3(0.35, 0, 0), Vector3(0.6 if not bajo else 0.74, 0.05, 0.035), _mat(Color(0.35, 0.22, 0.12)))
 	_caja(g, Vector3(0.69 if not bajo else 0.76, 0, 0), Vector3(0.12, 0.075, 0.035), _mat(Color(0.1, 0.1, 0.1)))
-	_caja(_torso, Vector3(0, 0.32, 0.125), Vector3(0.05, 0.48, 0.008), _mat(Color(0.05, 0.05, 0.05)), Vector3(0, 0, -0.75))  # correa
+	_piezas_instrumento.append(_caja(_torso, Vector3(0, 0.32, 0.125), Vector3(0.05, 0.48, 0.008), _mat(Color(0.05, 0.05, 0.05)), Vector3(0, 0, -0.75)))  # correa
 
 
 func _crear_interactuable() -> void:

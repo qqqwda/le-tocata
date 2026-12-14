@@ -7,7 +7,7 @@ extends Node
 
 const MAX_CHELAS := 5
 const FRASES := [
-	"Ahhh. Heladita.",
+	"Ahhh. Baltazar heladita. La del pueblo.",
 	"...Una más no le hace mal a nadie.",
 	"¿El patio siempre estuvo inclinado?",
 	"Te quiero harto, patio. Harto.",
@@ -81,7 +81,7 @@ func _tomar() -> void:
 	juego.hud.decir("Nico", FRASES[mini(tomadas, FRASES.size()) - 1])
 	match tomadas:
 		2:
-			juego.hud.decir("Público", "¡Eso, Nico! ¡Salud por la casa!")
+			juego.hud.decir("Público", "¡Eso, Nico! ¡Salud con Baltazar!")
 		3:
 			juego.hud.decir("Feña", "Nico, ¿no estabai trabajando vo?")
 		4:

@@ -204,7 +204,6 @@ func _sacar_foto() -> Texture2D:
 	nico.mirar_hacia(ojo)
 	# La figura: el Pato, justo detrás de Nico, asomado por sobre su hombro.
 	var fig: Node3D = juego._crear_figura()
-	fig.instrumento = Asistente.Instrumento.NINGUNO
 	fig.mirar_jugador = false
 	fig.global_position = suelo + hacia * 0.85 + hacia.cross(Vector3.UP) * 0.38
 	fig.mirar_hacia(ojo)

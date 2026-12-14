@@ -458,9 +458,12 @@ func _visual_carga(tipo: String) -> Node3D:
 			var s: Node3D = casa._silla_plastica(Color(0.92, 0.92, 0.9))
 			v.add_child(s)
 		"pack":
+			# Dos packs de Baltazar (guiño a la cerveza popular chilena; nombre y diseño propios).
 			for k in 2:
 				_caja(v, Vector3(0, 0.13 + k * 0.26, 0), Vector3(0.42, 0.25, 0.28), _mat(Color(0.75, 0.55, 0.3)))
-				_caja(v, Vector3(0, 0.13 + k * 0.26, 0.142), Vector3(0.3, 0.12, 0.005), _mat(Color(0.7, 0.12, 0.1)))
+				_caja(v, Vector3(0, 0.13 + k * 0.26, 0.142), Vector3(0.36, 0.15, 0.005), _mat(Color(0.12, 0.16, 0.42)))
+				_rotulo(v, "BALTAZAR", Vector3(0, 0.15 + k * 0.26, 0.146), 0.0024, Color(0.95, 0.82, 0.35))
+				_rotulo(v, "12 latas · la del pueblo", Vector3(0, 0.1 + k * 0.26, 0.146), 0.0011, Color(0.92, 0.92, 0.88))
 		"hielo":
 			_caja(v, Vector3(0, 0.15, 0), Vector3(0.38, 0.3, 0.22), _mat(Color(0.78, 0.88, 0.95)))
 			_caja(v, Vector3(0, 0.18, 0.112), Vector3(0.2, 0.1, 0.005), _mat(Color(0.2, 0.4, 0.8)))
@@ -481,9 +484,27 @@ func _visual_carga(tipo: String) -> Node3D:
 		"estuche":
 			_caja(v, Vector3(0, 0.08, 0), Vector3(0.38, 0.12, 1.05), _mat(Color(0.1, 0.09, 0.08)))
 		"lata":
-			_cil(v, Vector3(0, 0.0, 0), 0.033, 0.12, _mat(Color(0.75, 0.65, 0.25)))
-			_cil(v, Vector3(0, 0.01, 0), 0.034, 0.05, _mat(Color(0.65, 0.1, 0.1)))
+			# Lata de Baltazar: azul con franja dorada.
+			_cil(v, Vector3(0, 0.0, 0), 0.033, 0.12, _mat(Color(0.12, 0.16, 0.42)))
+			_cil(v, Vector3(0, 0.012, 0), 0.034, 0.035, _mat(Color(0.9, 0.75, 0.3)))
+			_cil(v, Vector3(0, 0.061, 0), 0.026, 0.004, _mat(Color(0.75, 0.76, 0.78)))
+			_rotulo(v, "BALTAZAR", Vector3(0, 0.012, 0.0345), 0.00032, Color(0.12, 0.16, 0.42))
 	return v
+
+
+## Texto impreso (etiquetas de cajas y latas). Iluminado por la escena, no brilla.
+func _rotulo(padre: Node3D, texto: String, pos: Vector3, tam: float, color: Color) -> Label3D:
+	var l := Label3D.new()
+	l.text = texto
+	l.pixel_size = tam
+	l.font_size = 32
+	l.outline_size = 0
+	l.modulate = color
+	l.shaded = true
+	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	l.position = pos
+	padre.add_child(l)
+	return l
 
 
 func _persona(estilo: int, nombre: String, pos: Vector3, rot_y := 0.0, mujer = null) -> Node3D:
@@ -875,7 +896,8 @@ func _on_don_lucho() -> void:
 	_empezar_dialogo(don_lucho)
 	if fase == Fase.TARDE and not chelas_compradas:
 		await _linea("Don Lucho", "Wena, Nico. ¿Pa la tocata?", don_lucho)
-		await _linea("Nico", "Dos packs y una bolsa de hielo, don Lucho.")
+		await _linea("Nico", "Dos packs de Baltazar y una bolsa de hielo, don Lucho.")
+		await _linea("Don Lucho", "Baltazar, la del pueblo. Buena elección, mijo. La más heladita y la más barata.", don_lucho)
 		await _linea("Don Lucho", "Siete lucas. ¿Así que vuelve a tocar la Jauría? No los veo desde...", don_lucho)
 		await _linea("Don Lucho", "Esa noche, la del 2001, se cortó la luz en toda la cuadra. Yo estaba cerrando por la lluvia.", don_lucho)
 		await _linea("Don Lucho", "Después pasó la ambulancia. Nunca se me va a olvidar esa sirena.", don_lucho)
@@ -1502,7 +1524,7 @@ func _actualizar_hud() -> void:
 	else:
 		hud.tareas([])
 	inter["cooler"].texto = ("Echar al cooler" if _carga_tipo in ["pack", "hielo"] and jugador.cargado
-		else ("Sacar una chela (%d)" % chelas if fase in [Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2] and chelas > 0 else "Cooler"))
+		else ("Sacar una Baltazar (%d)" % chelas if fase in [Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2] and chelas > 0 else "Cooler"))
 	inter["tarro"].texto = "Botar la bolsa" if _carga_tipo == "basura" and jugador.cargado else "Tarro de basura"
 
 
@@ -1714,7 +1736,7 @@ func _entregar_chela(a: Node3D) -> void:
 	plata += PRECIO_CHELA
 	recaudado_chelas += PRECIO_CHELA
 	hud.aviso("+$1.000 (chela)")
-	hud.decir("Público", ["¡Grande, Nico!", "Heladita. Gracias.", "Salud por la casa de la abuela."][randi() % 3])
+	hud.decir("Público", ["¡Grande, Nico!", "Baltazar heladita. Gracias.", "Salud por la casa de la abuela.", "¡La del pueblo!"][randi() % 4])
 
 
 func _on_ampli() -> void:
@@ -2369,7 +2391,13 @@ func _flyer_pegado(i: int) -> void:
 	var hoja := MeshInstance3D.new()
 	hoja.mesh = _quad(Vector2(0.3, 0.42))
 	hoja.material_override = MAT_FLYER
-	hoja.position = POSTES_FLYER[i] + Vector3(-0.32 if i == 2 else 0.0, 0.05, 0.0)
+	if i < 5:
+		# En el costado oriente del poste, mirando a la calle (el frente lo tapa el farol).
+		var x_poste := roundf(POSTES_FLYER[i].x / 22.0) * 22.0
+		hoja.position = Vector3(x_poste + sin(1.0) * 0.2, POSTES_FLYER[i].y + 0.05, -18.7 + cos(1.0) * 0.2)
+		hoja.rotation.y = 1.0
+	else:
+		hoja.position = POSTES_FLYER[i] + Vector3(0, 0.05, 0.02)
 	hoja.rotation.z = randf_range(-0.1, 0.1)
 	main.add_child(hoja)
 
