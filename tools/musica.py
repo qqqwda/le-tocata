@@ -1259,8 +1259,8 @@ def cancion_radio():
 	return c
 
 
-# ---------------------------------------------------------------- Baladas (Jauría y Cables Pelaos)
-# Todas las bandas tocan midwest emo lento, tipo balada: un riff tranquilo con
+# ---------------------------------------------------------------- Baladas (la Jauría)
+# La Jauría toca midwest emo lento, tipo balada: un riff tranquilo con
 # cuerdas al aire y alguna nota ligada, una guitarra limpia que "canta" la
 # melodía (con slides y vibrato), una subida y un coro grande con power chords,
 # lead y la segunda guitarra en notas largas. Nada de arpegios rápidos.
@@ -1482,37 +1482,184 @@ J6 = dict(bpm=104, riff=[
 	("C", "G4 - - A4 - B4"), ("G", "vD5 - - - E5 -"), ("D", "F#5 - - pE5 - D5"), ("Em", "vE5 - - - - -"),
 ], vocal="a")
 
+BALADAS = {"jauria_1": J1, "jauria_2": J2, "jauria_3": J3, "jauria_4": J4, "jauria_5": J5, "jauria_6": J6}
+
+
 # ---------------------------------------------------------------- Cables Pelaos
-# Los Cables también se pusieron tristes. Cables 1: Mi mayor, 4/4 lento.
-C1 = dict(bpm=92, riff=[
-	("E", "E2_16+B2_8 G#3_4 B3_4 E4_6 F#3_3 hG#3_3 B3_4 E4_4"),
-	("B", "B2_16+F#3_8 B3_4 D#4_4 F#4_6 C#4_3 hD#4_3 F#4_4 B3_4"),
-	("C#m", "C#3_16+G#3_8 B3_4 E4_4 G#4_6 B3_3 hC#4_3 E4_4 G#3_4"),
-	("A", "A2_16+E3_8 B3_4 C#4_4 E4_6 B3_3 hC#4_3 E4_4 A3_4"),
-], melodia=[
-	"G#4_4 - - F#4_2 - E4_4 - -", "vF#4_8 - - - - - - -", "E4_2 - G#4_2 - B4_4 - hC#5_4 -", "vB4_8 - - - - - - -",
-	"G#4_4 - - B4_2 - G#4_4 - -", "F#4_2 - - sB4_4 - - A4_2 -", "vG#4_4 - - E4_2 - C#4_4 - -", "vE4_8 - - - - - - -",
-], coro=[
-	("A", "C#5 - - B4 - - A4 -"), ("B", "vB4 - - - F#4 - - -"), ("E", "G#4 - - E4 - - G#4 -"), ("C#m", "vB4 - - - - - - -"),
-	("A", "C#5 - - B4 - - A4 -"), ("B", "B4 - - A4 - - G#4 -"), ("E", "vE4 - - - - - - -"), ("C#m", "vG#4 - - - - - - -"),
-], vocal="a")
+# Pop punk rápido, afinación estándar. Riff twinkly + power chords + coro gritado.
 
-# Cables 2: Si menor, 6/8.
-C2 = dict(bpm=112, riff=[
-	("Bm", "B2_12+F#3_8 - D4_4 - F#4_4 - B3_3 hC#4_3 D4_4 - F#4_3 D4_3"),
-	("G", "G2_12+D3_8 - B3_4 - D4_4 - F#4_3 G4_3 A4_4 - F#4_3 D4_3"),
-	("D", "D3_12+A3_8 - F#4_4 - E4_4 - A3_3 hB3_3 D4_4 - E4_3 F#4_3"),
-	("A", "A2_12+E3_8 - C#4_4 - E4_4 - A3_3 hB3_3 C#4_4 - E4_3 C#4_3"),
-], melodia=[
-	"F#4_3 - - E4_2 - D4_3", "vB3_6 - - - - -", "A3_2 - D4_2 E4_3 - hF#4_3", "vE4_6 - - - - -",
-	"F#4_3 - - A4_2 - F#4_3", "E4_2 - - sG4_3 - pE4_3", "vD4_3 - - C#4_2 - A3_3", "vC#4_6 - - - - -",
-], coro=[
-	("G", "D5 - - B4 - A4"), ("D", "vA4 - - - F#4 -"), ("A", "E4 - - F#4 - A4"), ("Bm", "vB4 - - - - -"),
-	("G", "D5 - - B4 - A4"), ("D", "vA4 - - - D5 -"), ("A", "C#5 - - pB4 - A4"), ("Bm", "vB4 - - - - -"),
-])
+C1_TWINKLE = [
+	("E", "E3_8+B3_4 G#4 B4 E4 C#5 B4 G#4 B4"),
+	("B", "B2_8+F#3_4 D#4 F#4 B3 B4 F#4 D#4 F#4"),
+	("C#m", "C#3_8+G#3_4 E4 G#4 C#4 C#5 B4 G#4 E4"),
+	("A", "A2_8+E3_4 C#4 E4 A3 B4 A4 E4 C#4"),
+]
+C1_CORO = [
+	("A", "C#5:o - - B4:o - - A4:o -"), ("B", "B4:o - - - F#4:e - - -"),
+	("E", "G#4:a - - E4:a - - G#4:a -"), ("C#m", "B4:o - - - - - - -"),
+	("A", "C#5:o - - B4:o - - A4:o -"), ("B", "B4:o - - A4:o - - G#4:o -"),
+	("E", "E4:a - - - - - - -"), ("C#m", ". - - - - - - -"),
+]
 
-BALADAS = {"jauria_1": J1, "jauria_2": J2, "jauria_3": J3, "jauria_4": J4, "jauria_5": J5, "jauria_6": J6,
-		   "cables_1": C1, "cables_2": C2}
+
+def solo_notas(mel):
+	return [x.split(":")[0] if x not in ("-", ".") else x for x in mel.split()]
+
+
+def cables_coro(c, coro, vel=1.0):
+	for i, (acorde, mel) in enumerate(coro):
+		c.power(pw(acorde, "xxxx xxxx"), vel=vel)
+		c.bajo(bj(acorde, "RRRR RRRR"), vel=vel)
+		c.voz(mel.split(), vel=0.9, grito=True)
+		c.lead([transponer(x, 12) if x not in ("-", ".") else x for x in solo_notas(mel)], vel=0.6)
+		c.bateria(relleno("caja") if i == len(coro) - 1 else groove("punk", crash=(i % 2 == 0)), vel=vel)
+		c.avanzar(16)
+
+
+def cables_verso(c, twinkle, vel=0.9, muteado=True):
+	for k in range(2):
+		for i, (acorde, toks) in enumerate(twinkle):
+			c.limpia(toks, vel=0.55)
+			c.power(pw(acorde, "mmmm mmxm" if muteado else "x--x --x-"), vel=vel * 0.8)
+			c.bajo(bj(acorde, "RRRR RRRR"), vel=vel)
+			c.bateria(groove("punk2", crash=(i == 0 and k == 0)), vel=vel)
+			c.avanzar(16)
+
+
+def cancion_cables_1():
+	c = Cancion("cables_1", 176)
+	c.seccion("intro twinkly sola")
+	c.nivel(-6, 0.01)
+	for _ in range(2):
+		for acorde, toks in C1_TWINKLE:
+			c.limpia(toks, vel=0.65)
+			c.avanzar(16)
+	c.seccion("intro banda")
+	c.nivel(0, 0.02)
+	for i, (acorde, toks) in enumerate(C1_TWINKLE * 2):
+		c.limpia(toks, vel=0.6)
+		c.power(pw(acorde, "x--x --x-"))
+		c.bajo(bj(acorde, "R--R --R-"))
+		c.bateria(relleno("toms") if i == 7 else groove("punk2", crash=(i % 4 == 0)))
+		c.avanzar(16)
+	for vuelta in range(2):
+		c.seccion("estrofa")
+		c.nivel(-1, 0.02)
+		cables_verso(c, C1_TWINKLE)
+		c.seccion("coro gritado")
+		c.nivel(0, 0.02)
+		cables_coro(c, C1_CORO)
+		if vuelta == 0:
+			c.seccion("respiro")
+			c.nivel(-5, 0.05)
+			for i, (acorde, toks) in enumerate(C1_TWINKLE):
+				c.limpia(toks, vel=0.65)
+				c.bateria({"k": "X... .... X... ....", "h": "x.x. x.x. x.x. x.x."} if i < 3 else relleno("redoble"), vel=0.6)
+				c.avanzar(16)
+	c.seccion("puente medio tiempo")
+	c.nivel(-4, 0.05)
+	c.nivel(0, 8 * 16 * c.s16)
+	for k in range(2):
+		for i, (acorde, toks) in enumerate(C1_TWINKLE):
+			c.limpia(toks, vel=0.6)
+			c.power(pw(acorde, "x--- ----" if k == 0 else "x--- x-x-"), vel=0.7 + 0.1 * k)
+			c.bajo(bj(acorde, "R--- ----" if k == 0 else "R--- R-R-"))
+			c.bateria(relleno("toms") if (k == 1 and i == 3) else groove("medio"), vel=0.7 + 0.1 * k)
+			c.avanzar(16)
+	c.seccion("coro x2")
+	cables_coro(c, C1_CORO)
+	cables_coro(c, C1_CORO[:7] + [("C#m", "B4:o - - A4:o - G#4:o - -")])
+	c.seccion("final")
+	for i, acorde in enumerate(["E", "E", "E", "E"]):
+		if i < 3:
+			c.power(pw(acorde, "x--x --x."), vel=1.0)
+			c.bajo(bj(acorde, "R--R --R."))
+			c.bateria({"k": "X... ..X. ...X ....", "c": "X... ..X. ...X ...."})
+		else:
+			c.power(pw(acorde, "x-------"), extra=2.5)
+			c.bajo(bj(acorde, "R-------"), extra=2.5)
+			c.limpia([golpe("E", 20)] + ["-"] * 7, vel=0.6)
+			c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+		c.avanzar(16)
+	return c
+
+
+C2_TWINKLE = [
+	("Bm", "B2_8+F#3_4 D4 F#4 B4 C#5 B4 F#4 D4"),
+	("G", "G2_8+D3_4 B3 D4 G4 A4 B4 D4 A4"),
+	("D", "D3_8+A3_4 F#4 A4 D4 E5 D5 A4 F#4"),
+	("A", "A2_6+E3_4 C#4 E4 A4 E4 C#4"),  # compás de 3/4
+]
+C2_CORO = [
+	("D", "F#4:o - - - A4:o - F#4:o -"), ("A", "E4:o - - - C#4:o - E4:o -"),
+	("Bm", "F#4:a - - - B4:a - A4:a -"), ("G", "G4:o - - - - - F#4:e -"),
+	("D", "F#4:o - - - A4:o - F#4:o -"), ("A", "E4:o - - - C#4:o - E4:o -"),
+	("Bm", "D5:a - - - C#5:a - B4:a -"), ("G", "A4:o - - - - - - -"),
+]
+
+
+def c2_twinkle(c, vel_l=0.6, banda=None, dist=None):
+	for i, (acorde, toks) in enumerate(C2_TWINKLE):
+		n = len(toks.split())
+		c.limpia(toks, vel=vel_l)
+		if banda:
+			c.bajo(bj(acorde, ("R--R --R-" if n == 8 else "R--R -R")), vel=banda)
+			if n == 8:
+				c.bateria(groove("punk2", crash=(i == 0)), vel=banda)
+			else:
+				c.bateria({"k": "X... .... X...", "s": "..x. xXxX XXXX"}, vel=banda)
+		if dist:
+			c.power(pw(acorde, ("x--x --x-" if n == 8 else "x--x -x")), vel=dist)
+		c.avanzar(n * 2)
+
+
+def cancion_cables_2():
+	c = Cancion("cables_2", 170)
+	c.seccion("intro twinkly (con un 3/4)")
+	c.nivel(-6, 0.01)
+	c2_twinkle(c)
+	c2_twinkle(c, 0.6, banda=0.8)
+	c.seccion("intro todo")
+	c.nivel(0, 0.02)
+	c2_twinkle(c, 0.6, banda=1.0, dist=0.9)
+	for vuelta in range(2):
+		c.seccion("estrofa para-arranca")
+		for k in range(2):
+			for i, acorde in enumerate(["Bm", "G", "D", "A"]):
+				if k == 0:
+					c.power(pw(acorde, "x--x --x."), vel=0.95)
+					c.bajo(bj(acorde, "R--R --R."))
+					c.bateria({"k": "X... ..X. ...X ....", "c": "X... ..X. ...X ....", "h": ".... .... .... x.x."}, vel=0.9)
+					c.limpia(arp(acorde, (None, None, None, None, None, None, 4, 3)), vel=0.5)
+				else:
+					c.power(pw(acorde, "mmmm mmmm"), vel=0.8)
+					c.bajo(bj(acorde, "RRRR RRRR"))
+					c.limpia(arp(acorde, (0, 2, 4, 3, 1, 3, 4, 2)), vel=0.55)
+					c.bateria(relleno("toms") if i == 3 else groove("punk2"), vel=0.9)
+				c.avanzar(16)
+		c.seccion("coro whoa")
+		c.nivel(0, 0.02)
+		cables_coro(c, C2_CORO)
+		if vuelta == 0:
+			c.seccion("twinkly de vuelta")
+			c.nivel(-2, 0.05)
+			c2_twinkle(c, 0.6, banda=0.9, dist=0.6)
+	c.seccion("puente: sólo twinkly y bombo, sube")
+	c.nivel(-5, 0.05)
+	c.nivel(0, 2 * 30 * c.s16)
+	for i in range(2):
+		c2_twinkle(c, 0.6, banda=0.4 + 0.25 * i, dist=(0.4 if i == 1 else None))
+	c.seccion("coro final x2")
+	cables_coro(c, C2_CORO)
+	cables_coro(c, C2_CORO)
+	c.seccion("final")
+	c2_twinkle(c, 0.7, banda=1.0, dist=1.0)
+	c.power(pw("Bm", "x-------"), extra=2.5)
+	c.bajo(bj("Bm", "R-------"), extra=2.5)
+	c.limpia([golpe("Bm", 20)] + ["-"] * 7, vel=0.6)
+	c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+	c.avanzar(16)
+	return c
 
 
 # ======================================================================
@@ -1721,9 +1868,9 @@ def radio_cocina():
 
 NIVELES_BANDA = {"limpia": -6.5, "limpia2": -15, "distor": -10, "bajo": -10, "bat": -9, "lead": -12, "voz": -16}
 # Baladas: la segunda guitarra canta la melodía, así que va al frente; el lead
-# distorsionado un poco atrás. Los Cables gritan más fuerte el coro.
+# distorsionado un poco atrás.
 NIVELES_JAURIA = dict(NIVELES_BANDA, limpia2=-8, lead=-13.5)
-NIVELES_CABLES = dict(NIVELES_JAURIA, distor=-9, voz=-12)
+NIVELES_CABLES = {"limpia": -8, "limpia2": -15, "distor": -8, "bajo": -10, "bat": -8, "lead": -16, "voz": -11}
 
 
 def hacer_cancion(fabrica, niveles, **kw):
@@ -1737,8 +1884,9 @@ TRABAJOS = {
 	"patio_de_luz_final": lambda: hacer_cancion(cancion_patio_final, NIVELES_BANDA),
 }
 for _n, _datos in BALADAS.items():
-	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: balada(n, **d),
-															NIVELES_CABLES if n.startswith("cables") else NIVELES_JAURIA))
+	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: balada(n, **d), NIVELES_JAURIA))
+TRABAJOS["cables_1"] = lambda: hacer_cancion(cancion_cables_1, NIVELES_CABLES, drive_distor=7.0)
+TRABAJOS["cables_2"] = lambda: hacer_cancion(cancion_cables_2, NIVELES_CABLES, drive_distor=7.0)
 
 AMBIENTES = {
 	"radio_cocina": (radio_cocina, -20.0),
