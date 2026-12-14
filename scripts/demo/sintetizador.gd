@@ -1,101 +1,187 @@
 extends Node3D
-## Audio procedural (sin archivos): una banda punk en loop o lluvia con un zumbido grave.
-## `sonando` pausa/reanuda; `velocidad` < 1 la ralentiza y baja el tono (para el final).
+## Música de la banda y lluvia del recuerdo. Reproduce los WAV de audio/canciones/
+## (los genera tools/musica.py; no se editan a mano).
+## - Modo BANDA: toca las canciones del `repertorio` en orden y al terminar vuelve a
+##   empezar. `sonando = false` la pausa (como un corte de luz) y `true` la retoma donde
+##   iba; si entretanto cambió el repertorio, empieza el tema nuevo desde el principio.
+## - Modo LLUVIA: lluvia.wav en loop (si falta el archivo, una lluvia sintetizada).
+## `velocidad` < 1 la ralentiza y la baja de tono (pitch_scale), para el final.
+##
+## Repertorios: "cables" (Cables Pelaos), "jauria" (la Jauría, la banda de Pato),
+## "patio_de_luz" (el tema de Pato, se corta de golpe a 1:17), "patio_de_luz_final"
+## (el tema terminado) y "radio" (el motivo por una radio AM, en loop).
+##   banda.repertorio = "cables"; banda.sonando = true
 
 enum Modo { BANDA, LLUVIA }
 
+const CARPETA := "res://audio/canciones/"
+const REPERTORIOS := {
+	"cables": ["cables_1", "cables_2"],
+	"jauria": ["jauria_1", "jauria_2", "jauria_3"],
+	"patio_de_luz": ["patio_de_luz"],
+	"patio_de_luz_final": ["patio_de_luz_final"],
+	"radio": ["radio_cocina"],
+}
+
 @export var modo: Modo = Modo.BANDA
 @export var posicional: bool = true
-@export var bpm: float = 150.0
+@export var bpm: float = 150.0  ## Sin efecto: el tempo ya viene en cada WAV.
 
-var sonando: bool = false
-var velocidad: float = 1.0
+var sonando: bool = false:
+	set(v):
+		if v == sonando:
+			return
+		sonando = v
+		_actualizar()
+var velocidad: float = 1.0:
+	set(v):
+		velocidad = v
+		if _reproductor:
+			_reproductor.pitch_scale = maxf(v, 0.01)
 var volumen_db: float = 0.0:
 	set(v):
 		volumen_db = v
 		if _reproductor:
 			_reproductor.volume_db = v
+var repertorio: String = "jauria":
+	set(v):
+		if v == repertorio:
+			return
+		if not REPERTORIOS.has(v):
+			push_warning("Sintetizador: no existe el repertorio '%s'" % v)
+			return
+		repertorio = v
+		_indice = 0
+		_tema = ""
+		if _reproductor:
+			_reproductor.stop()
+			_reproductor.stream_paused = false
+		_actualizar()
 
-const MEZCLA := 16000.0
-const ACORDES: Array[float] = [82.41, 65.41, 98.0, 73.42]  # Mi, Do, Sol, Re
+static var _cache := {}
 
 var _reproductor: Node
+var _indice := 0
+var _tema := ""  # nombre del WAV cargado en el reproductor ("" = ninguno)
+
+# Lluvia sintetizada, solo si falta lluvia.wav.
 var _playback: AudioStreamGeneratorPlayback
-var _t: float = 0.0
-var _lp: float = 0.0
-var _lp2: float = 0.0
-var _ruido_prev: float = 0.0
+var _lp := 0.0
+var _lp2 := 0.0
+var _t := 0.0
+
+
+## Carga audio/canciones/<nombre>.wav (importado o, si no, leyendo el archivo).
+static func cargar(nombre: String) -> AudioStream:
+	if _cache.has(nombre):
+		return _cache[nombre]
+	var ruta := CARPETA + nombre + ".wav"
+	var s: AudioStream = null
+	if ResourceLoader.exists(ruta):
+		s = load(ruta) as AudioStream
+	if s == null and FileAccess.file_exists(ruta):
+		s = AudioStreamWAV.load_from_file(ruta)
+	if s == null:
+		push_warning("Sintetizador: falta %s (corre python tools/musica.py)" % ruta)
+	_cache[nombre] = s
+	return s
+
+
+## Devuelve el stream con o sin loop (los WAV de loop traen el punto en el archivo).
+static func con_loop(s: AudioStream, en_loop: bool) -> AudioStream:
+	var w := s as AudioStreamWAV
+	if w == null:
+		return s
+	if (w.loop_mode != AudioStreamWAV.LOOP_DISABLED) == en_loop:
+		return s
+	var c := w.duplicate() as AudioStreamWAV
+	if en_loop:
+		c.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		c.loop_begin = 0
+		c.loop_end = int(w.get_length() * w.mix_rate)
+	else:
+		c.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	return c
 
 
 func _ready() -> void:
-	var gen := AudioStreamGenerator.new()
-	gen.mix_rate = MEZCLA
-	gen.buffer_length = 0.25
 	if posicional:
 		var r := AudioStreamPlayer3D.new()
 		r.unit_size = 9.0
 		r.max_db = 4.0
-		r.stream = gen
 		_reproductor = r
 	else:
-		var r2 := AudioStreamPlayer.new()
-		r2.stream = gen
-		_reproductor = r2
+		_reproductor = AudioStreamPlayer.new()
 	add_child(_reproductor)
 	_reproductor.volume_db = volumen_db
+	_reproductor.pitch_scale = maxf(velocidad, 0.01)
+	_reproductor.finished.connect(_al_terminar)
+	if modo == Modo.LLUVIA:
+		var s := cargar("lluvia")
+		if s:
+			_reproductor.stream = con_loop(s, true)
+			_tema = "lluvia"
+		else:
+			var gen := AudioStreamGenerator.new()
+			gen.mix_rate = 16000.0
+			gen.buffer_length = 0.25
+			_reproductor.stream = gen
+			_reproductor.play()
+			_playback = _reproductor.get_stream_playback()
+	_actualizar()
+
+
+func _actualizar() -> void:
+	if _reproductor == null or _playback != null:
+		return
+	if not sonando:
+		if _reproductor.playing:
+			_reproductor.stream_paused = true
+		return
+	if modo == Modo.BANDA and _tema == "":
+		_empezar_tema()
+	elif _reproductor.stream_paused:
+		_reproductor.stream_paused = false
+	elif not _reproductor.playing:
+		_reproductor.play()
+
+
+func _empezar_tema() -> void:
+	var lista: Array = REPERTORIOS.get(repertorio, [])
+	if lista.is_empty():
+		return
+	_indice = _indice % lista.size()
+	var nombre: String = lista[_indice]
+	var s := cargar(nombre)
+	if s == null:
+		return
+	_tema = nombre
+	_reproductor.stop()
+	_reproductor.stream_paused = false
+	_reproductor.stream = s
 	_reproductor.play()
-	_playback = _reproductor.get_stream_playback()
+
+
+func _al_terminar() -> void:
+	if modo != Modo.BANDA:
+		return
+	_indice += 1
+	_tema = ""
+	if sonando:
+		_empezar_tema()
 
 
 func _process(_delta: float) -> void:
 	if _playback == null:
 		return
 	var n := _playback.get_frames_available()
-	var dt := velocidad / MEZCLA
+	var dt := velocidad / 16000.0
 	for i in n:
 		var s := 0.0
 		if sonando:
-			s = _banda() if modo == Modo.BANDA else _lluvia()
+			var r := randf() * 2.0 - 1.0
+			_lp += (r - _lp) * 0.3
+			_lp2 += (_lp - _lp2) * 0.05
+			s = _lp * 0.35 + _lp2 * 0.6 + sin(TAU * 50.0 * _t) * 0.06
 			_t += dt
 		_playback.push_frame(Vector2(s, s))
-
-
-func _saw(x: float) -> float:
-	return 2.0 * (x - floorf(x)) - 1.0
-
-
-func _banda() -> float:
-	var paso := 30.0 / bpm  # corchea
-	var idx := int(_t / paso)
-	var ts := fmod(_t, paso)
-	var s8 := idx % 8
-	var compas := int(_t / (paso * 8.0))
-	var f: float = ACORDES[(compas / 2) % ACORDES.size()]
-	var r := randf() * 2.0 - 1.0
-	var out := 0.0
-	# Bombo
-	if s8 == 0 or s8 == 3 or s8 == 4:
-		out += sin(TAU * (50.0 * ts + 3.0 * (1.0 - exp(-40.0 * ts)))) * exp(-ts * 14.0) * 0.9
-	# Caja
-	if s8 == 2 or s8 == 6:
-		out += r * exp(-ts * 18.0) * 0.45 + sin(TAU * 190.0 * ts) * exp(-ts * 25.0) * 0.25
-	# Hi-hat (ruido con paso alto barato)
-	var hat := r - _ruido_prev
-	_ruido_prev = r
-	out += hat * exp(-ts * 70.0) * 0.12
-	# Guitarra distorsionada: power chord con palm mute
-	var g := _saw(f * 2.0 * _t) + _saw(f * 2.0 * 1.4983 * _t) + _saw(f * 4.0 * _t) * 0.5
-	g *= 0.55 + 0.45 * exp(-ts * 8.0)
-	out += tanh(g * 2.5) * 0.22
-	# Bajo
-	_lp += (_saw(f * _t) - _lp) * 0.15
-	out += _lp * 0.35
-	return tanh(out * 1.2) * 0.7
-
-
-func _lluvia() -> float:
-	var r := randf() * 2.0 - 1.0
-	_lp += (r - _lp) * 0.3
-	_lp2 += (_lp - _lp2) * 0.05
-	var zumbido := sin(TAU * 55.0 * _t) * 0.07 * (0.6 + 0.4 * sin(_t * 0.7))
-	return _lp * 0.35 + _lp2 * 0.6 + zumbido

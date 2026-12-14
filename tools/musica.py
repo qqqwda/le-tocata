@@ -1,0 +1,1636 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Genera la música y los ambientes del demo en audio/canciones/*.wav.
+
+Todo sale de síntesis por código y es determinista (semillas fijas):
+- Guitarras con Karplus-Strong (cuerda pulsada con retardo fraccional para
+  que afinen bien). Las distorsionadas pasan por tanh y un "parlante" barato.
+- Bajo aditivo (armónicos que decaen) con un poco de saturación.
+- Batería sintetizada: bombo con barrido de tono, caja con ruido filtrado,
+  hi-hat, ride y platillos con parciales metálicos, toms.
+- "Voces" por síntesis aditiva con formantes (coro gritado de Cables Pelaos).
+- Mezcla con reverb de patio, compresión y limitador suave.
+
+WAV mono, 16 bits, 22050 Hz. Los loops (ambientes, radio, lluvia) llevan un
+bloque "smpl" con el punto de loop, que el importador de Godot respeta.
+
+Uso:  python tools/musica.py            (genera todo)
+      python tools/musica.py jauria_1   (solo esos)
+"""
+import os
+import struct
+import sys
+import zlib
+
+import numpy as np
+
+SR = 22050
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SALIDA = os.path.join(RAIZ, "audio", "canciones")
+
+
+def semilla(*cosas):
+	return zlib.crc32(repr(cosas).encode("utf-8"))
+
+
+# ======================================================================
+# Notas
+# ======================================================================
+
+_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+_NOMBRES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+
+def midi(n):
+	"""'Bb2' -> 46, 'F#4' -> 66, 'C5' -> 72."""
+	pc = _PC[n[0]]
+	i = 1
+	while i < len(n) and n[i] in "#b":
+		pc += 1 if n[i] == "#" else -1
+		i += 1
+	return pc + 12 * (int(n[i:]) + 1)
+
+
+def nombre(m):
+	return "%s%d" % (_NOMBRES[m % 12], m // 12 - 1)
+
+
+def hz(m):
+	return 440.0 * 2.0 ** ((m - 69.0) / 12.0)
+
+
+def transponer(n, semis):
+	return nombre(midi(n) + semis)
+
+
+# ======================================================================
+# Filtros (por FFT, fase cero) y utilidades de señal
+# ======================================================================
+
+def _largo_fft(n):
+	return 1 << int(np.ceil(np.log2(max(n, 2))))
+
+
+def filtrar(x, lo=None, hi=None, orden=2, picos=(), circular=False):
+	"""Paso alto `lo` y paso bajo `hi` tipo Butterworth (solo magnitud) más
+	picos (frecuencia, dB, ancho en Hz). `circular` no rellena: sirve para loops."""
+	n = len(x)
+	if n == 0:
+		return x
+	N = n if circular else _largo_fft(n + 2048)
+	X = np.fft.rfft(x, N)
+	f = np.fft.rfftfreq(N, 1.0 / SR)
+	H = np.ones_like(f)
+	if hi:
+		H /= np.sqrt(1.0 + (f / hi) ** (2 * orden))
+	if lo:
+		H /= np.sqrt(1.0 + (lo / np.maximum(f, 1e-3)) ** (2 * orden))
+	for (f0, db, ancho) in picos:
+		g = 10.0 ** (db / 20.0)
+		H *= 1.0 + (g - 1.0) / (1.0 + ((f - f0) / ancho) ** 2)
+	return np.fft.irfft(X * H, N)[:n]
+
+
+def convolver(x, ir, circular=False):
+	n = len(x)
+	if circular:
+		return np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(ir, n), n)
+	N = _largo_fft(n + len(ir))
+	return np.fft.irfft(np.fft.rfft(x, N) * np.fft.rfft(ir, N), N)[:n]
+
+
+def ruido_suave(rng, n, puntos_por_seg=2.0, circular=False):
+	"""Ruido lento entre -1 y 1 (interpolado), para modulaciones."""
+	k = max(4, int(n / SR * puntos_por_seg))
+	v = rng.uniform(-1, 1, k + 1)
+	if circular:
+		v[-1] = v[0]
+	xs = np.linspace(0, k, n, endpoint=not circular)
+	return np.interp(xs, np.arange(k + 1), v)
+
+
+def ventana_movil(x, w):
+	w = max(1, int(w))
+	c = np.cumsum(np.concatenate(([0.0], x)))
+	y = (c[w:] - c[:-w]) / w
+	pad = w // 2
+	return np.concatenate((np.full(pad, y[0]), y, np.full(len(x) - len(y) - pad, y[-1])))
+
+
+def minimo_movil(x, w):
+	w = max(1, int(w))
+	if w <= 1:
+		return x.copy()
+	p = np.pad(x, (w // 2, w - 1 - w // 2), mode="edge")
+	return np.lib.stride_tricks.sliding_window_view(p, w).min(axis=1)
+
+
+def rms_activo(x):
+	"""RMS de los tramos que suenan (ignora silencios)."""
+	b = 2048
+	n = len(x) // b
+	if n == 0:
+		return float(np.sqrt(np.mean(x ** 2)) + 1e-12)
+	e = np.sqrt(np.mean(x[: n * b].reshape(n, b) ** 2, axis=1))
+	activos = e[e > e.max() * 10 ** (-40 / 20)]
+	return float(np.sqrt(np.mean(activos ** 2)) + 1e-12)
+
+
+def db(x):
+	return 20 * np.log10(max(x, 1e-12))
+
+
+# ======================================================================
+# Instrumentos
+# ======================================================================
+
+_cache_ks = {}
+
+
+def ks(m, dur, brillo=0.7, t60=3.0, var=0, pos=0.18):
+	"""Cuerda pulsada Karplus-Strong. Filtro de 3 coeficientes = promedio
+	clásico + retardo fraccional, así la nota queda afinada."""
+	clave = (round(m, 2), round(dur, 2), brillo, t60, var, pos)
+	if clave in _cache_ks:
+		return _cache_ks[clave]
+	f = hz(m)
+	P = SR / f
+	N = int(np.floor(P - 0.5))
+	fr = P - 0.5 - N
+	h0, h1, h2 = 0.5 * (1 - fr), 0.5, 0.5 * fr
+	n = max(int(dur * SR), 16)
+	L = max(n, N + 3)
+	y = np.zeros(L)
+	rng = np.random.default_rng(semilla("ks", round(m, 2), var))
+	exc = rng.uniform(-1, 1, N + 2)
+	for _ in range(int(round((1 - brillo) * 6))):
+		exc = 0.5 * (exc + np.roll(exc, 1))
+	d = max(1, int(pos * N))
+	exc = exc - 0.7 * np.roll(exc, d)  # posición de la uñeta
+	exc -= exc.mean()
+	exc /= np.max(np.abs(exc)) + 1e-9
+	y[: N + 2] = exc
+	g = 10.0 ** (-3.0 / (t60 * f))
+	k = N + 2
+	while k < L:
+		e = min(k + N, L)
+		y[k:e] = g * (h0 * y[k - N:e - N] + h1 * y[k - N - 1:e - N - 1] + h2 * y[k - N - 2:e - N - 2])
+		k = e
+	out = y[:n].copy()
+	rel = min(n, int(0.012 * SR))
+	out[n - rel:] *= np.linspace(1, 0, rel)
+	_cache_ks[clave] = out
+	return out
+
+
+def acorde_power(raiz, dur, apagado, var):
+	"""Power chord (raíz, quinta, octava) rasgueado. `apagado` = palm mute."""
+	n = int(dur * SR)
+	s = np.zeros(n + int(0.03 * SR))
+	desafino = (0.0, 0.05, -0.04)
+	for i, iv in enumerate((0, 7, 12)):
+		m = raiz + iv + desafino[i] * (1 + var % 2)
+		if apagado:
+			nota = ks(m, min(dur, 0.35), 0.45, 0.22, var % 3)
+		else:
+			nota = ks(m, min(dur, 4.0), 0.95, 2.6, var % 3)
+		off = int((0.005 * i) * SR)
+		s[off:off + len(nota)] += nota * (0.8 if i == 2 else 1.0)
+	s = s[:n]
+	rel = min(n, int(0.015 * SR))
+	s[n - rel:] *= np.linspace(1, 0, rel)
+	return s
+
+
+_cache_bajo = {}
+
+
+def nota_bajo(m, dur, apagado=False, var=0):
+	clave = (m, round(dur, 2), apagado, var % 2)
+	if clave in _cache_bajo:
+		return _cache_bajo[clave]
+	n = max(int(dur * SR), 32)
+	t = np.arange(n) / SR
+	f = hz(m)
+	s = np.zeros(n)
+	rng = np.random.default_rng(semilla("bajo", m, var % 2))
+	k = 1
+	while k <= 12 and k * f < 3500:
+		s += (1.0 / k ** 1.3) * np.sin(2 * np.pi * k * f * t + rng.uniform(0, 6.28)) * np.exp(-t * k * (0.9 if not apagado else 3.0))
+		k += 1
+	env = (1 - np.exp(-t / 0.004)) * np.exp(-t / (0.22 if apagado else 1.6))
+	s = np.tanh(1.6 * s) * env
+	s += rng.standard_normal(n) * np.exp(-t * 300) * 0.15  # púa
+	rel = min(n, int(0.02 * SR))
+	s[n - rel:] *= np.linspace(1, 0, rel)
+	_cache_bajo[clave] = s
+	return s
+
+
+# --- Voces por formantes ------------------------------------------------
+
+VOCALES = {
+	"a": [(800, 90, 1.0), (1150, 100, 0.5), (2900, 160, 0.14), (3500, 200, 0.07)],
+	"o": [(480, 70, 1.0), (840, 90, 0.4), (2830, 160, 0.09)],
+	"e": [(450, 70, 1.0), (1850, 120, 0.32), (2600, 160, 0.2)],
+	"u": [(330, 60, 1.0), (750, 80, 0.16), (2400, 150, 0.05)],
+}
+
+
+def _formante(fk, vocal):
+	a = np.full_like(fk, 0.012)
+	for (F, B, A) in VOCALES[vocal]:
+		a += A / (1.0 + ((fk - F) / B) ** 2)
+	return a
+
+
+def nota_voz(m, dur, vocal="o", grito=False, var=0):
+	n = max(int(dur * SR), 64)
+	t = np.arange(n) / SR
+	rng = np.random.default_rng(semilla("voz", m, round(dur, 2), vocal, var))
+	f0 = hz(m)
+	f = f0 * (1 - 0.07 * np.exp(-t / 0.045))  # entra desde abajo
+	f *= 1 + 0.013 * np.sin(2 * np.pi * 5.4 * t + var) * np.clip((t - 0.15) / 0.2, 0, 1)
+	f *= 1 + 0.005 * ruido_suave(rng, n, 30)
+	fase = 2 * np.pi * np.cumsum(f) / SR
+	s = np.zeros(n)
+	K = int(5200 / f0)
+	inclin = 0.55 if grito else 1.0
+	for k in range(1, K + 1):
+		s += _formante(k * f, vocal) / k ** inclin * np.sin(k * fase)
+	s /= np.max(np.abs(s)) + 1e-9
+	aire = filtrar(rng.standard_normal(n), lo=1500, hi=6000) * (0.25 if grito else 0.06)
+	s += aire
+	if grito:
+		s = np.tanh(2.8 * s)
+	ataque = 0.012 if grito else 0.03
+	env = np.clip(t / ataque, 0, 1) * np.clip((dur - t) / 0.07, 0, 1)
+	return s * env
+
+
+# --- Batería --------------------------------------------------------------
+
+_cache_bat = {}
+
+
+def muestra(nombre_inst, var):
+	clave = (nombre_inst, var)
+	if clave in _cache_bat:
+		return _cache_bat[clave]
+	rng = np.random.default_rng(semilla("bat", nombre_inst, var))
+
+	def tiempo(seg):
+		n = int(seg * SR)
+		return n, np.arange(n) / SR
+
+	if nombre_inst == "k":
+		n, t = tiempo(0.5)
+		f = 47 + 100 * np.exp(-t * 30) + var
+		s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6.5)
+		clic = filtrar(rng.standard_normal(n) * np.exp(-t * 380), lo=1200, hi=6000) * 0.35
+		s = np.tanh(1.7 * (s + clic))
+	elif nombre_inst == "s":
+		n, t = tiempo(0.38)
+		tono = 0.55 * np.sin(2 * np.pi * (186 + 3 * var) * t) * np.exp(-t * 22) + 0.25 * np.sin(2 * np.pi * 332 * t) * np.exp(-t * 30)
+		r = filtrar(rng.standard_normal(n), lo=1100, hi=8500)
+		r = r / (np.max(np.abs(r)) + 1e-9) * np.exp(-t * 13)
+		s = np.tanh(1.4 * (tono + 0.9 * r))
+	elif nombre_inst in ("h", "H"):
+		n, t = tiempo(0.12 if nombre_inst == "h" else 0.6)
+		r = filtrar(rng.standard_normal(n), lo=6500, hi=10500)
+		s = r * np.exp(-t * (60 if nombre_inst == "h" else 6.5))
+	elif nombre_inst in ("r", "c"):
+		ride = nombre_inst == "r"
+		n, t = tiempo(2.0 if ride else 3.0)
+		parc = np.array([612, 1087, 1690, 2351, 3063, 3877, 4720]) * (1 + 0.008 * var)
+		met = sum(np.sin(2 * np.pi * p * t + rng.uniform(0, 6)) * np.exp(-t * (1.5 + i * 0.6)) for i, p in enumerate(parc))
+		r = filtrar(rng.standard_normal(n), lo=(5000 if ride else 2600), hi=10500)
+		r /= np.max(np.abs(r)) + 1e-9
+		if ride:
+			s = 0.12 * met * np.exp(-t * 2.0) + 0.5 * r * np.exp(-t * 2.5) + r * np.exp(-t * 70) * 0.8
+		else:
+			s = 0.08 * met + r * np.exp(-t * 1.3) * (1 - np.exp(-t * 400))
+	elif nombre_inst == "a":  # aro (cross-stick)
+		n, t = tiempo(0.12)
+		s = (np.sin(2 * np.pi * 520 * t) + 0.6 * np.sin(2 * np.pi * 1180 * t)) * np.exp(-t * 60)
+		s += filtrar(rng.standard_normal(n), lo=2000, hi=6000) * np.exp(-t * 90) * 2
+	elif nombre_inst in ("1", "2", "3"):  # toms
+		f0 = {"1": 190, "2": 140, "3": 100}[nombre_inst] * (1 + 0.01 * var)
+		n, t = tiempo(0.6)
+		f = f0 * (1 + 0.45 * np.exp(-t * 28))
+		s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 7)
+		s += filtrar(rng.standard_normal(n), lo=800, hi=5000) * np.exp(-t * 45) * 0.3
+		s = np.tanh(1.3 * s)
+	else:
+		raise ValueError(nombre_inst)
+	s = s / (np.max(np.abs(s)) + 1e-9)
+	_cache_bat[clave] = s
+	return s
+
+
+# ======================================================================
+# Secuenciador
+# ======================================================================
+
+class Pista:
+	def __init__(self, segundos):
+		self.x = np.zeros(int(segundos * SR))
+
+	def poner(self, t, s, g=1.0):
+		i = int(round(t * SR))
+		if i < 0:
+			s = s[-i:]
+			i = 0
+		j = min(len(self.x), i + len(s))
+		if j > i:
+			self.x[i:j] += g * s[: j - i]
+
+
+def _pasos(seq):
+	return seq.split() if isinstance(seq, str) else list(seq)
+
+
+def _notas(tok):
+	"""'F2_8+C4_4+A4' -> [(midi, ring o None, apagado, vocal)]."""
+	out = []
+	for p in tok.split("+"):
+		ring = None
+		vocal = None
+		apagado = False
+		if ":" in p:
+			p, vocal = p.split(":")
+		if "_" in p:
+			p, r = p.split("_")
+			ring = float(r)
+		if p.startswith("m"):
+			apagado = True
+			p = p[1:]
+		out.append((midi(p), ring, apagado, vocal))
+	return out
+
+
+VEL = {"X": 1.0, "x": 0.72, "o": 0.3}
+
+
+def pat(s):
+	"""Patrón de batería escrito con espacios para leerlo mejor."""
+	return s.replace(" ", "")
+
+
+class Cancion:
+	"""Cursor en segundos; cada compás programa notas en las pistas y avanza."""
+
+	def __init__(self, nombre_c, bpm, largo_max=200.0):
+		self.nombre = nombre_c
+		self.bpm = bpm
+		self.s16 = 15.0 / bpm
+		self.t = 0.0
+		self.p = {k: Pista(largo_max) for k in ("limpia", "limpia2", "distor", "bajo", "bat", "lead", "voz")}
+		self.rng = np.random.default_rng(semilla(nombre_c))
+		self.marcas = []
+		self.corte = None
+		self.niveles = [(0.0, 0.0)]  # (segundo, dB) de la mezcla entera
+
+	def nivel(self, valor_db, rampa=0.25):
+		"""Dinámica de la banda: desde ahora va hacia `valor_db` en `rampa` segundos."""
+		previo = self.niveles[-1][1]
+		self.niveles.append((self.t, previo))
+		self.niveles.append((self.t + rampa, valor_db))
+
+	def curva_niveles(self, n):
+		ts = [p[0] for p in self.niveles]
+		vs = [p[1] for p in self.niveles]
+		return 10 ** (np.interp(np.arange(n) / SR, ts, vs) / 20)
+
+	def seccion(self, n):
+		self.marcas.append((self.t, n))
+
+	def _j(self, ms):
+		return self.rng.uniform(-ms, ms) / 1000.0
+
+	# --- guitarra limpia polifónica (las notas se dejan sonar) ---
+	def limpia(self, seq, paso=2, vel=0.7, ring=3, pista="limpia", brillo=0.72, t60=3.2, t0=None):
+		t0 = self.t if t0 is None else t0
+		for i, tok in enumerate(_pasos(seq)):
+			if tok in ("-", "."):
+				continue
+			for (m, r, apagado, _v) in _notas(tok):
+				dur = min((r if r else ring) * paso * self.s16 + 0.08, 4.5)
+				if apagado:
+					s = ks(m, min(dur, 0.3), 0.4, 0.2, int(self.rng.integers(3)))
+				else:
+					s = ks(m, dur, brillo, t60, int(self.rng.integers(3)))
+				self.p[pista].poner(t0 + i * paso * self.s16 + self._j(5), s, vel * self.rng.uniform(0.85, 1.05))
+
+	# --- pistas monofónicas: cada nota corta a la anterior ---
+	def _mono(self, seq, paso, pista, vel, render, t0=None, extra=0.0):
+		t0 = self.t if t0 is None else t0
+		toks = _pasos(seq)
+		ev = [(i, tok) for i, tok in enumerate(toks) if tok != "-"]
+		for j, (i, tok) in enumerate(ev):
+			if tok == ".":
+				continue
+			sig = ev[j + 1][0] if j + 1 < len(ev) else len(toks)
+			dur = (sig - i) * paso * self.s16 + (extra if j + 1 == len(ev) else 0.0)
+			for (m, _r, apagado, vocal) in _notas(tok):
+				self.p[pista].poner(t0 + i * paso * self.s16 + self._j(4), render(m, dur, apagado, vocal), vel * self.rng.uniform(0.9, 1.03))
+
+	def power(self, seq, paso=2, vel=1.0, extra=0.0, t0=None):
+		self._mono(seq, paso, "distor", vel, lambda m, d, a, v: acorde_power(m, d, a, int(self.rng.integers(6))), t0, extra)
+
+	def bajo(self, seq, paso=2, vel=1.0, extra=0.0, t0=None):
+		self._mono(seq, paso, "bajo", vel, lambda m, d, a, v: nota_bajo(m, d, a, int(self.rng.integers(2))), t0, extra)
+
+	def lead(self, seq, paso=2, vel=1.0, extra=0.0, t0=None):
+		self._mono(seq, paso, "lead", vel, lambda m, d, a, v: ks(m, min(d, 3.0), 0.95, 2.2, 0), t0, extra)
+
+	def voz(self, seq, paso=2, vel=1.0, grito=False, t0=None):
+		"""Coro de tres voces (una una octava abajo), un poco desfasadas."""
+		t0 = self.t if t0 is None else t0
+		for k, (semi, ms, g) in enumerate(((0.0, 0, 1.0), (0.12, 17, 0.8), (-11.9, 9, 0.6))):
+			def render(m, d, a, v, semi=semi, k=k):
+				return nota_voz(m + semi, d, v or "o", grito, k)
+			self._mono(seq, paso, "voz", vel * g, render, t0 + ms / 1000.0)
+
+	def bateria(self, patron, vel=1.0, t0=None):
+		t0 = self.t if t0 is None else t0
+		for inst, cad in patron.items():
+			for i, ch in enumerate(pat(cad)):
+				if ch == ".":
+					continue
+				v = VEL[ch] * vel * self.rng.uniform(0.88, 1.04)
+				self.p["bat"].poner(t0 + i * self.s16 + self._j(3), muestra(inst, int(self.rng.integers(4))), v)
+
+	def avanzar(self, n16):
+		self.t += n16 * self.s16
+
+
+# ----------------------------------------------------------------------
+# Acordes y grooves
+# ----------------------------------------------------------------------
+
+# Voicings de guitarra (grave -> agudo). Las de la Jauría están pensadas en
+# afinación abierta FACGCE (F2 A2 C3 G3 C4 E4): cuerdas al aire sonando.
+VOZ = {
+	"F": ["F2", "C3", "G3", "A3", "C4", "E4"],
+	"Fmaj7": ["F2", "C3", "E3", "A3", "C4", "E4"],
+	"Am": ["A2", "E3", "G3", "C4", "E4"],
+	"Dm": ["D3", "A3", "C4", "E4", "F4"],
+	"Bb": ["Bb2", "F3", "A3", "C4", "D4"],
+	"C": ["C3", "G3", "D4", "E4", "G4"],
+	"Gm": ["G2", "D3", "Bb3", "D4", "F4"],
+	"G": ["G2", "D3", "B3", "D4", "G4"],
+	"Em": ["E3", "B3", "D4", "G4", "B4"],
+	"E": ["E2", "B2", "E3", "G#3", "B3", "E4"],
+	"Esus": ["E3", "B3", "E4", "A4", "B4"],
+	"B": ["B2", "F#3", "B3", "D#4", "F#4"],
+	"C#m": ["C#3", "G#3", "C#4", "E4", "G#4"],
+	"A": ["A2", "E3", "A3", "C#4", "E4"],
+	"Bm": ["B2", "F#3", "B3", "D4", "F#4"],
+	"D": ["D3", "A3", "D4", "F#4", "A4"],
+	"F#m": ["F#2", "C#3", "F#3", "A3", "C#4"],
+}
+
+
+def _pc(acorde):
+	r = acorde[0]
+	if len(acorde) > 1 and acorde[1] in "#b":
+		r += acorde[1]
+	return midi(r + "0")
+
+
+def raiz(acorde, minimo):
+	m = _pc(acorde)
+	while m < minimo:
+		m += 12
+	return m
+
+
+def pw(acorde, patron):
+	"""Power chord por corcheas: x = golpe, m = palm mute, - = deja sonar, . = corta."""
+	r = nombre(raiz(acorde, 40))
+	return [{"x": r, "m": "m" + r, "-": "-", ".": "."}[c] for c in patron.replace(" ", "")]
+
+
+def bj(acorde, patron):
+	"""Bajo: R raíz, O octava, Q quinta, m apagada, - sostiene, . corta."""
+	r = raiz(acorde, 28)
+	mapa = {"R": nombre(r), "O": nombre(r + 12), "Q": nombre(r + 7), "m": "m" + nombre(r), "-": "-", ".": "."}
+	return [mapa[c] for c in patron.replace(" ", "")]
+
+
+def arp(acorde, patron=(0, 2, 4, 3, 1, 3, 4, 2), ring=3, ring_bajo=8):
+	v = VOZ[acorde]
+	out = []
+	for i, idx in enumerate(patron):
+		if idx is None:
+			out.append("-")
+			continue
+		nota = v[min(idx, len(v) - 1)]
+		out.append("%s_%g" % (nota, ring_bajo if (i == 0 and idx == 0) else ring))
+	return out
+
+
+def golpe(acorde, ring=8):
+	"""Rasgueo limpio del acorde entero (todas las cuerdas)."""
+	return "+".join("%s_%g" % (n, ring) for n in VOZ[acorde])
+
+
+GROOVES = {
+	"aro": {"k": "x... .... ..x. ....", "a": ".... x... .... x...", "r": "o.o. o.o. o.o. o.o."},
+	"rock": {"k": "X... ..x. X.x. ....", "s": ".... X... .... X...", "h": "x.x. x.x. x.x. x.x."},
+	"jazz": {"k": "X... ..x. X... ..o.", "s": "..o. X..o .o.. X.o.", "r": "x.x. x.xx x.x. x.xx", "h": ".... x... .... x..."},
+	"abierto": {"k": "X... ..x. X.x. ..x.", "s": ".... X... .... X...", "H": "x.x. x.x. x.x. x.x."},
+	"ride": {"k": "X... ..x. X.x. ....", "s": ".... X... .... X...", "r": "x.x. x.x. x.x. x.x."},
+	"medio": {"k": "X... .... ..x. ....", "s": ".... .... X... ....", "r": "x.x. x.x. x.x. x.x."},
+	"punk": {"k": "X... x... X... x...", "s": "..X. ..X. ..X. ..X.", "h": "x... x... x... x..."},
+	"punk2": {"k": "X.x. .... X.x. ....", "s": ".... X... .... X...", "h": "x.x. x.x. x.x. x.x."},
+}
+
+RELLENOS = {
+	"caja": {"k": "X... .... .... ....", "s": ".... x.x. xoxo XxXX"},
+	"toms": {"k": "X... .... .... ...X", "s": "x.x. ....", "1": ".... xx.. .... ....", "2": ".... ..xx x... ....", "3": ".... .... .xXX X..."},
+	"redoble": {"s": "oooo oooo xxxx XXXX"},
+}
+
+
+def groove(nombre_g, crash=False):
+	g = dict(GROOVES[nombre_g])
+	if crash:
+		n = len(pat(next(iter(g.values()))))
+		g["c"] = "X" + "." * (n - 1)
+	return g
+
+
+def relleno(nombre_r, crash=False):
+	g = dict(RELLENOS[nombre_r])
+	if crash:
+		g["c"] = "X..............."
+	return g
+
+
+# ======================================================================
+# Mezcla
+# ======================================================================
+
+def ir_patio(seg=1.0, rng=None):
+	rng = rng or np.random.default_rng(7)
+	n = int(seg * SR)
+	t = np.arange(n) / SR
+	cola = rng.standard_normal(n) * np.exp(-t / 0.15) * np.clip((t - 0.015) / 0.02, 0, 1)
+	cola = filtrar(cola, lo=180, hi=3200)
+	cola /= np.sqrt(np.sum(cola ** 2)) + 1e-9
+	ir = cola * 0.8
+	for d, g in ((0.011, 0.45), (0.019, 0.35), (0.027, 0.3), (0.041, 0.22), (0.058, 0.15)):
+		ir[int(d * SR)] += g  # rebotes en las panderetas y la casa
+	ir[0] = 0
+	return ir
+
+
+def comprimir(x, umbral_db=-20.0, ratio=2.5, hop=128):
+	n = len(x) // hop
+	e = np.sqrt(np.mean(x[: n * hop].reshape(n, hop) ** 2, axis=1) + 1e-12)
+	e = ventana_movil(e, 3)
+	edb = 20 * np.log10(e)
+	gr = -np.maximum(0.0, edb - umbral_db) * (1 - 1 / ratio)
+	gr = minimo_movil(gr, 4)
+	gr = ventana_movil(gr, 12)
+	g = 10 ** (gr / 20)
+	xs = np.arange(len(x)) / hop
+	return x * np.interp(xs, np.arange(n) + 0.5, g)
+
+
+def limitar(x, techo_db=-1.5, hop=32):
+	techo = 10 ** (techo_db / 20)
+	n = int(np.ceil(len(x) / hop))
+	p = np.pad(np.abs(x), (0, n * hop - len(x)))
+	pk = p.reshape(n, hop).max(axis=1)
+	g = np.minimum(1.0, techo / np.maximum(pk, 1e-9))
+	g = minimo_movil(g, 5)
+	g = ventana_movil(g, 3)
+	g = minimo_movil(g, 3)
+	xs = np.arange(len(x)) / hop
+	y = x * np.interp(xs, np.arange(n) + 0.5, g)
+	return np.clip(y, -techo, techo)
+
+
+def saturar(x, drive):
+	ref = np.percentile(np.abs(x[np.abs(x) > 1e-6]), 99) if np.any(np.abs(x) > 1e-6) else 1.0
+	return np.tanh(drive * x / ref)
+
+
+def mezclar(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms=-14.0, final_extra=4.0, lofi=7000):
+	largo = c.t + final_extra if c.corte is None else c.corte + 1.0
+	n = int(largo * SR)
+	tramos = {}
+	for k, p in c.p.items():
+		x = p.x[:n].copy()
+		if not np.any(np.abs(x) > 1e-7) or niveles.get(k) is None:
+			continue
+		if k in ("limpia", "limpia2"):
+			x = filtrar(x, lo=90, hi=6000, picos=[(2600, 3, 900), (250, -2, 150)])
+		elif k == "distor":
+			x = saturar(x, drive_distor)
+			x = filtrar(x, lo=110, hi=3800, orden=3, picos=[(1400, 4, 600), (420, -3, 200)])
+		elif k == "bajo":
+			x = filtrar(x, lo=36, hi=1800)
+		elif k == "bat":
+			x = filtrar(x, lo=30, hi=10500)
+		elif k == "lead":
+			x = saturar(x, drive_lead)
+			x = filtrar(x, lo=250, hi=4500, picos=[(1800, 3, 700)])
+		elif k == "voz":
+			x = filtrar(x, lo=160, hi=6000, picos=[(2800, 3, 800)])
+		tramos[k] = x / rms_activo(x) * 10 ** (niveles[k] / 20)
+	mezclar.tramos = tramos
+	mezcla = sum(tramos.values())
+	envio = sum(v * (1.0 if k in ("limpia", "limpia2", "voz", "lead") else 0.4) for k, v in tramos.items() if k != "bajo")
+	mezcla = mezcla + rev * convolver(envio, ir_patio(1.1, np.random.default_rng(semilla(c.nombre, "rev"))))
+	mezcla = filtrar(mezcla, lo=38, hi=lofi, orden=2)  # ampli barato en un patio
+	mezcla = mezcla * c.curva_niveles(len(mezcla))
+	return masterizar(mezcla, objetivo_rms, corte=c.corte)
+
+
+def masterizar(x, objetivo_rms=-13.5, corte=None, techo=-1.5, comp=True):
+	x = x - np.mean(x)
+	x = x / rms_activo(x) * 10 ** (-17 / 20)
+	if comp:
+		x = comprimir(x, -14, 2.0)  # solo aplana los coros; las partes suaves quedan suaves
+	x = x / rms_activo(x) * 10 ** (objetivo_rms / 20)
+	antes = x.copy()
+	x = limitar(x, techo)
+	red = np.abs(x) / np.maximum(np.abs(antes), 1e-9)
+	masterizar.reduccion = db(float(np.percentile(red[np.abs(antes) > 0.05], 1)))
+	if corte is not None:
+		x = x[: int(corte * SR)]
+		f = int(0.004 * SR)
+		x[-f:] *= np.linspace(1, 0, f)
+	else:
+		# recorta la cola de silencio y hace un fade corto
+		env = np.abs(x)
+		umbral = 10 ** (-62 / 20)
+		ult = np.nonzero(env > umbral)[0]
+		fin = min(len(x), (ult[-1] if len(ult) else len(x)) + int(0.2 * SR))
+		x = x[:fin]
+		f = min(len(x), int(0.3 * SR))
+		x[-f:] *= np.linspace(1, 0, f) ** 2
+	return x
+
+
+# ======================================================================
+# Escritura
+# ======================================================================
+
+def escribir_wav(nombre_a, x, loop=False):
+	os.makedirs(SALIDA, exist_ok=True)
+	datos = (np.clip(x, -1, 1) * 32767).round().astype("<i2").tobytes()
+	n = len(x)
+	fmt = struct.pack("<HHIIHH", 1, 1, SR, SR * 2, 2, 16)
+	cuerpo = b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt + b"data" + struct.pack("<I", len(datos)) + datos
+	if len(datos) % 2:
+		cuerpo += b"\0"
+	if loop:
+		smpl = struct.pack("<9I", 0, 0, int(1e9 / SR), 60, 0, 0, 0, 1, 0) + struct.pack("<6I", 0, 0, 0, n - 1, 0, 0)
+		cuerpo += b"smpl" + struct.pack("<I", len(smpl)) + smpl
+	ruta = os.path.join(SALIDA, nombre_a + ".wav")
+	with open(ruta, "wb") as f:
+		f.write(b"RIFF" + struct.pack("<I", len(cuerpo)) + cuerpo)
+	pico = db(np.max(np.abs(x)))
+	print("  %-22s %6.1f s  pico %6.1f dBFS  rms %6.1f dBFS  dc %+.4f%s" % (
+		nombre_a + ".wav", n / SR, pico, db(rms_activo(x)), float(np.mean(x)), "  [loop]" if loop else ""))
+
+
+# ======================================================================
+# Canciones
+# ======================================================================
+
+# ---------------------------------------------------------------- Patio de luz
+# El tema de Pato. Afinación abierta FACGCE, Fa mayor, 132 bpm.
+# El riff: la melodía va en negras sobre la cuerda Mi aguda al aire (pedal)
+# que suena entre cada nota; el bajo y una voz interna en los tiempos 1 y 3.
+
+PATIO_ACORDES = {
+	"F": ("F2", "C3", "G3"),
+	"Am": ("A2", "E3", "G3"),
+	"Dm": ("D3", "A3", "C4"),
+	"Bb": ("Bb2", "F3", "A3"),
+	"C": ("C3", "G3", "D4"),
+	"Gm": ("G2", "D3", "Bb3"),
+}
+
+FRASE_1 = [("F", "A4 G4 A4 C5"), ("Am", "D5 C5 A4 G4"), ("Dm", "A4 F4 G4 A4"), ("Bb", "C5 A4 G4 -")]
+FRASE_2 = [("F", "A4 G4 A4 C5"), ("Am", "D5 C5 A4 G4"), ("Dm", "A4 F4 G4 A4"), ("C", "G4 F4 E4 -")]
+FRASE_FINAL = [("F", "A4 G4 A4 C5"), ("Am", "D5 C5 A4 G4"), ("Bb", "A4 F4 G4 A4"), ("C", "G4 F4 E4 D4")]
+PUENTE_PATIO = [("Bb", "D5 C5 A4 C5"), ("C", "E5 D5 C5 G4"), ("Dm", "F5 E5 D5 A4"), ("Dm", "C5 A4 G4 -"),
+				("Bb", "D5 C5 A4 C5"), ("C", "E5 D5 C5 G4"), ("F", "F5 E5 C5 A4"), ("C", "G4 F4 E4 -")]
+
+
+def riff_pedal(acorde, mel, pedal="E4"):
+	b, i0, i1 = PATIO_ACORDES[acorde]
+	m = mel.split()
+
+	def con(base, x, r=3):
+		return base if x == "-" else "%s+%s_%d" % (base, x, r)
+
+	def sola(x, r=3):
+		return "-" if x == "-" else "%s_%d" % (x, r)
+
+	return [con("%s_8+%s_4" % (b, i0), m[0]), pedal + "_2", sola(m[1]), pedal + "_2",
+			con("%s_4" % i1, m[2]), pedal + "_2", sola(m[3], 4), pedal + "_3"]
+
+
+def lead_de(mel, octava=12):
+	out = []
+	for x in mel.split():
+		out += ["-" if x == "-" else transponer(x, octava), "-"]
+	return out
+
+
+ARP_78 = {
+	"Gm": "G2_7+D3_4 F4 A3 Bb4 D4 A4 F4",
+	"Bb": "Bb2_7+F3_4 A4 D4 C5 F4 A4 E4",
+	"C": "C3_7+G3_4 E4 D4 G4 C4 D5 E4",
+	"Dm": "D3_7+A3_4 E4 F4 A4 C4 C5 D4",
+}
+
+K78 = {"k": "X... .... X.x. ..", "s": ".... X... .... X.", "r": "x.x. x.x. x.x. x."}
+K78_SUAVE = {"k": "x... .... x... ..", "a": ".... x... .... x.", "r": "o.o. o.o. o.o. o."}
+
+
+def patio_base(c):
+	"""Lo común a las dos versiones de Patio de luz, hasta el final del coro 2."""
+	c.seccion("intro: guitarra sola")
+	c.nivel(-6, 0.01)
+	for vuelta, frase in enumerate((FRASE_1, FRASE_2)):
+		for acorde, mel in frase:
+			c.limpia(riff_pedal(acorde, mel), vel=0.62 + 0.06 * vuelta)
+			c.avanzar(16)
+	c.seccion("entra la banda (suave)")
+	c.nivel(-4.5)
+	for vuelta, frase in enumerate((FRASE_1, FRASE_2)):
+		for i, (acorde, mel) in enumerate(frase):
+			c.limpia(riff_pedal(acorde, mel), vel=0.7)
+			c.bajo(bj(acorde, "R--- R-R-"), vel=0.7)
+			bat = dict(GROOVES["aro"])
+			if vuelta == 1 and i == 3:
+				bat = {"k": "x... .... ..x. ....", "a": ".... x... .... ....", "s": ".... .... oooo xxXX"}
+			c.bateria(bat, vel=0.55 + 0.1 * vuelta)
+			c.avanzar(16)
+	c.seccion("estrofa 7/8")
+	c.nivel(-4)
+	for i, acorde in enumerate(["Gm", "Bb", "C", "Dm", "Gm", "Bb", "C", "C"]):
+		if i == 4:
+			c.nivel(-1.5, 4 * 14 * c.s16)
+		c.limpia(ARP_78[acorde], vel=0.62, ring=3)
+		c.bajo(bj(acorde, "R-- R-R"), vel=0.8)
+		c.bateria(K78_SUAVE if i < 4 else K78, vel=0.65 if i < 4 else 0.75)
+		if i >= 4:
+			c.power(pw(acorde, "x------"), vel=0.35 + 0.1 * (i - 4))
+		c.avanzar(14)
+	c.seccion("subida")
+	c.nivel(0, 16 * c.s16)
+	c.limpia([golpe("C", 8)] + ["-"] * 7, vel=0.7)
+	c.power(pw("C", "x-------"), vel=0.8)
+	c.bajo(bj("C", "R-------"))
+	c.bateria({"k": "X... .... X... X.X.", "s": "oooo oooo xxxx XXXX", "c": "x..............."}, vel=0.9)
+	c.avanzar(16)
+	c.seccion("coro (motivo con la banda)")
+	for vuelta, frase in enumerate((FRASE_1, FRASE_2)):
+		for i, (acorde, mel) in enumerate(frase):
+			c.limpia(riff_pedal(acorde, mel), vel=0.8)
+			c.power(pw(acorde, "x--x --x-"), vel=0.9)
+			c.bajo(bj(acorde, "R--R --R-"))
+			c.lead(lead_de(mel), vel=0.7)
+			ult = i == 3 and vuelta == 1
+			c.bateria(relleno("toms") if ult else groove("ride", crash=(i == 0)), vel=0.95)
+			c.avanzar(16)
+	c.seccion("coro 2 (más arriba)")
+	for vuelta, frase in enumerate((FRASE_1, FRASE_2)):
+		for i, (acorde, mel) in enumerate(frase):
+			c.limpia(riff_pedal(acorde, mel), vel=0.8)
+			c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.32, pista="limpia2")
+			c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.32, pista="limpia2", t0=c.t + 8 * c.s16)
+			c.power(pw(acorde, "xxxx xxxx"), vel=1.0)
+			c.bajo(bj(acorde, "RRRR RROR"))
+			c.lead(lead_de(mel), vel=0.85)
+			c.voz(lead_de(mel, 0), vel=0.5)
+			ult = i == 3 and vuelta == 1
+			c.bateria(relleno("caja") if ult else groove("abierto", crash=(i % 2 == 0)), vel=1.0)
+			c.avanzar(16)
+
+
+def cancion_patio_de_luz():
+	c = Cancion("patio_de_luz", 132)
+	patio_base(c)
+	c.seccion("puente: hacia el final que nunca existió... (corte)")
+	for i, (acorde, mel) in enumerate(PUENTE_PATIO[:3]):
+		c.limpia(riff_pedal(acorde, mel), vel=0.85)
+		c.power(pw(acorde, "x--x --x-"), vel=0.95)
+		c.bajo(bj(acorde, "R--R --R-"))
+		c.lead(lead_de(mel), vel=0.85)
+		c.bateria(groove("ride", crash=(i == 0)), vel=1.0)
+		if i == 2:
+			c.corte = c.t + 11 * c.s16  # se corta la luz a mitad de frase
+		c.avanzar(16)
+	return c
+
+
+def cancion_patio_final():
+	c = Cancion("patio_de_luz_final", 132)
+	patio_base(c)
+	c.seccion("puente")
+	for i, (acorde, mel) in enumerate(PUENTE_PATIO):
+		c.limpia(riff_pedal(acorde, mel), vel=0.85)
+		c.power(pw(acorde, "x--x --x-"), vel=0.8 + 0.03 * i)
+		c.bajo(bj(acorde, "R--R --R-"))
+		c.lead(lead_de(mel), vel=0.85)
+		c.bateria(relleno("redoble") if i == 7 else groove("ride", crash=(i % 4 == 0)), vel=0.85 + 0.02 * i)
+		c.avanzar(16)
+	c.seccion("respiro: guitarra sola")
+	c.nivel(-6, 0.05)
+	for acorde, mel in FRASE_1:
+		c.limpia(riff_pedal(acorde, mel), vel=0.62)
+		c.avanzar(16)
+	c.seccion("coro final")
+	c.nivel(0, 0.01)
+	for vuelta, frase in enumerate((FRASE_1, FRASE_FINAL)):
+		for i, (acorde, mel) in enumerate(frase):
+			c.limpia(riff_pedal(acorde, mel), vel=0.85)
+			c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.32, pista="limpia2")
+			c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.32, pista="limpia2", t0=c.t + 8 * c.s16)
+			c.power(pw(acorde, "xxxx xxxx"), vel=1.0)
+			c.bajo(bj(acorde, "RRRR RROR"))
+			c.lead(lead_de(mel), vel=0.9)
+			c.voz(lead_de(mel, 0), vel=0.55)
+			c.bateria(groove("abierto", crash=(i % 2 == 0)), vel=1.0)
+			c.avanzar(16)
+	c.seccion("resolución: Fa mayor")
+	c.limpia([golpe("F", 30), "-", "-", "-", "A4_6", "-", "G4_4", "-", "A4_6", "-", "-", "-", "C5_8"] + ["-"] * 3, vel=0.8)
+	c.power(pw("F", "x-------"), vel=1.0, extra=2.5)
+	c.bajo(bj("F", "R-------"), extra=3.0)
+	c.lead(["F5"] + ["-"] * 7, vel=0.8, extra=2.0)
+	c.voz(["F4:a"] + ["-"] * 6 + ["."], vel=0.5)
+	c.bateria({"k": "X...", "c": "X...", "s": "X..."}, vel=1.0)
+	c.avanzar(16)
+	c.limpia(["F2_20+C3_20+A3_20+E4_20+A4_20"] + ["-"] * 3 + ["C5_14", "-", "A4_12", "-", "F4_16"], vel=0.55)
+	c.avanzar(16)
+	return c
+
+
+def cancion_radio():
+	"""El motivo, solo y un bajo despacito: la radio de la cocina lo toca."""
+	c = Cancion("radio_cocina", 132, largo_max=60)
+	for _ in range(3):
+		for frase in (FRASE_1, FRASE_2):
+			for acorde, mel in frase:
+				c.limpia(riff_pedal(acorde, mel), vel=0.7)
+				c.bajo(bj(acorde, "R--- R-R-"), vel=0.5)
+				c.bateria(GROOVES["aro"], vel=0.35)
+				c.avanzar(16)
+	return c
+
+
+# ---------------------------------------------------------------- Jauría 1
+# "Perros del pasaje". 150 bpm, Re menor / Fa, FACGCE. Estrofa en 5/4.
+
+J1_GANCHO = [
+	("Dm", "D3_8+A3_4 E4 F4 A4 C5 A4 E4 D5"),
+	("Bb", "Bb2_8+F3_4 C4 D4 A4 C5 A4 F4 C5"),
+	("F", "F2_8+C4_4 E4 G4 A4 C5 E5 C5 A4"),
+	("C", "C3_8+G3_4 E4 A4 G4 E4 D4 C4 E4"),
+]
+J1_VERSO = [
+	("Gm", "G2_10+D3_5 Bb3 F4 C5 A4 C5 F4 C5 D5 C5"),
+	("Am", "A2_10+E3_5 G3 E4 C5 G4 C5 E4 C5 D5 C5"),
+	("Gm", "G2_10+D3_5 Bb3 F4 C5 A4 C5 F4 C5 D5 C5"),
+	("Am", "A2_10+E3_5 G3 E4 C5 G4 C5 E4 C5 D5 E5"),
+	("Bb", "Bb2_10+F3_5 A3 F4 C5 A4 C5 F4 C5 D5 C5"),
+	("Am", "A2_10+E3_5 G3 E4 C5 G4 C5 E4 C5 D5 C5"),
+	("Gm", "G2_10+D3_5 Bb3 F4 C5 A4 C5 F4 Bb4 A4 G4"),
+	("C", "C3_10+G3_5 E4 G4 C5 D5 E5 D5 C5 G4 E4"),
+]
+J1_CORO = [
+	("Bb", "D5 - - C5 - - A4 -"), ("F", "C5 - - - A4 G4 F4 -"), ("C", "G4 - - A4 - - C5 -"), ("Dm", "A4 - - - - - - -"),
+	("Bb", "D5 - - C5 - - A4 -"), ("F", "C5 - - - A4 G4 F4 -"), ("C", "G4 - - A4 - - E5 -"), ("Dm", "D5 - - - - - - -"),
+]
+K54 = {"k": "X... .... ..x. X... ....", "s": ".... X... .... .... X..o", "r": "x.x. x.x. x.x. x.x. x.x."}
+K54_SUAVE = {"k": "x... .... ..x. x... ....", "a": ".... x... .... .... x...", "r": "o.o. o.o. o.o. o.o. o.o."}
+
+
+def j1_coro(c, vel=1.0, ultimo_relleno="caja", voces=True):
+	for i, (acorde, mel) in enumerate(J1_CORO):
+		c.limpia(arp(acorde, (0, 4, 3, 4, 2, 4, 3, 4)), vel=0.5)
+		c.power(pw(acorde, "x--x --x-"), vel=vel)
+		c.bajo(bj(acorde, "R--R --RO"), vel=vel)
+		c.lead(mel, vel=0.8 * vel)
+		if voces:
+			c.voz([x if x == "-" else x + ":a" for x in transponer_seq(mel, -12)], vel=0.5)
+		fin = i == 7
+		c.bateria(relleno(ultimo_relleno) if fin else groove("abierto", crash=(i % 4 == 0)), vel=vel)
+		c.avanzar(16)
+
+
+def transponer_seq(mel, semis):
+	return [x if x in ("-", ".") else transponer(x, semis) for x in mel.split()]
+
+
+def j1_gancho(c, vel_l=0.7, bateria=None, vel_b=0.8, dist=False, n=4):
+	for i, (acorde, toks) in enumerate(J1_GANCHO[:n] if n <= 4 else (J1_GANCHO * 2)[:n]):
+		c.limpia(toks, vel=vel_l)
+		if bateria:
+			c.bajo(bj(acorde, "R--- R-R-"), vel=vel_b)
+			c.bateria(groove(bateria, crash=(i == 0)), vel=vel_b)
+		if dist:
+			c.power(pw(acorde, "x-------"), vel=0.6)
+		c.avanzar(16)
+
+
+def cancion_jauria_1():
+	c = Cancion("jauria_1", 150)
+	c.seccion("intro: gancho solo")
+	c.nivel(-6, 0.01)
+	j1_gancho(c, 0.68)
+	c.seccion("intro con banda")
+	c.nivel(-4)
+	j1_gancho(c, 0.72, "jazz", 0.7)
+	for vuelta in range(2):
+		c.seccion("estrofa 5/4")
+		c.nivel(-4.5)
+		for i, (acorde, toks) in enumerate(J1_VERSO):
+			c.limpia(toks, vel=0.62)
+			c.bajo(bj(acorde, "R--- -R-- R-"), vel=0.75)
+			c.bateria(K54_SUAVE if i < 4 else K54, vel=0.6 if i < 4 else 0.75)
+			c.avanzar(20)
+		c.seccion("pre-coro")
+		c.nivel(0, 32 * c.s16)
+		for acorde in ("Bb", "C"):
+			c.limpia([golpe(acorde, 8)] + ["-"] * 7, vel=0.65)
+			c.power(pw(acorde, "x-------"), vel=0.7)
+			c.bajo(bj(acorde, "R-------"))
+			c.bateria({"s": "oooo oooo xxxx XXXX", "k": "X... .... X... X..."} if acorde == "C" else {"k": "X... .... X... ....", "r": "x.x. x.x. x.x. x.x."}, vel=0.85)
+			c.avanzar(16)
+		c.seccion("coro")
+		j1_coro(c, 1.0, "toms")
+		if vuelta == 0:
+			c.seccion("gancho con banda")
+			c.nivel(-1.5)
+			j1_gancho(c, 0.8, "ride", 0.9, dist=True)
+	c.seccion("puente 7/8 (crescendo)")
+	c.nivel(-6, 0.1)
+	c.nivel(0, 8 * 14 * c.s16)
+	for i, acorde in enumerate(["Gm", "Bb", "C", "Dm", "Gm", "Bb", "C", "C"]):
+		c.limpia(ARP_78[acorde], vel=0.6)
+		c.bajo(bj(acorde, "R-- R-R"), vel=0.5 + 0.06 * i)
+		c.bateria(K78_SUAVE if i < 3 else K78, vel=0.45 + 0.07 * i)
+		if i >= 4:
+			c.power(pw(acorde, "x------"), vel=0.5 + 0.12 * (i - 4))
+		c.avanzar(14)
+	c.seccion("coro final x2")
+	j1_coro(c, 1.0, "toms")
+	j1_coro(c, 1.0, "caja")
+	c.seccion("final")
+	c.limpia(J1_GANCHO[0][1].split(), vel=0.8)
+	c.power(pw("Dm", "x-------"), vel=1.0, extra=2.5)
+	c.bajo(bj("Dm", "R-------"), extra=2.5)
+	c.bateria({"k": "X...", "c": "X...", "s": "X..."}, vel=1.0)
+	c.avanzar(16)
+	return c
+
+
+# ---------------------------------------------------------------- Jauría 2
+# "Micro amarilla". 154 bpm, Do (con color lidio en Fa). Riff de tapping en 7/8.
+
+J2_TAP = [("F", "F2", ("E5", "C5", "A4")), ("G", "G2", ("D5", "B4", "G4")),
+		  ("Em", "E3", ("B4", "G4", "E4")), ("Am", "A2", ("C5", "A4", "E4"))]
+J2_TAP_B = [("F", "F2", ("E5", "C5", "A4")), ("G", "G2", ("D5", "B4", "G4")),
+			("Em", "E3", ("G5", "E5", "B4")), ("Am", "A2", ("E5", "C5", "B4"))]
+
+
+def tapping(bajo_n, t3, interior):
+	a, b, cc = t3
+	ciclo = [a, b, cc]
+	out = []
+	for i in range(14):
+		x = "%s_3" % ciclo[i % 3]
+		if i == 0:
+			x = "%s_14+%s" % (bajo_n, x)
+		if i == 8:
+			x = "%s_6+%s" % (interior, x)
+		out.append(x)
+	return out
+
+
+J2_VERSO = [("Fmaj7", (0, 3, 4, 5, 2, 5, 4, 3)), ("Em", (0, 2, 4, 3, 1, 3, 4, 2)),
+			("Dm", (0, 2, 4, 3, 1, 3, 4, 2)), ("G", (0, 2, 4, 3, 1, 3, 4, 2))]
+J2_CORO = [
+	("C", "E5 - D5 - C5 - G4 -"), ("G", "D5 - - - B4 - G4 -"), ("Am", "C5 - B4 - A4 - E4 -"), ("F", "F4 - A4 - C5 - - -"),
+	("C", "E5 - D5 - C5 - G4 -"), ("G", "D5 - - - B4 - D5 -"), ("Am", "E5 - D5 - C5 - A4 -"), ("F", "C5 - - - - - - -"),
+]
+
+
+def j2_riff(c, n, vel_l=0.55, banda=0.0, dist=0.0, variante=False):
+	riff = J2_TAP_B if variante else J2_TAP
+	for i in range(n):
+		acorde, b, t3 = riff[i % 4]
+		inter = VOZ[acorde][1]
+		c.limpia(tapping(b, t3, inter), paso=1, vel=vel_l, ring=3)
+		if banda > 0:
+			c.bajo(bj(acorde, "R-- R-R"), vel=banda)
+			c.bateria(dict(K78, c=("X" + "." * 13) if i % 4 == 0 else "." * 14), vel=banda)
+		if dist > 0:
+			c.power(pw(acorde, "x-- x--"), vel=dist)
+		c.avanzar(14)
+
+
+def cancion_jauria_2():
+	c = Cancion("jauria_2", 154)
+	c.seccion("intro: tapping solo 7/8")
+	c.nivel(-6, 0.01)
+	j2_riff(c, 4, 0.5)
+	c.seccion("riff con banda")
+	c.nivel(-2)
+	j2_riff(c, 8, 0.55, banda=0.8)
+	for vuelta in range(2):
+		c.seccion("estrofa (medio tiempo, suave)")
+		c.nivel(-5)
+		for k in range(2):
+			for i, (acorde, patron) in enumerate(J2_VERSO):
+				c.limpia(arp(acorde, patron), vel=0.6)
+				c.bajo(bj(acorde, "R--- --R-"), vel=0.7)
+				fin = (k == 1 and i == 3)
+				c.bateria(relleno("redoble") if fin else GROOVES["medio"], vel=0.6)
+				c.avanzar(16)
+		c.seccion("coro (explota)")
+		c.nivel(0, 0.02)
+		for i, (acorde, mel) in enumerate(J2_CORO):
+			c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.35)
+			c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.35, t0=c.t + 8 * c.s16)
+			c.power(pw(acorde, "xxxx xxxx"))
+			c.bajo(bj(acorde, "RRRR RRRR"))
+			c.lead(mel, vel=0.85)
+			if vuelta == 1:
+				c.voz([x if x == "-" else x + ":o" for x in transponer_seq(mel, -12)], vel=0.55)
+			c.bateria(relleno("toms") if i == 7 else groove("abierto", crash=(i % 4 == 0)))
+			c.avanzar(16)
+		if vuelta == 0:
+			c.seccion("riff 7/8")
+			c.nivel(-1.5)
+			j2_riff(c, 8, 0.55, banda=0.85, dist=0.5)
+	c.seccion("quiebre: tapping solo")
+	c.nivel(-6, 0.05)
+	j2_riff(c, 4, 0.5, variante=True)
+	c.seccion("crescendo")
+	c.nivel(0, 4 * 14 * c.s16)
+	for i in range(4):
+		j2_riff(c, 1, 0.55, banda=0.5 + 0.12 * i, dist=0.4 + 0.15 * i, variante=True)
+	c.seccion("coro final x2")
+	for vuelta in range(2):
+		for i, (acorde, mel) in enumerate(J2_CORO):
+			c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.35)
+			c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.35, t0=c.t + 8 * c.s16)
+			c.power(pw(acorde, "xxxx xxxx"))
+			c.bajo(bj(acorde, "RRRR RROR"))
+			c.lead(mel, vel=0.9)
+			c.voz([x if x == "-" else x + ":o" for x in transponer_seq(mel, -12)], vel=0.6)
+			fin = vuelta == 0 and i == 7
+			c.bateria(relleno("caja") if fin else groove("abierto", crash=(i % 2 == 0)))
+			c.avanzar(16)
+	c.seccion("final: riff y golpe")
+	j2_riff(c, 3, 0.6, banda=1.0, dist=0.9)
+	c.limpia([golpe("C", 20)] + ["-"] * 7, vel=0.8)
+	c.power(pw("C", "x-------"), vel=1.0, extra=2.5)
+	c.bajo(bj("C", "R-------"), extra=2.5)
+	c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+	c.avanzar(16)
+	return c
+
+
+# ---------------------------------------------------------------- Jauría 3
+# "Sábado en la villa". 140 bpm, La menor, 6/8 lento tipo Mineral: estrofas
+# muy suaves y coros que revientan. Puente en 5/4.
+
+J3_RIFF = [
+	("Am", "A2_6+E3_4 E4_2 B3_3 C5_4 B3_2 E4_3"),
+	("F", "F2_6+C3_4 E4_2 A3_3 A4_4 C4_2 E4_3"),
+	("C", "C3_6+G3_4 E4_2 C4_3 G4_4 D4_2 E4_3"),
+	("G", "G2_6+D3_4 D4_2 B3_3 B4_4 D4_2 G4_3"),
+	("Am", "A2_6+E3_4 E4_2 B3_3 C5_4 B3_2 E4_3"),
+	("F", "F2_6+C3_4 E4_2 A3_3 A4_4 C4_2 E4_3"),
+	("C", "C3_6+G3_4 E4_2 C4_3 G4_4 D4_2 E4_3"),
+	("E", "E3_6+B3_4 E4_2 A3_3 G#4_4 B3_2 E4_3"),
+]
+J3_CORO = [
+	("F", "A4 - - C5 - B4"), ("C", "C5 - - G4 - -"), ("G", "B4 - - D5 - C5"), ("Am", "A4 - - - - -"),
+	("F", "A4 - - C5 - B4"), ("C", "C5 - - E5 - D5"), ("G", "D5 - - - B4 -"), ("E", "G#4 - - B4 - -"),
+]
+K68 = {"k": "X... x... ....", "s": ".... .... X...", "r": "x.x. x.x. x.x."}
+K68_FUERTE = {"k": "X... x... ..x.", "s": ".... .... X...", "H": "x.x. x.x. x.x."}
+K68_SUAVE = {"k": "x... .... ....", "a": ".... .... x...", "r": "o.o. o.o. o.o."}
+
+
+def j3_riff(c, vel_l, bat=None, vel_b=0.6, bajo=False):
+	for i, (acorde, toks) in enumerate(J3_RIFF):
+		c.limpia(toks, vel=vel_l)
+		if bajo:
+			c.bajo(bj(acorde, "R-- --R"), vel=0.7)
+		if bat:
+			c.bateria(bat, vel=vel_b)
+		c.avanzar(12)
+
+
+def j3_coro(c, vel=1.0, crash_cada=2):
+	for vuelta in range(2):
+		for i, (acorde, mel) in enumerate(J3_CORO):
+			c.limpia(arp(acorde, (0, 4, 3, 4, 2, 4), ring=3, ring_bajo=6), vel=0.45)
+			c.power(pw(acorde, "x-- x--"), vel=vel)
+			c.bajo(bj(acorde, "R-- R-R"), vel=vel)
+			c.lead(mel, vel=0.85 * vel)
+			c.voz([x if x == "-" else x + (":a" if i % 2 == 0 else ":o") for x in transponer_seq(mel, -12)], vel=0.55)
+			fin = vuelta == 1 and i == 7
+			b = {"k": "X... .... X...", "s": "xxxx XXXX XXXX", "3": "...."} if fin else dict(K68_FUERTE)
+			if i % crash_cada == 0 and not fin:
+				b["c"] = "X..........."
+			c.bateria(b, vel=vel)
+			c.avanzar(12)
+
+
+def cancion_jauria_3():
+	c = Cancion("jauria_3", 140)
+	c.seccion("intro: guitarra sola")
+	c.nivel(-7, 0.01)
+	j3_riff(c, 0.62)
+	c.seccion("estrofa 1 (suave)")
+	c.nivel(-6)
+	j3_riff(c, 0.62, K68_SUAVE, 0.5, bajo=True)
+	j3_riff(c, 0.62, K68, 0.6, bajo=True)
+	c.seccion("pre-coro 4/4")
+	c.nivel(0, 64 * c.s16)
+	for i, acorde in enumerate(["Dm", "F", "G", "G"]):
+		c.limpia([golpe(acorde, 8)] + ["-"] * 7, vel=0.6)
+		c.power(pw(acorde, "x-------"), vel=0.55 + 0.12 * i)
+		c.bajo(bj(acorde, "R-------"))
+		c.bateria(relleno("redoble") if i == 3 else {"k": "X... .... X... ....", "s": ".... x... .... x...", "r": "x.x. x.x. x.x. x.x."}, vel=0.6 + 0.1 * i)
+		c.avanzar(16)
+	c.seccion("coro")
+	j3_coro(c)
+	c.seccion("estrofa 2")
+	c.nivel(-6, 0.05)
+	j3_riff(c, 0.62, K68_SUAVE, 0.55, bajo=True)
+	c.seccion("puente 5/4")
+	c.nivel(0, 80 * c.s16)
+	for i, acorde in enumerate(["Dm", "F", "G", "E"]):
+		c.limpia(arp(acorde, (0, 2, 4, 3, 1, 3, 4, 2, 4, 3), ring=3, ring_bajo=10), vel=0.6)
+		c.power(pw(acorde, "x--- x-x- x-"), vel=0.6 + 0.12 * i)
+		c.bajo(bj(acorde, "R--- R-R- R-"))
+		c.bateria(K54 if i < 3 else {"k": "X... .... .... .... ....", "s": "oooo oooo xxxx xxxx XXXX"}, vel=0.7 + 0.08 * i)
+		c.avanzar(20)
+	c.seccion("coro final (gigante)")
+	j3_coro(c, 1.0, 1)
+	c.seccion("outro: el riff con todo y después solo")
+	for i, (acorde, toks) in enumerate(J3_RIFF):
+		c.limpia(toks, vel=0.8)
+		c.power(pw(acorde, "x-----"), vel=0.7)
+		c.bajo(bj(acorde, "R-----"))
+		c.bateria({"k": "X...........", "c": "X...........", "r": "..x. x.x. x.x."}, vel=0.7)
+		c.avanzar(12)
+	c.limpia("A2_20+E3_20+E4_20+B4_20+C5_20 - - - - -", vel=0.6)
+	c.avanzar(48)
+	return c
+
+
+# ---------------------------------------------------------------- Cables Pelaos
+# Punk-emo rápido, afinación estándar. Riff twinkly + power chords + coro gritado.
+
+C1_TWINKLE = [
+	("E", "E3_8+B3_4 G#4 B4 E4 C#5 B4 G#4 B4"),
+	("B", "B2_8+F#3_4 D#4 F#4 B3 B4 F#4 D#4 F#4"),
+	("C#m", "C#3_8+G#3_4 E4 G#4 C#4 C#5 B4 G#4 E4"),
+	("A", "A2_8+E3_4 C#4 E4 A3 B4 A4 E4 C#4"),
+]
+C1_CORO = [
+	("A", "C#5:o - - B4:o - - A4:o -"), ("B", "B4:o - - - F#4:e - - -"),
+	("E", "G#4:a - - E4:a - - G#4:a -"), ("C#m", "B4:o - - - - - - -"),
+	("A", "C#5:o - - B4:o - - A4:o -"), ("B", "B4:o - - A4:o - - G#4:o -"),
+	("E", "E4:a - - - - - - -"), ("C#m", ". - - - - - - -"),
+]
+
+
+def solo_notas(mel):
+	return [x.split(":")[0] if x not in ("-", ".") else x for x in mel.split()]
+
+
+def cables_coro(c, coro, vel=1.0):
+	for i, (acorde, mel) in enumerate(coro):
+		c.power(pw(acorde, "xxxx xxxx"), vel=vel)
+		c.bajo(bj(acorde, "RRRR RRRR"), vel=vel)
+		c.voz(mel.split(), vel=0.9, grito=True)
+		c.lead([transponer(x, 12) if x not in ("-", ".") else x for x in solo_notas(mel)], vel=0.6)
+		c.bateria(relleno("caja") if i == len(coro) - 1 else groove("punk", crash=(i % 2 == 0)), vel=vel)
+		c.avanzar(16)
+
+
+def cables_verso(c, twinkle, vel=0.9, muteado=True):
+	for k in range(2):
+		for i, (acorde, toks) in enumerate(twinkle):
+			c.limpia(toks, vel=0.55)
+			c.power(pw(acorde, "mmmm mmxm" if muteado else "x--x --x-"), vel=vel * 0.8)
+			c.bajo(bj(acorde, "RRRR RRRR"), vel=vel)
+			c.bateria(groove("punk2", crash=(i == 0 and k == 0)), vel=vel)
+			c.avanzar(16)
+
+
+def cancion_cables_1():
+	c = Cancion("cables_1", 176)
+	c.seccion("intro twinkly sola")
+	c.nivel(-6, 0.01)
+	for _ in range(2):
+		for acorde, toks in C1_TWINKLE:
+			c.limpia(toks, vel=0.65)
+			c.avanzar(16)
+	c.seccion("intro banda")
+	c.nivel(0, 0.02)
+	for i, (acorde, toks) in enumerate(C1_TWINKLE * 2):
+		c.limpia(toks, vel=0.6)
+		c.power(pw(acorde, "x--x --x-"))
+		c.bajo(bj(acorde, "R--R --R-"))
+		c.bateria(relleno("toms") if i == 7 else groove("punk2", crash=(i % 4 == 0)))
+		c.avanzar(16)
+	for vuelta in range(2):
+		c.seccion("estrofa")
+		c.nivel(-1, 0.02)
+		cables_verso(c, C1_TWINKLE)
+		c.seccion("coro gritado")
+		c.nivel(0, 0.02)
+		cables_coro(c, C1_CORO)
+		if vuelta == 0:
+			c.seccion("respiro")
+			c.nivel(-5, 0.05)
+			for i, (acorde, toks) in enumerate(C1_TWINKLE):
+				c.limpia(toks, vel=0.65)
+				c.bateria({"k": "X... .... X... ....", "h": "x.x. x.x. x.x. x.x."} if i < 3 else relleno("redoble"), vel=0.6)
+				c.avanzar(16)
+	c.seccion("puente medio tiempo")
+	c.nivel(-4, 0.05)
+	c.nivel(0, 8 * 16 * c.s16)
+	for k in range(2):
+		for i, (acorde, toks) in enumerate(C1_TWINKLE):
+			c.limpia(toks, vel=0.6)
+			c.power(pw(acorde, "x--- ----" if k == 0 else "x--- x-x-"), vel=0.7 + 0.1 * k)
+			c.bajo(bj(acorde, "R--- ----" if k == 0 else "R--- R-R-"))
+			c.bateria(relleno("toms") if (k == 1 and i == 3) else groove("medio"), vel=0.7 + 0.1 * k)
+			c.avanzar(16)
+	c.seccion("coro x2")
+	cables_coro(c, C1_CORO)
+	cables_coro(c, C1_CORO[:7] + [("C#m", "B4:o - - A4:o - G#4:o - -")])
+	c.seccion("final")
+	for i, acorde in enumerate(["E", "E", "E", "E"]):
+		if i < 3:
+			c.power(pw(acorde, "x--x --x."), vel=1.0)
+			c.bajo(bj(acorde, "R--R --R."))
+			c.bateria({"k": "X... ..X. ...X ....", "c": "X... ..X. ...X ...."})
+		else:
+			c.power(pw(acorde, "x-------"), extra=2.5)
+			c.bajo(bj(acorde, "R-------"), extra=2.5)
+			c.limpia([golpe("E", 20)] + ["-"] * 7, vel=0.6)
+			c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+		c.avanzar(16)
+	return c
+
+
+C2_TWINKLE = [
+	("Bm", "B2_8+F#3_4 D4 F#4 B4 C#5 B4 F#4 D4"),
+	("G", "G2_8+D3_4 B3 D4 G4 A4 B4 D4 A4"),
+	("D", "D3_8+A3_4 F#4 A4 D4 E5 D5 A4 F#4"),
+	("A", "A2_6+E3_4 C#4 E4 A4 E4 C#4"),  # compás de 3/4
+]
+C2_CORO = [
+	("D", "F#4:o - - - A4:o - F#4:o -"), ("A", "E4:o - - - C#4:o - E4:o -"),
+	("Bm", "F#4:a - - - B4:a - A4:a -"), ("G", "G4:o - - - - - F#4:e -"),
+	("D", "F#4:o - - - A4:o - F#4:o -"), ("A", "E4:o - - - C#4:o - E4:o -"),
+	("Bm", "D5:a - - - C#5:a - B4:a -"), ("G", "A4:o - - - - - - -"),
+]
+
+
+def c2_twinkle(c, vel_l=0.6, banda=None, dist=None):
+	for i, (acorde, toks) in enumerate(C2_TWINKLE):
+		n = len(toks.split())
+		c.limpia(toks, vel=vel_l)
+		if banda:
+			c.bajo(bj(acorde, ("R--R --R-" if n == 8 else "R--R -R")), vel=banda)
+			if n == 8:
+				c.bateria(groove("punk2", crash=(i == 0)), vel=banda)
+			else:
+				c.bateria({"k": "X... .... X...", "s": "..x. xXxX XXXX"}, vel=banda)
+		if dist:
+			c.power(pw(acorde, ("x--x --x-" if n == 8 else "x--x -x")), vel=dist)
+		c.avanzar(n * 2)
+
+
+def cancion_cables_2():
+	c = Cancion("cables_2", 170)
+	c.seccion("intro twinkly (con un 3/4)")
+	c.nivel(-6, 0.01)
+	c2_twinkle(c)
+	c2_twinkle(c, 0.6, banda=0.8)
+	c.seccion("intro todo")
+	c.nivel(0, 0.02)
+	c2_twinkle(c, 0.6, banda=1.0, dist=0.9)
+	for vuelta in range(2):
+		c.seccion("estrofa para-arranca")
+		for k in range(2):
+			for i, acorde in enumerate(["Bm", "G", "D", "A"]):
+				if k == 0:
+					c.power(pw(acorde, "x--x --x."), vel=0.95)
+					c.bajo(bj(acorde, "R--R --R."))
+					c.bateria({"k": "X... ..X. ...X ....", "c": "X... ..X. ...X ....", "h": ".... .... .... x.x."}, vel=0.9)
+					c.limpia(arp(acorde, (None, None, None, None, None, None, 4, 3)), vel=0.5)
+				else:
+					c.power(pw(acorde, "mmmm mmmm"), vel=0.8)
+					c.bajo(bj(acorde, "RRRR RRRR"))
+					c.limpia(arp(acorde, (0, 2, 4, 3, 1, 3, 4, 2)), vel=0.55)
+					c.bateria(relleno("toms") if i == 3 else groove("punk2"), vel=0.9)
+				c.avanzar(16)
+		c.seccion("coro whoa")
+		c.nivel(0, 0.02)
+		cables_coro(c, C2_CORO)
+		if vuelta == 0:
+			c.seccion("twinkly de vuelta")
+			c.nivel(-2, 0.05)
+			c2_twinkle(c, 0.6, banda=0.9, dist=0.6)
+	c.seccion("puente: sólo twinkly y bombo, sube")
+	c.nivel(-5, 0.05)
+	c.nivel(0, 2 * 30 * c.s16)
+	for i in range(2):
+		c2_twinkle(c, 0.6, banda=0.4 + 0.25 * i, dist=(0.4 if i == 1 else None))
+	c.seccion("coro final x2")
+	cables_coro(c, C2_CORO)
+	cables_coro(c, C2_CORO)
+	c.seccion("final")
+	c2_twinkle(c, 0.7, banda=1.0, dist=1.0)
+	c.power(pw("Bm", "x-------"), extra=2.5)
+	c.bajo(bj("Bm", "R-------"), extra=2.5)
+	c.limpia([golpe("Bm", 20)] + ["-"] * 7, vel=0.6)
+	c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+	c.avanzar(16)
+	return c
+
+
+# ======================================================================
+# Ambientes (todo circular: loopean sin costura)
+# ======================================================================
+
+def _f_loop(f, L):
+	"""Ajusta una frecuencia para que dé ciclos enteros en el loop."""
+	return round(f * L) / L
+
+
+def poner_circular(x, i, s, g=1.0):
+	n = len(x)
+	idx = (i + np.arange(len(s))) % n
+	np.add.at(x, idx, g * s)
+
+
+def ladrido(rng):
+	dur = rng.uniform(0.11, 0.2)
+	n = int(dur * SR)
+	t = np.arange(n) / SR
+	f0 = rng.uniform(420, 640)
+	f = f0 * (1 + 0.4 * np.exp(-t / 0.025)) * (1 - 0.3 * t / dur)
+	fase = 2 * np.pi * np.cumsum(f) / SR
+	s = np.zeros(n)
+	for k in range(1, 12):
+		fk = k * f
+		a = 1 / (1 + ((fk - 1000) / 350) ** 2) + 0.5 / (1 + ((fk - 2200) / 400) ** 2) + 0.05
+		s += a / k ** 0.5 * np.sin(k * fase)
+	s *= 1 + 0.5 * np.sin(2 * np.pi * rng.uniform(55, 85) * t)  # aspereza
+	s += rng.standard_normal(n) * 0.25
+	env = np.clip(t / 0.008, 0, 1) * np.exp(-t * 9) * np.clip((dur - t) / 0.02, 0, 1)
+	return s * env
+
+
+def amb_noche():
+	L = 60.0
+	n = int(L * SR)
+	rng = np.random.default_rng(semilla("amb_noche"))
+	t = np.arange(n) / SR
+	x = np.zeros(n)
+	# zumbido del transformador del poste: 100 Hz (magnetostricción) y armónicos de 50 Hz
+	for k, a in ((1, 0.25), (2, 1.0), (3, 0.3), (4, 0.4), (6, 0.15), (8, 0.06)):
+		x += a * np.sin(2 * np.pi * _f_loop(50 * k, L) * t + k)
+	x *= 0.012 * (1 + 0.15 * ruido_suave(rng, n, 0.5, True))
+	# ciudad lejana: ruido café, más autos que pasan a lo lejos
+	ciudad = filtrar(rng.standard_normal(n), lo=40, hi=120, orden=1, circular=True)  # ruido café, circular
+	ciudad /= np.std(ciudad)
+	ciudad *= 0.02 * (1 + 0.3 * ruido_suave(rng, n, 0.2, True))
+	autos = np.zeros(n)
+	for _ in range(7):
+		c0 = rng.uniform(0, L)
+		ancho = rng.uniform(2.5, 5.0)
+		d = (t - c0 + L / 2) % L - L / 2
+		autos += np.exp(-(d / ancho) ** 2) * rng.uniform(0.5, 1.0)
+	motor = filtrar(rng.standard_normal(n), lo=60, hi=700, circular=True)
+	x += ciudad + motor / np.std(motor) * 0.025 * autos
+	# perros lejanos: rachas de 2 a 5 ladridos, a veces otro contesta
+	perros = np.zeros(n)
+	tt = rng.uniform(1, 6)
+	while tt < L - 1:
+		for _ in range(int(rng.integers(2, 6))):
+			poner_circular(perros, int(tt * SR), ladrido(rng), rng.uniform(0.6, 1.0))
+			tt += rng.uniform(0.3, 0.55)
+		tt += rng.uniform(5, 14)
+	perros = filtrar(perros, lo=250, hi=1400, circular=True)
+	perros = convolver(perros, ir_lejos(rng), circular=True)
+	x += perros / (np.max(np.abs(perros)) + 1e-9) * 0.09
+	return x, True
+
+
+def ir_lejos(rng, seg=2.2):
+	m = int(seg * SR)
+	tt = np.arange(m) / SR
+	ir = rng.standard_normal(m) * np.exp(-tt / 0.45) * np.clip(tt / 0.08, 0, 1)
+	ir = filtrar(ir, hi=1500)
+	ir[0] += 2.0
+	return ir / np.sqrt(np.sum(ir ** 2))
+
+
+def amb_zumbido():
+	L = 40.0
+	n = int(L * SR)
+	rng = np.random.default_rng(semilla("amb_zumbido"))
+	t = np.arange(n) / SR
+	# intensidad: sube despacio durante el loop y vuelve (sin costura)
+	ii = 0.5 - 0.5 * np.cos(2 * np.pi * t / L)
+	ii = 0.35 + 0.65 * ii ** 1.5
+	ii *= 1 + 0.08 * ruido_suave(rng, n, 3, True)
+	x = np.zeros(n)
+	for f in (_f_loop(49.5, L), _f_loop(50.0, L), _f_loop(50.5, L)):  # batido lento
+		ph = 2 * np.pi * f * t
+		x += np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.4 * np.sin(3 * ph) + 0.3 * np.sin(4 * ph) + 0.2 * np.sin(6 * ph)
+	x /= np.max(np.abs(x))
+	x = np.tanh(x * (1.5 + 5 * ii)) / np.tanh(1.5 + 5 * ii)  # se ensucia al crecer
+	x *= ii
+	# chisporroteo (arco eléctrico) más seguido cuando está fuerte
+	chis = np.zeros(n)
+	tt = 0.0
+	while tt < L:
+		k = int(tt * SR)
+		if rng.random() < ii[k] ** 3:
+			largo = int(rng.uniform(0.01, 0.12) * SR)
+			ráfaga = rng.standard_normal(largo) * (rng.random(largo) < 0.25)
+			poner_circular(chis, k, ráfaga, rng.uniform(0.3, 1.0))
+		tt += rng.uniform(0.05, 0.6)
+	chis = filtrar(chis, lo=1500, hi=8000, circular=True)
+	x += chis / (np.max(np.abs(chis)) + 1e-9) * 0.35
+	# un silbido agudo muy bajo, de esos que se sienten más que se oyen
+	x += 0.02 * np.sin(2 * np.pi * _f_loop(3150, L) * t) * ii
+	return x, True
+
+
+def amb_sirena():
+	L = 10.0
+	n = int(L * SR)
+	rng = np.random.default_rng(semilla("sirena"))
+	t = np.arange(n) / SR
+	f = 720 + 480 * (0.5 - 0.5 * np.cos(2 * np.pi * t / 2.7))  # gemido
+	f *= 1 - 0.04 * t / L  # se aleja
+	f *= 1 + 0.006 * ruido_suave(rng, n, 4)
+	ph = 2 * np.pi * np.cumsum(f) / SR
+	s = np.sin(ph) + 0.4 * np.sin(3 * ph) + 0.2 * np.sin(5 * ph)
+	s = np.tanh(2.0 * s)
+	s = filtrar(s, lo=400, hi=1300)
+	s *= np.sin(np.pi * t / L) ** 1.5 * (0.7 + 0.3 * ruido_suave(rng, n, 1.5))  # viento
+	s = convolver(s, ir_lejos(rng, 2.5)) * 0.7 + s * 0.15
+	fade = int(0.5 * SR)
+	s[-fade:] *= np.linspace(1, 0, fade)
+	return s, False
+
+
+def lluvia():
+	L = 60.0
+	n = int(L * SR)
+	rng = np.random.default_rng(semilla("lluvia"))
+	t = np.arange(n) / SR
+	base = filtrar(rng.standard_normal(n), lo=350, hi=6500, circular=True)
+	base /= np.std(base)
+	base *= 1 + 0.2 * ruido_suave(rng, n, 0.4, True)
+	grave = filtrar(rng.standard_normal(n), lo=50, hi=350, circular=True)
+	grave /= np.std(grave)
+	# gotas sobre el zinc del portón
+	gotas = np.zeros(n)
+	for _ in range(int(L * 9)):
+		k = int(rng.uniform(0, n))
+		m = int(0.04 * SR)
+		tt = np.arange(m) / SR
+		g = np.sin(2 * np.pi * rng.uniform(1600, 3400) * tt) * np.exp(-tt * 90)
+		poner_circular(gotas, k, g, rng.uniform(0.1, 1.0))
+	salpicón = (rng.random(n) < 0.004) * rng.standard_normal(n)
+	salpicón = filtrar(salpicón, lo=2500, hi=9000, circular=True)
+	# truenos lejanos
+	truenos = np.zeros(n)
+	for c0, dur in ((14.0, 7.0), (41.0, 9.0)):
+		m = int(dur * SR)
+		tt = np.arange(m) / SR
+		env = np.clip(tt / 0.6, 0, 1) * np.exp(-tt / (dur / 4))
+		env *= 1 + 0.6 * np.abs(ruido_suave(rng, m, 3))
+		ret = np.cumsum(rng.standard_normal(m))
+		ret -= ventana_movil(ret, int(0.2 * SR))
+		poner_circular(truenos, int(c0 * SR), ret * env)
+	truenos = filtrar(truenos, lo=25, hi=220, circular=True)
+	truenos /= np.max(np.abs(truenos)) + 1e-9
+	zumbido = 0.04 * np.sin(2 * np.pi * _f_loop(100, L) * t) + 0.02 * np.sin(2 * np.pi * _f_loop(50, L) * t)
+	x = 0.35 * base + 0.3 * grave + 0.12 * gotas / (np.max(np.abs(gotas)) + 1e-9) * 3 \
+		+ 0.25 * salpicón / (np.std(salpicón) + 1e-9) * 0.2 + 0.9 * truenos + zumbido
+	return x, True
+
+
+def radio_cocina():
+	"""El motivo por una radio AM vieja: banda angosta, estática, la señal se va y vuelve."""
+	c = cancion_radio()
+	L = c.t
+	n = int(L * SR)
+	crudo = sum(p.x for k, p in c.p.items())
+	m = len(crudo)
+	x = crudo[:n].copy()
+	cola = crudo[n:]
+	x[: min(n, len(cola))] += cola[: min(n, len(cola))]  # la cola vuelve al principio: loop sin costura
+	rng = np.random.default_rng(semilla("radio"))
+	t = np.arange(n) / SR
+	x = filtrar(x, lo=350, hi=2600, orden=3, circular=True)
+	x /= np.std(x)
+	señal = 0.55 + 0.45 * ruido_suave(rng, n, 0.25, True)  # sintonía que se pierde
+	x = np.tanh(1.8 * x * señal) * señal
+	# muestreo a 8 kHz y 6 bits: radio barata
+	paso = SR / 8000.0
+	idx = (np.floor(np.arange(n) / paso) * paso).astype(int)
+	x = np.round(x[idx] * 32) / 32
+	x = filtrar(x, lo=300, hi=3000, circular=True)
+	est = filtrar(rng.standard_normal(n), lo=800, hi=7000, circular=True)
+	est /= np.std(est)
+	est *= 0.25 + 0.35 * (1 - señal)
+	crujido = (rng.random(n) < 0.0015) * rng.standard_normal(n) * 6
+	silbido = 0.06 * np.sin(2 * np.pi * (_f_loop(1180, L) + 0 * t) * t) * (1 - señal)
+	zumb = 0.05 * (np.sin(2 * np.pi * _f_loop(50, L) * t) + 0.5 * np.sin(2 * np.pi * _f_loop(150, L) * t))
+	y = 0.8 * x + 0.35 * est + crujido * 0.3 + silbido + zumb
+	return y, True
+
+
+# ======================================================================
+# Programa
+# ======================================================================
+
+NIVELES_BANDA = {"limpia": -6.5, "limpia2": -15, "distor": -10, "bajo": -10, "bat": -9, "lead": -12, "voz": -16}
+NIVELES_CABLES = {"limpia": -8, "limpia2": -15, "distor": -8, "bajo": -10, "bat": -8, "lead": -16, "voz": -11}
+
+
+def hacer_cancion(fabrica, niveles, **kw):
+	c = fabrica()
+	x = mezclar(c, niveles, **kw)
+	return c, x
+
+
+TRABAJOS = {
+	"patio_de_luz": lambda: hacer_cancion(cancion_patio_de_luz, NIVELES_BANDA),
+	"patio_de_luz_final": lambda: hacer_cancion(cancion_patio_final, NIVELES_BANDA),
+	"jauria_1": lambda: hacer_cancion(cancion_jauria_1, NIVELES_BANDA),
+	"jauria_2": lambda: hacer_cancion(cancion_jauria_2, NIVELES_BANDA),
+	"jauria_3": lambda: hacer_cancion(cancion_jauria_3, NIVELES_BANDA),
+	"cables_1": lambda: hacer_cancion(cancion_cables_1, NIVELES_CABLES, drive_distor=7.0),
+	"cables_2": lambda: hacer_cancion(cancion_cables_2, NIVELES_CABLES, drive_distor=7.0),
+}
+
+AMBIENTES = {
+	"radio_cocina": (radio_cocina, -20.0),
+	"amb_noche": (amb_noche, -26.0),
+	"amb_zumbido": (amb_zumbido, -20.0),
+	"amb_sirena_lejana": (amb_sirena, -24.0),
+	"lluvia": (lluvia, -16.0),
+}
+
+
+def main():
+	pedidos = sys.argv[1:] or list(TRABAJOS) + list(AMBIENTES)
+	print("Generando en", SALIDA)
+	for nombre_t in pedidos:
+		if nombre_t in TRABAJOS:
+			c, x = TRABAJOS[nombre_t]()
+			escribir_wav(nombre_t, x)
+			print("      limitador: %.1f dB (percentil 1)" % masterizar.reduccion)
+			print("      " + " | ".join("%d:%02d %s" % (int(t) // 60, int(t) % 60, s) for t, s in c.marcas))
+		elif nombre_t in AMBIENTES:
+			fab, rms = AMBIENTES[nombre_t]
+			x, loop = fab()
+			x = x - np.mean(x)
+			x = x / rms_activo(x) * 10 ** (rms / 20)
+			if loop:
+				# limitador suave sin romper el loop
+				techo = 10 ** (-1.5 / 20)
+				x = np.where(np.abs(x) > 0.7 * techo, np.sign(x) * (0.7 * techo + 0.3 * techo * np.tanh((np.abs(x) - 0.7 * techo) / (0.3 * techo))), x)
+			else:
+				x = limitar(x, -1.5)
+			escribir_wav(nombre_t, x, loop)
+		else:
+			print("  no conozco:", nombre_t)
+
+
+if __name__ == "__main__":
+	main()
