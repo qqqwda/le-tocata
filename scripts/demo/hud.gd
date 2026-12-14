@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Interfaz del demo, con estética de terminal verde (fuente pixelada, cajas oscuras):
 ## - Diálogos en una caja centrada abajo: nombre arriba, texto que aparece letra a letra, y
-##   "E / ESPACIO para continuar". hablar() espera a que el jugador avance.
+##   "Presiona ESPACIO para continuar". hablar() espera a que el jugador avance.
 ## - Elecciones (teclas 1-3) dentro de la misma caja.
 ## - Subtítulos sueltos (decir) para lo que pasa alrededor sin detener el juego.
 ## - Objetivo y tareas arriba a la izquierda, plata/hora/ruido arriba a la derecha, bolsillo,
@@ -55,6 +55,7 @@ var _en_linea := false
 var _escribiendo := false
 var _t_linea := 0.0
 var _dur_linea := 0.0
+var _texto_top := 0.0
 # Voz a lo Undertale: un blip por cada tantas letras que aparecen.
 var _voz: AudioStreamPlayer
 var _voz_perfil: Array = []
@@ -118,11 +119,20 @@ func _ready() -> void:
 	_aviso = _label(Vector2(120, 290), Vector2(400, 16), HORIZONTAL_ALIGNMENT_CENTER, 10, Color(0.6, 1.0, 0.6))
 
 	# Caja de diálogo (como una terminal vieja).
-	_caja = _panel(Vector2(150, 318), Vector2(340, 132), 0.82)
-	_caja_quien = _label(Vector2(160, 328), Vector2(320, 16), HORIZONTAL_ALIGNMENT_CENTER, 12, VERDE)
-	_caja_texto = _label(Vector2(162, 352), Vector2(316, 60), HORIZONTAL_ALIGNMENT_CENTER, 11, VERDE)
-	_caja_opciones = _label(Vector2(170, 350), Vector2(300, 70), HORIZONTAL_ALIGNMENT_LEFT, 11, VERDE)
-	_caja_pista = _label(Vector2(160, 430), Vector2(320, 14), HORIZONTAL_ALIGNMENT_CENTER, 9, GRIS)
+	# Caja ancha y baja, translúcida y sin borde marcado; nombre arriba, texto verde con brillo.
+	_caja = _panel(Vector2(100, 298), Vector2(440, 172), 0.72)
+	var sb_caja := StyleBoxFlat.new()
+	sb_caja.bg_color = Color(0.07, 0.06, 0.045, 0.74)
+	sb_caja.border_color = Color(0.2, 0.2, 0.16, 0.35)
+	sb_caja.set_border_width_all(1)
+	_caja.add_theme_stylebox_override("panel", sb_caja)
+	_caja_quien = _label(Vector2(110, 312), Vector2(420, 22), HORIZONTAL_ALIGNMENT_CENTER, 17, VERDE)
+	_caja_texto = _label(Vector2(118, 346), Vector2(404, 84), HORIZONTAL_ALIGNMENT_CENTER, 14, VERDE)
+	_caja_opciones = _label(Vector2(150, 342), Vector2(340, 92), HORIZONTAL_ALIGNMENT_LEFT, 14, VERDE)
+	_caja_pista = _label(Vector2(110, 446), Vector2(420, 16), HORIZONTAL_ALIGNMENT_CENTER, 11, Color(0.5, 0.52, 0.5))
+	for l in [_caja_quien, _caja_texto, _caja_opciones]:
+		_brillo(l)
+	_texto_top = _caja_texto.offset_top
 	_mostrar_caja(false)
 
 	_negro = ColorRect.new()
@@ -246,8 +256,10 @@ func hablar(quien: String, texto: String, _duracion_ignorada := -1.0) -> void:
 	_caja_quien.text = quien if quien != "" else ""
 	_caja_texto.text = texto
 	_caja_texto.visible_ratio = 0.0
-	_caja_texto.position.y = 352 if quien != "" else 340
-	_caja_pista.text = "E / ESPACIO para continuar"
+	var subir := 0.0 if quien != "" else 18.0
+	_caja_texto.offset_top = _texto_top - subir
+	_caja_texto.offset_bottom = _texto_top - subir + 84.0
+	_caja_pista.text = "Presiona ESPACIO para continuar"
 	_escribiendo = true
 	_en_linea = true
 	_t_linea = 0.0
@@ -408,3 +420,13 @@ func _sonar_voz() -> void:
 		if _voz_contador % int(_voz_perfil[4]) == 0:
 			_voz.pitch_scale = 1.0 + randf_range(-_voz_perfil[3], _voz_perfil[3])
 			_voz.play()
+
+
+## Brillo de fósforo verde alrededor de las letras, como un monitor viejo.
+func _brillo(l: Label) -> void:
+	l.add_theme_constant_override("outline_size", 2)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	l.add_theme_color_override("font_shadow_color", Color(0.3, 1.0, 0.35, 0.22))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 0)
+	l.add_theme_constant_override("shadow_outline_size", 7)
