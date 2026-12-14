@@ -542,6 +542,11 @@ def muestra(nombre_inst, var, fuerza=None):
 # Secuenciador
 # ======================================================================
 
+# Afinaciones (grave -> agudo). La Jauría y el tema del Pato van en abierta.
+ESTANDAR = ("E2", "A2", "D3", "G3", "B3", "E4")
+FACGCE = ("F2", "A2", "C3", "G3", "C4", "E4")
+
+
 class Pista:
 	def __init__(self, segundos):
 		self.x = np.zeros(int(segundos * SR))
@@ -600,8 +605,11 @@ def pat(s):
 class Cancion:
 	"""Cursor en segundos; cada compás programa notas en las pistas y avanza."""
 
-	def __init__(self, nombre_c, bpm, largo_max=200.0):
+	def __init__(self, nombre_c, bpm, largo_max=200.0, afinacion=None):
 		self.nombre = nombre_c
+		self.afinacion = [midi(n) for n in (afinacion or ESTANDAR)]
+		self._pendientes = {}  # pista -> notas de guitarra limpia por tocar (ver `cerrar`)
+		self._grupo = 0
 		self.bpm = bpm
 		self.s16 = 15.0 / bpm
 		self.t = 0.0
@@ -636,32 +644,62 @@ class Cancion:
 	# --- guitarra limpia polifónica (las notas se dejan sonar) ---
 	def limpia(self, seq, paso=2, vel=0.7, ring=3, pista="limpia", brillo=0.72, t60=3.2, t0=None):
 		t0 = self.t if t0 is None else t0
-		ev = []
+		ev = self._pendientes.setdefault(pista, [])
 		for i, tok in enumerate(_pasos(seq)):
 			if tok in ("-", "."):
 				continue
+			self._grupo += 1
 			for (m, r, apagado, _v, tec) in _notas(tok):
 				dur = min((r if r else ring) * paso * self.s16 + 0.08, 4.5)
 				var = int(self.rng.integers(3))
 				t = t0 + i * paso * self.s16 + self._j(5)
-				ev.append([t, m, dur, apagado, tec, var, vel * self.rng.uniform(0.85, 1.05)])
-		# una nota ligada (hammer, pull-off, tapping, slide) sale de la misma cuerda que la
-		# anterior: la que estaba sonando a menos de 5 semitonos se calla en ese instante
-		for k, e in enumerate(ev):
-			if not any(c in e[4] for c in "hpts"):
-				continue
-			for a in reversed(ev[:k]):
-				if abs(a[1] - e[1]) <= (9 if "t" in e[4] else 5) and a[0] < e[0] < a[0] + a[2]:
-					a[2] = max(0.03, e[0] - a[0] + 0.004)
-					break
-		for (t, m, dur, apagado, tec, var, g) in ev:
-			if apagado:
-				s = ks(m, min(dur, 0.3), 0.4, 0.2, var)
-			elif tec:
-				s = nota_articulada(m, dur, tec, brillo, t60, var)
-			else:
-				s = ks(m, dur, brillo, t60, var)
-			self.p[pista].poner(t, s, g)
+				ev.append([t, m, dur, apagado, tec, var, vel * self.rng.uniform(0.85, 1.05), self._grupo, brillo, t60])
+
+	def cerrar(self):
+		"""Toca las guitarras limpias como en una guitarra de verdad: cada nota va a una
+		de las 6 cuerdas (según la afinación) y calla lo que sonaba en esa cuerda; las
+		notas ligadas siguen en la cuerda de la nota anterior y los acordes de 3 notas
+		o más se rasguean de grave a agudo. Sin esto suena a piano con el pedal pisado."""
+		cuerdas = self.afinacion
+		for pista, ev in self._pendientes.items():
+			grupos = {}
+			for e in ev:
+				grupos.setdefault(e[7], []).append(e)
+			orden = sorted(grupos.values(), key=lambda g: min(e[0] for e in g))
+			sonando = [None] * len(cuerdas)
+			for g in orden:
+				g.sort(key=lambda e: e[1])
+				usadas = set()
+				rasgueo = len(g) >= 3
+				t_grupo = min(e[0] for e in g)
+				for k, e in enumerate(g):
+					if rasgueo and not e[4]:
+						e[0] = t_grupo + 0.011 * k + 0.002 * (k % 2)
+					cand = [c for c in range(len(cuerdas)) if c not in usadas and 0 <= e[1] - cuerdas[c] <= 17]
+					if not cand:
+						continue
+					viva = [c for c in cand if sonando[c] is not None and sonando[c][0] < e[0] < sonando[c][0] + sonando[c][2]]
+					ligada = [c for c in viva if any(x in e[4] for x in "hpts")
+							  and abs(sonando[c][1] - e[1]) <= (9 if "t" in e[4] else 5)]
+					if ligada:
+						c = min(ligada, key=lambda c: e[0] - sonando[c][0])
+					else:
+						# el traste más bajo posible, pero sin matar una cuerda que está sonando
+						c = min(cand, key=lambda c: (e[1] - cuerdas[c]) + (5 if c in viva else 0))
+					a = sonando[c]
+					if a is not None and a[0] < e[0] < a[0] + a[2]:
+						a[2] = max(0.03, e[0] - a[0] + 0.006)
+					sonando[c] = e
+					usadas.add(c)
+			for (t, m, dur, apagado, tec, var, gan, _g, brillo, t60) in ev:
+				if apagado:
+					x = ks(m, min(dur, 0.3), 0.4, 0.2, var)
+				elif tec:
+					x = nota_articulada(m, dur, tec, brillo, t60, var)
+				else:
+					x = ks(m, dur, brillo, t60, var)
+				self.p[pista].poner(t, x, gan)
+		self._pendientes = {}
 
 	# --- pistas monofónicas: cada nota corta a la anterior ---
 	def _mono(self, seq, paso, pista, vel, render, t0=None, extra=0.0):
@@ -894,6 +932,7 @@ def gabinete(x, agudos=4800, grave_db=3.0):
 
 
 def mezclar(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms=-14.0, final_extra=4.0, lofi=7000):
+	c.cerrar()
 	if USAR_MUESTRAS:
 		return mezclar_real(c, niveles, rev, drive_distor, drive_lead, objetivo_rms, final_extra, lofi)
 	largo = c.t + final_extra if c.corte is None else c.corte + 1.0
@@ -945,8 +984,8 @@ def mezclar_real(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetiv
 		if k in ("limpia", "limpia2"):
 			# combo limpio con el volumen arriba: rompe apenas en los ataques
 			x = ampli(x, 0.7, asim=0.03, apriete=70, medios_db=1.0, sobre=2, etapa2=0)
-			x = gabinete(x, 6500, 2.0)
-			x = filtrar(x, picos=[(250, -2, 150), (3200, 3.0, 1200)])
+			x = gabinete(x, 7800, 1.5)
+			x = filtrar(x, picos=[(250, -2.5, 150), (3200, 3.0, 1200), (5600, 2.0, 1800)])
 		elif k == "distor":
 			x = ampli(x, 2.3 * drive_distor, asim=0.2, apriete=140, medios_db=5.0)
 			x = gabinete(x, 5000)
@@ -1150,7 +1189,7 @@ def patio_base(c):
 
 
 def cancion_patio_de_luz():
-	c = Cancion("patio_de_luz", 132)
+	c = Cancion("patio_de_luz", 132, afinacion=FACGCE)
 	patio_base(c)
 	c.seccion("puente: hacia el final que nunca existió... (corte)")
 	for i, (acorde, mel) in enumerate(PUENTE_PATIO[:3]):
@@ -1166,7 +1205,7 @@ def cancion_patio_de_luz():
 
 
 def cancion_patio_final():
-	c = Cancion("patio_de_luz_final", 132)
+	c = Cancion("patio_de_luz_final", 132, afinacion=FACGCE)
 	patio_base(c)
 	c.seccion("puente")
 	for i, (acorde, mel) in enumerate(PUENTE_PATIO):
@@ -1209,7 +1248,7 @@ def cancion_patio_final():
 
 def cancion_radio():
 	"""El motivo, solo y un bajo despacito: la radio de la cocina lo toca."""
-	c = Cancion("radio_cocina", 132, largo_max=60)
+	c = Cancion("radio_cocina", 132, largo_max=60, afinacion=FACGCE)
 	for _ in range(3):
 		for frase in (FRASE_1, FRASE_2):
 			for acorde, mel in frase:
@@ -1220,17 +1259,28 @@ def cancion_radio():
 	return c
 
 
-# ---------------------------------------------------------------- Jauría (lo común)
-# Midwest emo / twinkly: dos guitarras limpias que conversan. La 1 arpegia con
-# cuerdas al aire (afinación abierta FACGCE: F2 A2 C3 G3 C4 E4) y liga notas con
-# hammer-ons y pull-offs; la 2 hace tapping en la cuerda Mi aguda (golpe y dos
-# pull-offs, que cae a tresillos contra el 4/4). El baterista toca notas fantasma
-# en la caja, la banda apura un poco los coros y frena al final, como en vivo.
+# ---------------------------------------------------------------- Baladas (Jauría y Cables Pelaos)
+# Todas las bandas tocan midwest emo lento, tipo balada: un riff tranquilo con
+# cuerdas al aire y alguna nota ligada, una guitarra limpia que "canta" la
+# melodía (con slides y vibrato), una subida y un coro grande con power chords,
+# lead y la segunda guitarra en notas largas. Nada de arpegios rápidos.
+#
+# Cada tema es solo datos para `balada()`: riff de 4 acordes (6/8 = 12
+# semicorcheas; 4/4 lento = 8 corcheas), 8 compases de melodía en corcheas y
+# 8 compases de coro (6 u 8 corcheas, ese largo decide si el coro va en 6/8 o 4/4).
 
-GROOVES_J = {
-	"abierto": {"k": "X... ..x. X.x. ..x.", "s": "...o X..o ..o. X...", "H": "X.x. x.x. X.x. x.x."},
-	"ride": {"k": "X... ..x. X.x. ....", "s": "..o. X... .o.o X..o", "r": "X.x. x.xx X.x. x.x."},
-}
+VOZ.update({
+	"Dmaj7": ["D3", "A3", "C#4", "E4", "F#4"],
+	"Bm7": ["B2", "F#3", "A3", "D4", "F#4"],
+	"Gmaj7": ["G2", "D3", "F#3", "B3", "D4"],
+	"A6": ["A2", "E3", "F#3", "C#4", "E4"],
+})
+GROOVES_J = {"abierto": {"k": "X... ..x. X.x. ..x.", "s": "...o X..o ..o. X...", "H": "X.x. x.x. X.x. x.x."}}
+K44 = {"k": "X... .... ..x. ....", "s": ".... X... ..o. X..o", "r": "x.x. x.x. x.x. x.x."}
+K44_SUAVE = {"k": "x... .... ..x. ....", "a": ".... x... .... x...", "r": "o.o. o.o. o.o. o.o."}
+K68 = {"k": "X... x... ....", "s": ".... ..o. X..o", "r": "x.x. x.x. x.x."}
+K68_FUERTE = {"k": "X... x... ..x.", "s": "..o. .... X...", "H": "X.x. x.x. x.x."}
+K68_SUAVE = {"k": "x... .... ....", "a": ".... .... x...", "r": "o.o. o.o. o.o."}
 
 
 def groove_j(nombre_g, crash=False):
@@ -1240,524 +1290,229 @@ def groove_j(nombre_g, crash=False):
 	return g
 
 
-def tap_pull(alta, media, baja, pasos=16, ring=2):
-	"""Tapping en una cuerda: la derecha golpea `alta`, pull-off a `media` (traste
-	pisado) y otro pull-off a `baja`; vuelta a empezar. Ciclo de 3 en compás de 4."""
-	ciclo = ["t%s_%g" % (alta, ring), "p%s_%g" % (media, ring), "p%s_%g" % (baja, ring + 1)]
-	return [ciclo[i % 3] for i in range(pasos)]
-
-
 def transponer_seq(mel, semis):
 	"""Para las voces: misma melodía corrida, sin las técnicas de guitarra."""
 	return [x if x in ("-", ".") else transponer(x.lstrip(TECNICAS), semis) for x in mel.split()]
 
 
-# ---------------------------------------------------------------- Jauría 1
-# "Perros del pasaje". 150 bpm, Re menor / Fa, FACGCE. Estrofa en 5/4.
-# El gancho va en semicorcheas: dos cuerdas al aire y la Mi aguda ligada.
-
-J1_GANCHO = [
-	("Dm", "D3_12+A3_6 - E4_3 - A4_3 hC5_2 pA4_3 - E4_3 - F4_2 hG4_2 hA4_4 - E4_3 -"),
-	("Bb", "Bb2_12+F3_6 - D4_3 - A4_3 hC5_2 pA4_3 - F4_3 - G4_2 pF4_2 D4_4 - C5_3 -"),
-	("F", "F2_12+C4_6 - E4_3 - G4_3 hA4_2 C5_4 - E5_3 - sC5_3 - A4_2 hC5_2 pA4_4 -"),
-	("C", "C3_12+G3_6 - E4_3 - D4_2 hE4_2 G4_3 - A4_2 pG4_2 E4_3 - D4_2 hE4_2 vG4_6 -"),
-]
-J1_VERSO = [
-	("Gm", "G2_10+D3_5 Bb3 F4 C5 A4 hC5 F4 C5 hD5 pC5"),
-	("Am", "A2_10+E3_5 G3 E4 C5 G4 hA4 E4 C5 hD5 pC5"),
-	("Gm", "G2_10+D3_5 Bb3 F4 C5 A4 hC5 F4 C5 hD5 pC5"),
-	("Am", "A2_10+E3_5 G3 E4 C5 G4 hA4 E4 C5 hD5 hE5"),
-	("Bb", "Bb2_10+F3_5 A3 F4 C5 A4 hC5 F4 C5 hD5 pC5"),
-	("Am", "A2_10+E3_5 G3 E4 C5 G4 hA4 E4 C5 hD5 pC5"),
-	("Gm", "G2_10+D3_5 Bb3 F4 C5 A4 hC5 F4 Bb4 pA4 pG4"),
-	("C", "C3_10+G3_5 E4 G4 C5 hD5 hE5 pD5 pC5 G4 E4"),
-]
-J1_CORO = [
-	("Bb", "D5 - - C5 - - A4 -"), ("F", "C5 - - - A4 pG4 pF4 -"), ("C", "G4 - - hA4 - - sC5 -"), ("Dm", "vA4 - - - - - - -"),
-	("Bb", "D5 - - C5 - - A4 -"), ("F", "C5 - - - A4 pG4 pF4 -"), ("C", "G4 - - hA4 - - sE5 -"), ("Dm", "vD5 - - - - - - -"),
-]
-J1_TAP = {"Bb": ("D5", "A4", "F4"), "F": ("C5", "A4", "E4"), "C": ("E5", "C5", "G4"), "Dm": ("F5", "D5", "A4")}
-ARP_78_J = {
-	"Gm": "G2_7+D3_4 F4 A3 Bb4 D4 A4 pF4",
-	"Bb": "Bb2_7+F3_4 A4 D4 C5 F4 sA4 pE4",
-	"C": "C3_7+G3_4 E4 D4 hE4 C4 D5 E4",
-	"Dm": "D3_7+A3_4 E4 hF4 A4 C4 C5 pA4",
-}
-K54 = {"k": "X... .... ..x. X... ....", "s": ".... X... ..o. .... X..o", "r": "x.x. x.x. x.x. x.x. x.x."}
-K54_SUAVE = {"k": "x... .... ..x. x... ....", "a": ".... x... .... .... x...", "r": "o.o. o.o. o.o. o.o. o.o."}
-
-
-def j1_coro(c, vel=1.0, ultimo_relleno="caja", voces=True):
-	c.tempo(153)
-	for i, (acorde, mel) in enumerate(J1_CORO):
-		c.limpia(arp(acorde, (0, 4, 3, 4, 2, 4, 3, 4)), vel=0.42)
-		c.limpia(tap_pull(*J1_TAP[acorde]), paso=1, vel=0.5, pista="limpia2")
-		c.power(pw(acorde, "x--x --x-"), vel=0.85 * vel)
-		c.bajo(bj(acorde, "R--R --RO"), vel=vel)
-		c.lead(mel, vel=0.75 * vel)
-		if voces:
-			c.voz([x if x == "-" else x + ":a" for x in transponer_seq(mel, -12)], vel=0.5)
-		fin = i == 7
-		c.bateria(relleno(ultimo_relleno) if fin else groove_j("abierto", crash=(i % 4 == 0)), vel=vel)
-		c.avanzar(16)
-	c.tempo(150)
-
-
-def j1_gancho(c, vel_l=0.7, bateria=None, vel_b=0.8, dist=False, n=4, tap=False):
-	for i, (acorde, toks) in enumerate(J1_GANCHO[:n] if n <= 4 else (J1_GANCHO * 2)[:n]):
-		c.limpia(toks, paso=1, vel=vel_l)
-		if tap:
-			c.limpia(tap_pull(*J1_TAP.get(acorde, ("E5", "C5", "G4"))), paso=1, vel=0.4, pista="limpia2")
-		if bateria:
-			c.bajo(bj(acorde, "R--- R-R-"), vel=vel_b)
-			c.bateria(groove_j(bateria, crash=(i == 0)), vel=vel_b)
-		if dist:
-			c.power(pw(acorde, "x-------"), vel=0.5)
-		c.avanzar(16)
-
-
-def cancion_jauria_1():
-	c = Cancion("jauria_1", 150)
-	c.seccion("intro: gancho solo")
-	c.nivel(-6, 0.01)
-	j1_gancho(c, 0.68)
-	c.seccion("intro con banda")
-	c.nivel(-4)
-	j1_gancho(c, 0.72, "jazz", 0.7)
-	for vuelta in range(2):
-		c.seccion("estrofa 5/4")
-		c.nivel(-4.5)
-		for i, (acorde, toks) in enumerate(J1_VERSO):
-			c.limpia(toks, vel=0.62)
-			c.bajo(bj(acorde, "R--- -R-- R-"), vel=0.75)
-			c.bateria(K54_SUAVE if i < 4 else K54, vel=0.6 if i < 4 else 0.75)
-			c.avanzar(20)
-		c.seccion("pre-coro")
-		c.nivel(0, 32 * c.s16)
-		for acorde in ("Bb", "C"):
-			c.limpia([golpe(acorde, 8)] + ["-"] * 7, vel=0.65)
-			c.power(pw(acorde, "x-------"), vel=0.7)
-			c.bajo(bj(acorde, "R-------"))
-			c.bateria({"s": "oooo oooo xxxx XXXX", "k": "X... .... X... X..."} if acorde == "C" else {"k": "X... .... X... ....", "r": "x.x. x.x. x.x. x.x."}, vel=0.85)
-			c.avanzar(16)
-		c.seccion("coro")
-		j1_coro(c, 1.0, "toms")
-		if vuelta == 0:
-			c.seccion("gancho con banda")
-			c.nivel(-1.5)
-			j1_gancho(c, 0.8, "ride", 0.9, dist=True, tap=True)
-	c.seccion("puente 7/8 (crescendo)")
-	c.nivel(-6, 0.1)
-	c.nivel(0, 8 * 14 * c.s16)
-	for i, acorde in enumerate(["Gm", "Bb", "C", "Dm", "Gm", "Bb", "C", "C"]):
-		c.limpia(ARP_78_J[acorde], vel=0.6)
-		c.bajo(bj(acorde, "R-- R-R"), vel=0.5 + 0.06 * i)
-		c.bateria(K78_SUAVE if i < 3 else K78, vel=0.45 + 0.07 * i)
-		if i >= 4:
-			c.power(pw(acorde, "x------"), vel=0.5 + 0.12 * (i - 4))
-		c.avanzar(14)
-	c.seccion("quiebre: se cae todo, queda la guitarra")
-	c.nivel(-7, 0.05)
-	j1_gancho(c, 0.6, n=2)
-	c.seccion("coro final x2")
-	c.nivel(0, 0.02)
-	j1_coro(c, 1.0, "toms")
-	j1_coro(c, 1.0, "caja")
-	c.seccion("final (frena)")
-	c.tempo(128)
-	c.limpia(J1_GANCHO[0][1].split(), paso=1, vel=0.8)
-	c.power(pw("Dm", "x-------"), vel=1.0, extra=2.5)
-	c.bajo(bj("Dm", "R-------"), extra=2.5)
-	c.bateria({"k": "X...", "c": "X...", "s": "X..."}, vel=1.0)
-	c.avanzar(16)
-	return c
-
-
-# ---------------------------------------------------------------- Jauría 2
-# "Micro amarilla". 154 bpm, Do (con color lidio en Fa). Riff de tapping en 7/8.
-
-J2_TAP = [("F", "F2", ("E5", "C5", "A4")), ("G", "G2", ("D5", "B4", "G4")),
-		  ("Em", "E3", ("B4", "G4", "E4")), ("Am", "A2", ("C5", "A4", "E4"))]
-J2_TAP_B = [("F", "F2", ("E5", "C5", "A4")), ("G", "G2", ("D5", "B4", "G4")),
-			("Em", "E3", ("G5", "E5", "B4")), ("Am", "A2", ("E5", "C5", "B4"))]
-
-
-def tapping(bajo_n, t3, interior):
-	"""Golpe con la derecha y dos pull-offs en la cuerda aguda; el pulgar pone
-	el bajo al principio y una nota interna a la mitad del compás."""
-	a, b, cc = t3
-	ciclo = ["t" + a, "p" + b, "p" + cc]
+def campanas(acorde, compas):
+	"""Segunda guitarra del coro: notas agudas del acorde, largas, una por tiempo."""
+	v = VOZ[acorde]
+	notas, largo = ([v[-1], v[-2]], 6) if compas == 12 else ([v[-1], v[-2], v[-1], v[-3]], 4)
 	out = []
-	for i in range(14):
-		x = "%s_3" % ciclo[i % 3]
-		if i == 0:
-			x = "%s_14+%s" % (bajo_n, x)
-		if i == 8:
-			x = "%s_6+%s" % (interior, x)
-		out.append(x)
+	for n in notas:
+		out += ["%s_%d" % (n, largo + 2)] + ["-"] * (largo - 1)
 	return out
 
 
-J2_VERSO = [("Fmaj7", "F2_8+C3_4 A3 hC4 E4 C4 E4 pC4 A3"), ("Em", "E3_8+B3_4 D4 hE4 G4 E4 G4 pE4 D4"),
-			("Dm", "D3_8+A3_4 C4 hD4 F4 D4 F4 pD4 C4"), ("G", "G2_8+D3_4 B3 hC4 D4 B3 sG4 D4 B3")]
-J2_CORO = [
-	("C", "E5 - D5 - C5 - G4 -"), ("G", "vD5 - - - B4 - G4 -"), ("Am", "C5 - B4 - A4 - E4 -"), ("F", "F4 - A4 - sC5 - - -"),
-	("C", "E5 - D5 - C5 - G4 -"), ("G", "vD5 - - - B4 - D5 -"), ("Am", "E5 - pD5 - C5 - A4 -"), ("F", "vC5 - - - - - - -"),
-]
+def balada(nombre_c, bpm, riff, melodia, coro, afinacion=None, vocal="o", bpm_coro=None):
+	c = Cancion(nombre_c, bpm, afinacion=afinacion)
+	compas = 12 if len(_pasos(riff[0][1])) == 12 else 16
+	paso_r = 1 if compas == 12 else 2
+	cc = 12 if len(_pasos(coro[0][1])) == 6 else 16
+	bpm_coro = bpm_coro or bpm + 4
 
+	def estrofa(cantada=True, bat=None, vel_b=0.5, bajo=True, vel_l=0.6, vueltas=2):
+		for vuelta in range(vueltas):
+			for i, (acorde, toks) in enumerate(riff):
+				c.limpia(toks, paso=paso_r, vel=vel_l)
+				if cantada:
+					c.limpia(melodia[vuelta * 4 + i], vel=0.55, pista="limpia2", brillo=0.8, t60=4.0)
+				if bajo:
+					c.bajo(bj(acorde, "R-- --R" if compas == 12 else "R--- --R-"), vel=0.65)
+				if bat:
+					c.bateria(bat, vel=vel_b)
+				c.avanzar(compas)
 
-def j2_riff(c, n, vel_l=0.55, banda=0.0, dist=0.0, variante=False):
-	riff = J2_TAP_B if variante else J2_TAP
-	for i in range(n):
-		acorde, b, t3 = riff[i % 4]
-		inter = VOZ[acorde][1]
-		c.limpia(tapping(b, t3, inter), paso=1, vel=vel_l, ring=3)
-		if banda > 0:
-			c.bajo(bj(acorde, "R-- R-R"), vel=banda)
-			c.bateria(dict(K78, c=("X" + "." * 13) if i % 4 == 0 else "." * 14), vel=banda)
-		if dist > 0:
-			c.power(pw(acorde, "x-- x--"), vel=dist)
-		c.avanzar(14)
+	def subida():
+		for i, acorde in enumerate((riff[2][0], riff[3][0])):
+			c.limpia([golpe(acorde, 8)] + ["-"] * (cc // 2 - 1), vel=0.6)
+			c.power(pw(acorde, "x" + "-" * (cc // 2 - 1)), vel=0.55 + 0.2 * i)
+			c.bajo(bj(acorde, "R" + "-" * (cc // 2 - 1)))
+			if cc == 12:
+				b = {"s": "oooo xxxx XXXX"} if i == 1 else {"k": "X... .... ....", "r": "x.x. x.x. x.x."}
+			else:
+				b = relleno("redoble") if i == 1 else {"k": "X... .... X... ....", "r": "x.x. x.x. x.x. x.x."}
+			c.bateria(b, vel=0.6 + 0.15 * i)
+			c.avanzar(cc)
 
+	def estribillo(voces, crash_cada=4):
+		c.tempo(bpm_coro)
+		for i, (acorde, mel) in enumerate(coro):
+			c.limpia(arp(acorde, (0, 4, 3, 4, 2, 4) if cc == 12 else (0, 4, 3, 4, 2, 4, 3, 4)), vel=0.42)
+			c.limpia(campanas(acorde, cc), paso=1, vel=0.42, pista="limpia2", brillo=0.8)
+			c.power(pw(acorde, "x-- x--" if cc == 12 else "x--- x-x-"), vel=0.8)
+			c.bajo(bj(acorde, "R-- R-R" if cc == 12 else "R--- R-RO"))
+			c.lead(mel, vel=0.75)
+			if voces:
+				c.voz([x if x == "-" else x + ":" + vocal for x in transponer_seq(mel, -12)], vel=0.6)
+			if cc == 12:
+				b = {"k": "X... .... X...", "s": "xxxx XXXX XXXX"} if i == 7 else dict(K68_FUERTE)
+				if i % crash_cada == 0 and i != 7:
+					b["c"] = "X..........."
+			else:
+				b = relleno("toms") if i == 7 else groove_j("abierto", crash=(i % crash_cada == 0))
+			c.bateria(b)
+			c.avanzar(cc)
+		c.tempo(bpm)
 
-def j2_coro(c, vel_lead, voces, bajo_pat, crash_cada, relleno_fin):
-	c.tempo(157)
-	for i, (acorde, mel) in enumerate(J2_CORO):
-		c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.35)
-		c.limpia(arp(acorde, (4, 3, 4, 2, 4, 3, 4, 1), ring=2), paso=1, vel=0.35, t0=c.t + 8 * c.s16)
-		c.power(pw(acorde, "xxxx xxxx"), vel=0.9)
-		c.bajo(bj(acorde, bajo_pat))
-		c.lead(mel, vel=vel_lead)
-		if voces:
-			c.voz([x if x == "-" else x + ":o" for x in transponer_seq(mel, -12)], vel=0.55)
-		c.bateria(relleno(relleno_fin) if (relleno_fin and i == 7) else groove_j("abierto", crash=(i % crash_cada == 0)))
-		c.avanzar(16)
-	c.tempo(154)
-
-
-def cancion_jauria_2():
-	c = Cancion("jauria_2", 154)
-	c.seccion("intro: tapping solo 7/8")
-	c.nivel(-6, 0.01)
-	j2_riff(c, 4, 0.5)
-	c.seccion("riff con banda")
-	c.nivel(-2)
-	j2_riff(c, 8, 0.55, banda=0.8)
-	for vuelta in range(2):
-		c.seccion("estrofa (medio tiempo, suave)")
-		c.nivel(-5)
-		for k in range(2):
-			for i, (acorde, toks) in enumerate(J2_VERSO):
-				c.limpia(toks, vel=0.6)
-				c.bajo(bj(acorde, "R--- --R-"), vel=0.7)
-				fin = (k == 1 and i == 3)
-				c.bateria(relleno("redoble") if fin else GROOVES["medio"], vel=0.6)
-				c.avanzar(16)
-		c.seccion("coro (explota)")
-		c.nivel(0, 0.02)
-		j2_coro(c, 0.85, vuelta == 1, "RRRR RRRR", 4, "toms")
-		if vuelta == 0:
-			c.seccion("riff 7/8")
-			c.nivel(-1.5)
-			j2_riff(c, 8, 0.55, banda=0.85, dist=0.5)
-	c.seccion("quiebre: tapping solo")
-	c.nivel(-6, 0.05)
-	j2_riff(c, 4, 0.5, variante=True)
-	c.seccion("crescendo")
-	c.nivel(0, 4 * 14 * c.s16)
-	for i in range(4):
-		j2_riff(c, 1, 0.55, banda=0.5 + 0.12 * i, dist=0.4 + 0.15 * i, variante=True)
-	c.seccion("coro final x2")
-	j2_coro(c, 0.9, True, "RRRR RROR", 2, "caja")
-	j2_coro(c, 0.9, True, "RRRR RROR", 2, None)
-	c.seccion("final: riff, frena y golpe")
-	j2_riff(c, 2, 0.6, banda=1.0, dist=0.9)
-	c.tempo(136)
-	j2_riff(c, 1, 0.6, banda=1.0, dist=0.9)
-	c.limpia([golpe("C", 20)] + ["-"] * 7, vel=0.8)
-	c.power(pw("C", "x-------"), vel=1.0, extra=2.5)
-	c.bajo(bj("C", "R-------"), extra=2.5)
-	c.bateria({"k": "X...", "c": "X...", "s": "X..."})
-	c.avanzar(16)
-	return c
-
-
-# ---------------------------------------------------------------- Jauría 3
-# "Sábado en la villa". 140 bpm, La menor, 6/8 lento tipo Mineral: estrofas
-# muy suaves y coros que revientan. Puente en 5/4. El riff va en semicorcheas,
-# con una nota ligada en cada vuelta (hammer y pull-off).
-
-J3_RIFF = [
-	("Am", "A2_12+E3_8 - E4_4 - B3_3 hC4_3 E4_2 C5_4 pB4_2 - G4_3 E4_3"),
-	("F", "F2_12+C3_8 - E4_4 - A3_3 hC4_3 E4_2 A4_4 pG4_2 - F4_2 pE4_4"),
-	("C", "C3_12+G3_8 - E4_4 - C4_3 hD4_3 E4_2 G4_4 pE4_2 - D4_2 hE4_4"),
-	("G", "G2_12+D3_8 - D4_4 - B3_3 hC4_2 pB3_2 B4_4 pA4_2 - G4_3 D4_3"),
-	("Am", "A2_12+E3_8 - E4_4 - B3_3 hC4_3 E4_2 C5_4 pB4_2 - G4_3 E4_3"),
-	("F", "F2_12+C3_8 - E4_4 - A3_3 hC4_3 E4_2 A4_4 pG4_2 - F4_2 pE4_4"),
-	("C", "C3_12+G3_8 - E4_4 - C4_3 hD4_3 E4_2 G4_4 pE4_2 - D4_2 hE4_4"),
-	("E", "E3_12+B3_8 - E4_4 - G#3_3 hA3_2 pG#3_2 G#4_4 pE4_2 - B3_3 vE4_4"),
-]
-J3_CORO = [
-	("F", "A4 - - hC5 - pB4"), ("C", "C5 - - G4 - -"), ("G", "B4 - - hD5 - pC5"), ("Am", "vA4 - - - - -"),
-	("F", "A4 - - hC5 - pB4"), ("C", "C5 - - sE5 - D5"), ("G", "vD5 - - - B4 -"), ("E", "G#4 - - vB4 - -"),
-]
-J3_TAP = {"F": ("C5", "A4", "F4"), "C": ("E5", "C5", "G4"), "G": ("D5", "B4", "G4"),
-		  "Am": ("E5", "C5", "A4"), "E": ("E5", "B4", "G#4")}
-K68 = {"k": "X... x... ....", "s": ".... ..o. X..o", "r": "x.x. x.x. x.x."}
-K68_FUERTE = {"k": "X... x... ..x.", "s": "..o. .... X...", "H": "X.x. x.x. x.x."}
-K68_SUAVE = {"k": "x... .... ....", "a": ".... .... x...", "r": "o.o. o.o. o.o."}
-
-
-def j3_riff(c, vel_l, bat=None, vel_b=0.6, bajo=False):
-	for i, (acorde, toks) in enumerate(J3_RIFF):
-		c.limpia(toks, paso=1, vel=vel_l)
-		if bajo:
-			c.bajo(bj(acorde, "R-- --R"), vel=0.7)
-		if bat:
-			c.bateria(bat, vel=vel_b)
-		c.avanzar(12)
-
-
-def j3_coro(c, vel=1.0, crash_cada=2):
-	c.tempo(143)
-	for vuelta in range(2):
-		for i, (acorde, mel) in enumerate(J3_CORO):
-			c.limpia(arp(acorde, (0, 4, 3, 4, 2, 4), ring=3, ring_bajo=6), vel=0.4)
-			c.limpia(tap_pull(*J3_TAP[acorde], pasos=12), paso=1, vel=0.45, pista="limpia2")
-			c.power(pw(acorde, "x-- x--"), vel=0.9 * vel)
-			c.bajo(bj(acorde, "R-- R-R"), vel=vel)
-			c.lead(mel, vel=0.8 * vel)
-			c.voz([x if x == "-" else x + (":a" if i % 2 == 0 else ":o") for x in transponer_seq(mel, -12)], vel=0.55)
-			fin = vuelta == 1 and i == 7
-			b = {"k": "X... .... X...", "s": "xxxx XXXX XXXX", "3": "...."} if fin else dict(K68_FUERTE)
-			if i % crash_cada == 0 and not fin:
-				b["c"] = "X..........."
-			c.bateria(b, vel=vel)
-			c.avanzar(12)
-	c.tempo(140)
-
-
-def cancion_jauria_3():
-	c = Cancion("jauria_3", 140)
+	suave, medio = (K68_SUAVE, K68) if compas == 12 else (K44_SUAVE, K44)
 	c.seccion("intro: guitarra sola")
-	c.nivel(-7, 0.01)
-	j3_riff(c, 0.62)
-	c.seccion("estrofa 1 (suave)")
-	c.nivel(-6)
-	j3_riff(c, 0.62, K68_SUAVE, 0.5, bajo=True)
-	j3_riff(c, 0.62, K68, 0.6, bajo=True)
-	c.seccion("pre-coro 4/4")
-	c.nivel(0, 64 * c.s16)
-	for i, acorde in enumerate(["Dm", "F", "G", "G"]):
-		c.limpia([golpe(acorde, 8)] + ["-"] * 7, vel=0.6)
-		c.power(pw(acorde, "x-------"), vel=0.55 + 0.12 * i)
-		c.bajo(bj(acorde, "R-------"))
-		c.bateria(relleno("redoble") if i == 3 else {"k": "X... .... X... ....", "s": "..o. x... .o.. x..o", "r": "x.x. x.x. x.x. x.x."}, vel=0.6 + 0.1 * i)
-		c.avanzar(16)
+	c.nivel(-8, 0.01)
+	solas = 1 if compas == 16 else 2  # en 4/4 lento las partes de guitarra sola duran la mitad
+	estrofa(cantada=False, bajo=False, vueltas=solas)
+	c.seccion("estrofa 1 (la guitarra canta)")
+	c.nivel(-7)
+	estrofa(bat=suave, vel_b=0.45)
+	c.seccion("subida")
+	c.nivel(0, 2 * cc * c.s16)
+	subida()
 	c.seccion("coro")
-	j3_coro(c)
+	estribillo(False)
+	c.seccion("respiro: guitarra sola")
+	c.nivel(-9, 0.05)
+	estrofa(cantada=False, bajo=False, vel_l=0.55, vueltas=solas)
 	c.seccion("estrofa 2")
-	c.nivel(-6, 0.05)
-	j3_riff(c, 0.62, K68_SUAVE, 0.55, bajo=True)
-	c.seccion("puente 5/4")
-	c.nivel(0, 80 * c.s16)
-	for i, acorde in enumerate(["Dm", "F", "G", "E"]):
-		c.limpia(arp(acorde, (0, 2, 4, 3, 1, 3, 4, 2, 4, 3), ring=3, ring_bajo=10), vel=0.6)
-		c.power(pw(acorde, "x--- x-x- x-"), vel=0.6 + 0.12 * i)
-		c.bajo(bj(acorde, "R--- R-R- R-"))
-		c.bateria(K54 if i < 3 else {"k": "X... .... .... .... ....", "s": "oooo oooo xxxx xxxx XXXX"}, vel=0.7 + 0.08 * i)
-		c.avanzar(20)
-	c.seccion("coro final (gigante)")
-	j3_coro(c, 1.0, 1)
-	c.seccion("outro: el riff con todo, frenando, y después solo")
-	for i, (acorde, toks) in enumerate(J3_RIFF):
-		if i >= 6:
-			c.tempo(140 - 9 * (i - 5))
-		c.limpia(toks, paso=1, vel=0.8)
-		c.power(pw(acorde, "x-----"), vel=0.7)
-		c.bajo(bj(acorde, "R-----"))
-		c.bateria({"k": "X...........", "c": "X...........", "r": "..x. x.x. x.x."}, vel=0.7)
-		c.avanzar(12)
-	c.limpia("A2_20+E3_20+E4_20+B4_20+C5_20 - - - - -", vel=0.6)
+	c.nivel(-6)
+	estrofa(bat=medio, vel_b=0.55)
+	c.seccion("subida")
+	c.nivel(0, 2 * cc * c.s16)
+	subida()
+	c.seccion("coro final x2 (todos)")
+	estribillo(True)
+	estribillo(True, 2)
+	c.seccion("outro: el riff se apaga")
+	c.nivel(-7, 0.5)
+	for i, (acorde, toks) in enumerate(riff):
+		c.tempo(bpm - 0.07 * bpm * i)
+		c.limpia(toks, paso=paso_r, vel=0.6)
+		c.avanzar(compas)
+	c.limpia([golpe(riff[0][0], 24)] + ["-"] * 5, vel=0.55)
 	c.avanzar(48)
 	return c
 
 
+# ---------------------------------------------------------------- Jauría 1
+# "Perros del pasaje". Fa / Re menor, FACGCE, 4/4 lento.
+J1 = dict(bpm=84, afinacion=FACGCE, riff=[
+	("F", "F2_16+C3_8 G3_4 C4_4 E4_6 A3_3 hC4_4 G3_4 C4_4"),
+	("Dm", "D3_16+A3_8 C4_4 E4_4 F4_6 A3_3 hC4_4 E4_3 D4_4"),
+	("Bb", "Bb2_16+F3_8 C4_4 D4_4 E4_6 F3_3 G3_4 hA3_3 C4_4"),
+	("C", "C3_16+G3_8 C4_4 E4_4 G4_6 D4_3 hE4_4 C4_3 G3_4"),
+], melodia=[
+	"A4_4 - - G4_2 - A4_4 - -", "vF4_8 - - - - - - -", "D4_2 - F4_2 - G4_4 - hA4_4 -", "vG4_8 - - - - - - -",
+	"A4_4 - - C5_2 - A4_4 - -", "F4_2 - - sA4_4 - - G4_2 -", "vF4_4 - - D4_2 - E4_4 - -", "vC4_8 - - - - - - -",
+], coro=[
+	("Bb", "D5 - - C5 - - A4 -"), ("F", "C5 - - - A4 - G4 -"), ("C", "G4 - - A4 - - C5 -"), ("Dm", "vA4 - - - - - - -"),
+	("Bb", "D5 - - C5 - - A4 -"), ("F", "C5 - - - A4 - G4 -"), ("C", "G4 - - A4 - - sE5 -"), ("Dm", "vD5 - - - - - - -"),
+], vocal="a")
+
+# ---------------------------------------------------------------- Jauría 2
+# "Micro amarilla". Do mayor, FACGCE, 6/8.
+J2 = dict(bpm=108, afinacion=FACGCE, riff=[
+	("C", "C3_12+G3_8 - D4_4 - E4_4 - G4_3 hA4_3 G4_4 - E4_3 D4_3"),
+	("Am", "A2_12+E3_8 - C4_4 - E4_4 - G4_3 hA4_3 G4_4 - E4_3 C4_3"),
+	("F", "F2_12+C3_8 - G3_4 - A3_4 - C4_3 hD4_3 E4_4 - C4_3 A3_3"),
+	("G", "G2_12+D3_8 - B3_4 - D4_4 - G4_3 A4_2 hB4_4 - pA4_3 G4_3"),
+], melodia=[
+	"E5_3 - - D5_2 - C5_3", "vC5_6 - - - - -", "A4_2 - C5_2 D5_3 - hE5_3", "vD5_6 - - - - -",
+	"E5_3 - - G5_2 - E5_3", "D5_2 - - sE5_3 - pC5_3", "vC5_3 - - A4_2 - G4_3", "vG4_6 - - - - -",
+], coro=[
+	("F", "A4 - - C5 - D5"), ("G", "vD5 - - - B4 -"), ("Am", "C5 - - B4 - A4"), ("C", "vG4 - - - - -"),
+	("F", "A4 - - C5 - E5"), ("G", "vD5 - - - - B4"), ("Am", "C5 - - hD5 - pC5"), ("C", "vC5 - - - - -"),
+])
+
+# ---------------------------------------------------------------- Jauría 3
+# "Sábado en la villa". La menor, FACGCE, 6/8 tipo Mineral.
+J3 = dict(bpm=100, afinacion=FACGCE, riff=[
+	("Am", "A2_12+E3_8 - E4_4 - B3_3 hC4_3 E4_2 C5_4 pB4_2 - G4_3 E4_3"),
+	("F", "F2_12+C3_8 - E4_4 - A3_3 hC4_3 E4_2 A4_4 pG4_2 - F4_2 pE4_4"),
+	("C", "C3_12+G3_8 - E4_4 - C4_3 hD4_3 E4_2 G4_4 pE4_2 - D4_2 hE4_4"),
+	("E", "E3_12+B3_8 - E4_4 - G#3_3 hA3_2 pG#3_2 G#4_4 pE4_2 - B3_3 vE4_4"),
+], melodia=[
+	"E4_3 - - G4_2 - A4_3", "vA4_6 - - - - -", "G4_2 - E4_2 G4_3 - hA4_3", "vB4_6 - - - - -",
+	"C5_3 - - B4_2 - A4_3", "A4_2 - - sC5_3 - pA4_3", "vG4_3 - - E4_2 - D4_3", "vE4_6 - - - - -",
+], coro=[
+	("F", "A4 - - hC5 - pB4"), ("C", "C5 - - G4 - -"), ("G", "B4 - - hD5 - pC5"), ("Am", "vA4 - - - - -"),
+	("F", "A4 - - hC5 - pB4"), ("C", "C5 - - sE5 - D5"), ("G", "vD5 - - - B4 -"), ("E", "G#4 - - vB4 - -"),
+])
+
+# ---------------------------------------------------------------- Jauría 4
+# "Paradero 14". La mayor con Re maj7, 4/4 lento.
+J4 = dict(bpm=80, riff=[
+	("Dmaj7", "D3_16+A3_8 C#4_4 F#4_4 E4_6 A3_3 hB3_3 C#4_4 E4_4"),
+	("A", "A2_16+E3_8 C#4_4 E4_4 B3_6 A3_3 hB3_3 C#4_4 E4_4"),
+	("F#m", "F#2_16+C#3_8 A3_4 C#4_4 E4_6 A3_3 hB3_3 C#4_4 A3_4"),
+	("E", "E2_16+B2_8 G#3_4 B3_4 E4_6 G#3_3 hA3_3 B3_4 D#4_4"),
+], melodia=[
+	"F#4_4 - - E4_2 - F#4_4 - -", "vE4_8 - - - - - - -", "C#4_2 - E4_2 - F#4_4 - hA4_4 -", "vG#4_8 - - - - - - -",
+	"A4_4 - - B4_2 - A4_4 - -", "E4_2 - - sA4_4 - - F#4_2 -", "vF#4_4 - - E4_2 - C#4_4 - -", "vB3_8 - - - - - - -",
+], coro=[
+	("Dmaj7", "C#5 - - A4 - - hB4 -"), ("A", "vC#5 - - - - - - -"), ("F#m", "A4 - - hB4 - - pA4 -"), ("E", "G#4 - - - sB4 - - -"),
+	("Dmaj7", "C#5 - - A4 - - hB4 -"), ("A", "vC#5 - - - E5 - pC#5 -"), ("F#m", "A4 - - hB4 - - pA4 -"), ("E", "vE5 - - - - - - -"),
+])
+
+# ---------------------------------------------------------------- Jauría 5
+# "Fotolog". Re mayor con séptimas mayores, 6/8; el coro pasa a 4/4.
+J5 = dict(bpm=112, riff=[
+	("Dmaj7", "D3_12+A3_8 - F#4_4 - C#4_3 hD4_3 F#4_2 A4_4 pF#4_2 - E4_3 hF#4_3"),
+	("Bm7", "B2_12+F#3_8 - D4_4 - A3_3 hB3_3 D4_2 F#4_4 pD4_2 - A3_3 hB3_3"),
+	("Gmaj7", "G2_12+D3_8 - F#4_4 - B3_3 hD4_3 F#4_2 B4_4 pA4_2 - F#4_3 hA4_3"),
+	("A6", "A2_12+E3_8 - F#4_4 - C#4_3 hE4_3 F#4_2 A4_4 pF#4_2 - E4_3 pC#4_3"),
+], melodia=[
+	"A4_3 - - F#4_2 - E4_4", "vF#4_6 - - - - -", "D4_2 - E4_2 F#4_3 - hA4_3", "vE4_6 - - - - -",
+	"A4_3 - - B4_2 - A4_3", "F#4_2 - - sD5_3 - pB4_3", "vB4_3 - - A4_2 - F#4_3", "vE4_6 - - - - -",
+], coro=[
+	("Gmaj7", "B4 - - A4 - - F#4 -"), ("A6", "E4 - - F#4 - - A4 -"), ("Bm7", "vB4 - - - A4 - F#4 -"), ("Dmaj7", "vA4 - - - - - - -"),
+	("Gmaj7", "B4 - - A4 - - F#4 -"), ("A6", "E4 - - F#4 - - sA4 -"), ("Bm7", "D5 - - C#5 - - B4 -"), ("Dmaj7", "vA4 - - - - - - -"),
+], bpm_coro=116)
+
+# ---------------------------------------------------------------- Jauría 6
+# "Toma del liceo". Mi menor, 6/8.
+J6 = dict(bpm=104, riff=[
+	("Em", "E2_12+B2_8 - G3_4 - B3_4 - E4_3 hF#4_3 G4_4 - F#4_3 E4_3"),
+	("C", "C3_12+G3_8 - D4_4 - E4_4 - B3_3 D4_3 E4_4 - G4_3 -"),
+	("G", "G2_12+D3_8 - B3_4 - D4_4 - G4_3 hA4_3 B4_4 - A4_3 G4_3"),
+	("D", "D3_12+A3_8 - F#4_4 - D4_4 - E4_3 hF#4_3 A4_4 - F#4_3 E4_3"),
+], melodia=[
+	"B4_3 - - A4_2 - G4_3", "vE4_6 - - - - -", "D4_2 - G4_2 A4_3 - hB4_3", "vA4_6 - - - - -",
+	"B4_3 - - D5_2 - B4_3", "A4_2 - - sB4_3 - pG4_3", "vG4_3 - - F#4_2 - E4_3", "vF#4_6 - - - - -",
+], coro=[
+	("C", "G4 - - A4 - B4"), ("G", "vD5 - - - B4 -"), ("D", "A4 - - F#4 - A4"), ("Em", "vB4 - - - - -"),
+	("C", "G4 - - A4 - B4"), ("G", "vD5 - - - E5 -"), ("D", "F#5 - - pE5 - D5"), ("Em", "vE5 - - - - -"),
+], vocal="a")
+
 # ---------------------------------------------------------------- Cables Pelaos
-# Punk-emo rápido, afinación estándar. Riff twinkly + power chords + coro gritado.
+# Los Cables también se pusieron tristes. Cables 1: Mi mayor, 4/4 lento.
+C1 = dict(bpm=92, riff=[
+	("E", "E2_16+B2_8 G#3_4 B3_4 E4_6 F#3_3 hG#3_3 B3_4 E4_4"),
+	("B", "B2_16+F#3_8 B3_4 D#4_4 F#4_6 C#4_3 hD#4_3 F#4_4 B3_4"),
+	("C#m", "C#3_16+G#3_8 B3_4 E4_4 G#4_6 B3_3 hC#4_3 E4_4 G#3_4"),
+	("A", "A2_16+E3_8 B3_4 C#4_4 E4_6 B3_3 hC#4_3 E4_4 A3_4"),
+], melodia=[
+	"G#4_4 - - F#4_2 - E4_4 - -", "vF#4_8 - - - - - - -", "E4_2 - G#4_2 - B4_4 - hC#5_4 -", "vB4_8 - - - - - - -",
+	"G#4_4 - - B4_2 - G#4_4 - -", "F#4_2 - - sB4_4 - - A4_2 -", "vG#4_4 - - E4_2 - C#4_4 - -", "vE4_8 - - - - - - -",
+], coro=[
+	("A", "C#5 - - B4 - - A4 -"), ("B", "vB4 - - - F#4 - - -"), ("E", "G#4 - - E4 - - G#4 -"), ("C#m", "vB4 - - - - - - -"),
+	("A", "C#5 - - B4 - - A4 -"), ("B", "B4 - - A4 - - G#4 -"), ("E", "vE4 - - - - - - -"), ("C#m", "vG#4 - - - - - - -"),
+], vocal="a")
 
-C1_TWINKLE = [
-	("E", "E3_8+B3_4 G#4 B4 E4 C#5 B4 G#4 B4"),
-	("B", "B2_8+F#3_4 D#4 F#4 B3 B4 F#4 D#4 F#4"),
-	("C#m", "C#3_8+G#3_4 E4 G#4 C#4 C#5 B4 G#4 E4"),
-	("A", "A2_8+E3_4 C#4 E4 A3 B4 A4 E4 C#4"),
-]
-C1_CORO = [
-	("A", "C#5:o - - B4:o - - A4:o -"), ("B", "B4:o - - - F#4:e - - -"),
-	("E", "G#4:a - - E4:a - - G#4:a -"), ("C#m", "B4:o - - - - - - -"),
-	("A", "C#5:o - - B4:o - - A4:o -"), ("B", "B4:o - - A4:o - - G#4:o -"),
-	("E", "E4:a - - - - - - -"), ("C#m", ". - - - - - - -"),
-]
+# Cables 2: Si menor, 6/8.
+C2 = dict(bpm=112, riff=[
+	("Bm", "B2_12+F#3_8 - D4_4 - F#4_4 - B3_3 hC#4_3 D4_4 - F#4_3 D4_3"),
+	("G", "G2_12+D3_8 - B3_4 - D4_4 - F#4_3 G4_3 A4_4 - F#4_3 D4_3"),
+	("D", "D3_12+A3_8 - F#4_4 - E4_4 - A3_3 hB3_3 D4_4 - E4_3 F#4_3"),
+	("A", "A2_12+E3_8 - C#4_4 - E4_4 - A3_3 hB3_3 C#4_4 - E4_3 C#4_3"),
+], melodia=[
+	"F#4_3 - - E4_2 - D4_3", "vB3_6 - - - - -", "A3_2 - D4_2 E4_3 - hF#4_3", "vE4_6 - - - - -",
+	"F#4_3 - - A4_2 - F#4_3", "E4_2 - - sG4_3 - pE4_3", "vD4_3 - - C#4_2 - A3_3", "vC#4_6 - - - - -",
+], coro=[
+	("G", "D5 - - B4 - A4"), ("D", "vA4 - - - F#4 -"), ("A", "E4 - - F#4 - A4"), ("Bm", "vB4 - - - - -"),
+	("G", "D5 - - B4 - A4"), ("D", "vA4 - - - D5 -"), ("A", "C#5 - - pB4 - A4"), ("Bm", "vB4 - - - - -"),
+])
 
-
-def solo_notas(mel):
-	return [x.split(":")[0] if x not in ("-", ".") else x for x in mel.split()]
-
-
-def cables_coro(c, coro, vel=1.0):
-	for i, (acorde, mel) in enumerate(coro):
-		c.power(pw(acorde, "xxxx xxxx"), vel=vel)
-		c.bajo(bj(acorde, "RRRR RRRR"), vel=vel)
-		c.voz(mel.split(), vel=0.9, grito=True)
-		c.lead([transponer(x, 12) if x not in ("-", ".") else x for x in solo_notas(mel)], vel=0.6)
-		c.bateria(relleno("caja") if i == len(coro) - 1 else groove("punk", crash=(i % 2 == 0)), vel=vel)
-		c.avanzar(16)
-
-
-def cables_verso(c, twinkle, vel=0.9, muteado=True):
-	for k in range(2):
-		for i, (acorde, toks) in enumerate(twinkle):
-			c.limpia(toks, vel=0.55)
-			c.power(pw(acorde, "mmmm mmxm" if muteado else "x--x --x-"), vel=vel * 0.8)
-			c.bajo(bj(acorde, "RRRR RRRR"), vel=vel)
-			c.bateria(groove("punk2", crash=(i == 0 and k == 0)), vel=vel)
-			c.avanzar(16)
-
-
-def cancion_cables_1():
-	c = Cancion("cables_1", 176)
-	c.seccion("intro twinkly sola")
-	c.nivel(-6, 0.01)
-	for _ in range(2):
-		for acorde, toks in C1_TWINKLE:
-			c.limpia(toks, vel=0.65)
-			c.avanzar(16)
-	c.seccion("intro banda")
-	c.nivel(0, 0.02)
-	for i, (acorde, toks) in enumerate(C1_TWINKLE * 2):
-		c.limpia(toks, vel=0.6)
-		c.power(pw(acorde, "x--x --x-"))
-		c.bajo(bj(acorde, "R--R --R-"))
-		c.bateria(relleno("toms") if i == 7 else groove("punk2", crash=(i % 4 == 0)))
-		c.avanzar(16)
-	for vuelta in range(2):
-		c.seccion("estrofa")
-		c.nivel(-1, 0.02)
-		cables_verso(c, C1_TWINKLE)
-		c.seccion("coro gritado")
-		c.nivel(0, 0.02)
-		cables_coro(c, C1_CORO)
-		if vuelta == 0:
-			c.seccion("respiro")
-			c.nivel(-5, 0.05)
-			for i, (acorde, toks) in enumerate(C1_TWINKLE):
-				c.limpia(toks, vel=0.65)
-				c.bateria({"k": "X... .... X... ....", "h": "x.x. x.x. x.x. x.x."} if i < 3 else relleno("redoble"), vel=0.6)
-				c.avanzar(16)
-	c.seccion("puente medio tiempo")
-	c.nivel(-4, 0.05)
-	c.nivel(0, 8 * 16 * c.s16)
-	for k in range(2):
-		for i, (acorde, toks) in enumerate(C1_TWINKLE):
-			c.limpia(toks, vel=0.6)
-			c.power(pw(acorde, "x--- ----" if k == 0 else "x--- x-x-"), vel=0.7 + 0.1 * k)
-			c.bajo(bj(acorde, "R--- ----" if k == 0 else "R--- R-R-"))
-			c.bateria(relleno("toms") if (k == 1 and i == 3) else groove("medio"), vel=0.7 + 0.1 * k)
-			c.avanzar(16)
-	c.seccion("coro x2")
-	cables_coro(c, C1_CORO)
-	cables_coro(c, C1_CORO[:7] + [("C#m", "B4:o - - A4:o - G#4:o - -")])
-	c.seccion("final")
-	for i, acorde in enumerate(["E", "E", "E", "E"]):
-		if i < 3:
-			c.power(pw(acorde, "x--x --x."), vel=1.0)
-			c.bajo(bj(acorde, "R--R --R."))
-			c.bateria({"k": "X... ..X. ...X ....", "c": "X... ..X. ...X ...."})
-		else:
-			c.power(pw(acorde, "x-------"), extra=2.5)
-			c.bajo(bj(acorde, "R-------"), extra=2.5)
-			c.limpia([golpe("E", 20)] + ["-"] * 7, vel=0.6)
-			c.bateria({"k": "X...", "c": "X...", "s": "X..."})
-		c.avanzar(16)
-	return c
-
-
-C2_TWINKLE = [
-	("Bm", "B2_8+F#3_4 D4 F#4 B4 C#5 B4 F#4 D4"),
-	("G", "G2_8+D3_4 B3 D4 G4 A4 B4 D4 A4"),
-	("D", "D3_8+A3_4 F#4 A4 D4 E5 D5 A4 F#4"),
-	("A", "A2_6+E3_4 C#4 E4 A4 E4 C#4"),  # compás de 3/4
-]
-C2_CORO = [
-	("D", "F#4:o - - - A4:o - F#4:o -"), ("A", "E4:o - - - C#4:o - E4:o -"),
-	("Bm", "F#4:a - - - B4:a - A4:a -"), ("G", "G4:o - - - - - F#4:e -"),
-	("D", "F#4:o - - - A4:o - F#4:o -"), ("A", "E4:o - - - C#4:o - E4:o -"),
-	("Bm", "D5:a - - - C#5:a - B4:a -"), ("G", "A4:o - - - - - - -"),
-]
-
-
-def c2_twinkle(c, vel_l=0.6, banda=None, dist=None):
-	for i, (acorde, toks) in enumerate(C2_TWINKLE):
-		n = len(toks.split())
-		c.limpia(toks, vel=vel_l)
-		if banda:
-			c.bajo(bj(acorde, ("R--R --R-" if n == 8 else "R--R -R")), vel=banda)
-			if n == 8:
-				c.bateria(groove("punk2", crash=(i == 0)), vel=banda)
-			else:
-				c.bateria({"k": "X... .... X...", "s": "..x. xXxX XXXX"}, vel=banda)
-		if dist:
-			c.power(pw(acorde, ("x--x --x-" if n == 8 else "x--x -x")), vel=dist)
-		c.avanzar(n * 2)
-
-
-def cancion_cables_2():
-	c = Cancion("cables_2", 170)
-	c.seccion("intro twinkly (con un 3/4)")
-	c.nivel(-6, 0.01)
-	c2_twinkle(c)
-	c2_twinkle(c, 0.6, banda=0.8)
-	c.seccion("intro todo")
-	c.nivel(0, 0.02)
-	c2_twinkle(c, 0.6, banda=1.0, dist=0.9)
-	for vuelta in range(2):
-		c.seccion("estrofa para-arranca")
-		for k in range(2):
-			for i, acorde in enumerate(["Bm", "G", "D", "A"]):
-				if k == 0:
-					c.power(pw(acorde, "x--x --x."), vel=0.95)
-					c.bajo(bj(acorde, "R--R --R."))
-					c.bateria({"k": "X... ..X. ...X ....", "c": "X... ..X. ...X ....", "h": ".... .... .... x.x."}, vel=0.9)
-					c.limpia(arp(acorde, (None, None, None, None, None, None, 4, 3)), vel=0.5)
-				else:
-					c.power(pw(acorde, "mmmm mmmm"), vel=0.8)
-					c.bajo(bj(acorde, "RRRR RRRR"))
-					c.limpia(arp(acorde, (0, 2, 4, 3, 1, 3, 4, 2)), vel=0.55)
-					c.bateria(relleno("toms") if i == 3 else groove("punk2"), vel=0.9)
-				c.avanzar(16)
-		c.seccion("coro whoa")
-		c.nivel(0, 0.02)
-		cables_coro(c, C2_CORO)
-		if vuelta == 0:
-			c.seccion("twinkly de vuelta")
-			c.nivel(-2, 0.05)
-			c2_twinkle(c, 0.6, banda=0.9, dist=0.6)
-	c.seccion("puente: sólo twinkly y bombo, sube")
-	c.nivel(-5, 0.05)
-	c.nivel(0, 2 * 30 * c.s16)
-	for i in range(2):
-		c2_twinkle(c, 0.6, banda=0.4 + 0.25 * i, dist=(0.4 if i == 1 else None))
-	c.seccion("coro final x2")
-	cables_coro(c, C2_CORO)
-	cables_coro(c, C2_CORO)
-	c.seccion("final")
-	c2_twinkle(c, 0.7, banda=1.0, dist=1.0)
-	c.power(pw("Bm", "x-------"), extra=2.5)
-	c.bajo(bj("Bm", "R-------"), extra=2.5)
-	c.limpia([golpe("Bm", 20)] + ["-"] * 7, vel=0.6)
-	c.bateria({"k": "X...", "c": "X...", "s": "X..."})
-	c.avanzar(16)
-	return c
+BALADAS = {"jauria_1": J1, "jauria_2": J2, "jauria_3": J3, "jauria_4": J4, "jauria_5": J5, "jauria_6": J6,
+		   "cables_1": C1, "cables_2": C2}
 
 
 # ======================================================================
@@ -1931,6 +1686,7 @@ def lluvia():
 def radio_cocina():
 	"""El motivo por una radio AM vieja: banda angosta, estática, la señal se va y vuelve."""
 	c = cancion_radio()
+	c.cerrar()
 	L = c.t
 	n = int(L * SR)
 	crudo = sum(p.x for k, p in c.p.items())
@@ -1964,9 +1720,10 @@ def radio_cocina():
 # ======================================================================
 
 NIVELES_BANDA = {"limpia": -6.5, "limpia2": -15, "distor": -10, "bajo": -10, "bat": -9, "lead": -12, "voz": -16}
-# La Jauría: la segunda guitarra (tapping) al frente, el lead distorsionado un poco atrás.
-NIVELES_JAURIA = dict(NIVELES_BANDA, limpia2=-10, lead=-13.5)
-NIVELES_CABLES = {"limpia": -8, "limpia2": -15, "distor": -8, "bajo": -10, "bat": -8, "lead": -16, "voz": -11}
+# Baladas: la segunda guitarra canta la melodía, así que va al frente; el lead
+# distorsionado un poco atrás. Los Cables gritan más fuerte el coro.
+NIVELES_JAURIA = dict(NIVELES_BANDA, limpia2=-8, lead=-13.5)
+NIVELES_CABLES = dict(NIVELES_JAURIA, distor=-9, voz=-12)
 
 
 def hacer_cancion(fabrica, niveles, **kw):
@@ -1978,12 +1735,10 @@ def hacer_cancion(fabrica, niveles, **kw):
 TRABAJOS = {
 	"patio_de_luz": lambda: hacer_cancion(cancion_patio_de_luz, NIVELES_BANDA),
 	"patio_de_luz_final": lambda: hacer_cancion(cancion_patio_final, NIVELES_BANDA),
-	"jauria_1": lambda: hacer_cancion(cancion_jauria_1, NIVELES_JAURIA),
-	"jauria_2": lambda: hacer_cancion(cancion_jauria_2, NIVELES_JAURIA),
-	"jauria_3": lambda: hacer_cancion(cancion_jauria_3, NIVELES_JAURIA),
-	"cables_1": lambda: hacer_cancion(cancion_cables_1, NIVELES_CABLES, drive_distor=7.0),
-	"cables_2": lambda: hacer_cancion(cancion_cables_2, NIVELES_CABLES, drive_distor=7.0),
 }
+for _n, _datos in BALADAS.items():
+	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: balada(n, **d),
+															NIVELES_CABLES if n.startswith("cables") else NIVELES_JAURIA))
 
 AMBIENTES = {
 	"radio_cocina": (radio_cocina, -20.0),
