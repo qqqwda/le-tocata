@@ -21,6 +21,7 @@ const Absurdos := preload("res://scripts/demo/absurdos.gd")
 const Atropello := preload("res://scripts/demo/atropello.gd")
 const Borrachera := preload("res://scripts/demo/borrachera.gd")
 const EscenasTocata := preload("res://scripts/demo/escenas_tocata.gd")
+const Senales := preload("res://scripts/demo/senales.gd")
 const Pausa := preload("res://scripts/menu/pausa.gd")
 const Quiltro := preload("res://scripts/barrio/quiltro.gd")
 const SHADER_PSX := preload("res://shaders/psx.gdshader")
@@ -270,6 +271,9 @@ func _ready() -> void:
 	escenas = EscenasTocata.new()
 	escenas.juego = self
 	add_child(escenas)
+	var senales := Senales.new()
+	senales.juego = self
+	add_child(senales)
 	if rapido:
 		hud.escala_tiempo = 0.04
 		hud.auto_elegir = 0
@@ -441,6 +445,8 @@ func _cargable(tipo: String, pos: Vector3, rot_y := 0.0) -> StaticBody3D:
 		"estuche": "Tomar el estuche de la guitarra"}
 	i.texto = textos.get(tipo, "Tomar")
 	i.usado.connect(_tomar.bind(i, tipo))
+	i.set_meta("tipo", tipo)
+	i.add_to_group("cargables")
 	main.add_child(i)
 	return i
 

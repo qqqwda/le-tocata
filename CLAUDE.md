@@ -48,6 +48,7 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
 
   Se pasa con el tiempo y con el recuerdo. Cambia diálogos de la Vale y del Pato en el final.
 - Para revisar estas escenas sin jugar: `tools/captura_escenas.gd`.
+- **Señales de tarea** (`scripts/demo/senales.gd`): flechas verdes que se ven a través de los muros sobre lo que hay que tomar y donde dejarlo, según la etapa de la tarde (`_etapa_tarde()`), la BANDA y lo que Nico lleva (`_carga_tipo`). Un destino único lleva rótulo con nombre y metros. Los cargables están en el grupo `cargables` con el meta `tipo`. Si agregas una tarea nueva, agrega su regla en `_objetivos()`. Para revisarlas: `tools/captura_senales.gd`.
 - `main.tscn` instancia: Ambiente, Casa, Patio, Barrio (`barrio.gd`), Detalles_Casa (`casa_chilena.gd`), Props, Iluminación, Jugador y Juego (`juego.gd`).
 - `scripts/demo/juego.gd` es el **director del demo**: fases, interactuables, fila, cobro, ruido, cortes de luz, la banda en el escenario, la vecina en la ventana, el recuerdo y los finales.
 - `scripts/demo/hud.gd` es la interfaz con estética de terminal verde. `hablar()` muestra una caja de diálogo y espera E o Espacio (en la prueba, `auto_avanzar`). `elegir()` ofrece opciones con las teclas 1 a 3. `decir()` pone subtítulos sueltos que no detienen el juego.
