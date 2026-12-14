@@ -10,7 +10,6 @@
 [ext_resource type="Material" path="res://materiales/afiche_3.tres" id="m_af3"]
 [ext_resource type="Material" path="res://materiales/tela_escenario.tres" id="m_tela"]
 [ext_resource type="Material" path="res://materiales/mueble_cocina.tres" id="m_mueble"]
-[ext_resource type="Material" path="res://materiales/mesa_plegable.tres" id="m_mesa"]
 [ext_resource type="Material" path="res://materiales/metal.tres" id="m_metal"]
 [ext_resource type="Material" path="res://materiales/luz_fria.tres" id="m_fria"]
 
@@ -406,35 +405,6 @@ rotation = Vector3(0, 1.571, 0)
 cast_shadow = 0
 mesh = SubResource("flyer_grande")
 material_override = ExtResource("f10")
-
-[node name="Mesa_Cocina" type="CSGCombiner3D" parent="."]
-position = Vector3(2, 0.4, -3.05)
-use_collision = true
-
-[node name="Cubierta" type="CSGBox3D" parent="Mesa_Cocina"]
-position = Vector3(0, 0.74, 0)
-size = Vector3(1, 0.04, 0.7)
-material = ExtResource("m_mesa")
-
-[node name="Pata_1" type="CSGBox3D" parent="Mesa_Cocina"]
-position = Vector3(0.45, 0.36, 0.3)
-size = Vector3(0.04, 0.72, 0.04)
-material = ExtResource("m_metal")
-
-[node name="Pata_2" type="CSGBox3D" parent="Mesa_Cocina"]
-position = Vector3(-0.45, 0.36, 0.3)
-size = Vector3(0.04, 0.72, 0.04)
-material = ExtResource("m_metal")
-
-[node name="Pata_3" type="CSGBox3D" parent="Mesa_Cocina"]
-position = Vector3(0.45, 0.36, -0.3)
-size = Vector3(0.04, 0.72, 0.04)
-material = ExtResource("m_metal")
-
-[node name="Pata_4" type="CSGBox3D" parent="Mesa_Cocina"]
-position = Vector3(-0.45, 0.36, -0.3)
-size = Vector3(0.04, 0.72, 0.04)
-material = ExtResource("m_metal")
 
 [node name="Muebles_Altos" type="CSGBox3D" parent="."]
 position = Vector3(3.6, 2.3, -3)

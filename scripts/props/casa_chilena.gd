@@ -590,13 +590,14 @@ func _living(c: Node3D, madera: Material) -> void:
 	# Alfombra.
 	_caja(l, Vector3(-1.4, PB + 0.005, -7.5), Vector3(2.2, 0.01, 1.6), _m_tri("alfombra", Color.WHITE, Vector2(0.5, 0.71)))
 	# Sofá con cubrecama tejido, contra el muro del fondo, mirando a la tele.
+	# Corrido al poniente: deja libre la puerta al pasillo (x -0.6) y no toca la escalera (x < -2.9).
 	var tapiz := _m_tri("tela_lana", Color(0.42, 0.3, 0.22), Vector2(2, 2))
-	_caja(l, Vector3(-1.5, PB + 0.22, -5.62), Vector3(1.9, 0.44, 0.8), tapiz, true)
-	_caja(l, Vector3(-1.5, PB + 0.6, -5.3), Vector3(1.9, 0.6, 0.22), tapiz)
-	for sx in [-0.95, 0.95]:
-		_caja(l, Vector3(-1.5 + sx, PB + 0.5, -5.62), Vector3(0.18, 0.35, 0.8), tapiz)
-	_caja(l, Vector3(-1.5, PB + 0.47, -5.58), Vector3(1.5, 0.04, 0.7), _m_tri("cubrecama", Color(0.95, 0.85, 0.8), Vector2(2, 2)))
-	_quad(l, Vector3(-1.5, PB + 0.86, -5.4), Vector2(0.4, 0.3), _m_recorte("crochet"), PI)
+	_caja(l, Vector3(-1.95, PB + 0.22, -5.62), Vector3(1.6, 0.44, 0.8), tapiz, true)
+	_caja(l, Vector3(-1.95, PB + 0.6, -5.3), Vector3(1.6, 0.6, 0.22), tapiz)
+	for sx in [-0.8, 0.8]:
+		_caja(l, Vector3(-1.95 + sx, PB + 0.5, -5.62), Vector3(0.18, 0.35, 0.8), tapiz)
+	_caja(l, Vector3(-1.95, PB + 0.47, -5.58), Vector3(1.25, 0.04, 0.7), _m_tri("cubrecama", Color(0.95, 0.85, 0.8), Vector2(2, 2)))
+	_quad(l, Vector3(-1.95, PB + 0.86, -5.4), Vector2(0.4, 0.3), _m_recorte("crochet"), PI)
 	# Mesa de centro con carpeta de crochet, cenicero y control remoto.
 	_caja(l, Vector3(-1.4, PB + 0.4, -7.4), Vector3(1.0, 0.04, 0.55), madera)
 	for sx in [-0.45, 0.45]:
@@ -620,16 +621,17 @@ func _living(c: Node3D, madera: Material) -> void:
 	for k in 6:
 		_cilindro(l, Vector3(0.6, PB + 1.0 + (k / 3) * 0.4, -9.4 + (k % 3) * 0.35), 0.07, 0.05, 0.03, _m_color(Color(0.92, 0.9, 0.85)), 8)
 	_esfera(l, Vector3(0.6, PB + 1.95, -9.2), 0.06, _m_color(Color(0.7, 0.55, 0.3)))
-	# Estufa a parafina (con su resplandor) y un tarro de parafina.
-	_cilindro(l, Vector3(-0.2, PB + 0.3, -6.0), 0.17, 0.17, 0.6, _m_color(Color(0.3, 0.3, 0.32)), 10, true)
-	_cilindro(l, Vector3(-0.2, PB + 0.45, -6.0), 0.172, 0.172, 0.12, _m_color(Color(1.0, 0.45, 0.15), 3.0), 10)
-	_luz_interior(l, Vector3(-0.2, PB + 0.7, -6.0), Color(1.0, 0.5, 0.2), 0.8, 2.5)
-	_caja(l, Vector3(0.3, PB + 0.2, -5.55), Vector3(0.25, 0.4, 0.2), _m_color(Color(0.2, 0.35, 0.65)))
+	# Estufa a parafina (con su resplandor) y un tarro de parafina, junto al muro oriente,
+	# fuera del paso entre la puerta de la calle, la del pasillo y la de la abuela.
+	_cilindro(l, Vector3(0.45, PB + 0.3, -6.55), 0.17, 0.17, 0.6, _m_color(Color(0.3, 0.3, 0.32)), 10, true)
+	_cilindro(l, Vector3(0.45, PB + 0.45, -6.55), 0.172, 0.172, 0.12, _m_color(Color(1.0, 0.45, 0.15), 3.0), 10)
+	_luz_interior(l, Vector3(0.4, PB + 0.7, -6.55), Color(1.0, 0.5, 0.2), 0.8, 2.5)
+	_caja(l, Vector3(0.6, PB + 0.2, -6.95), Vector3(0.25, 0.4, 0.2), _m_color(Color(0.2, 0.35, 0.65)))
 	# Cajas de mudanza (se vende la casa).
 	for k in 3:
-		_caja(l, Vector3(0.55, PB + 0.2 + k * 0.38, -6.0 + (k % 2) * 0.05), Vector3(0.55, 0.38, 0.45), _m_color(Color(0.62, 0.5, 0.33)))
+		_caja(l, Vector3(0.55, PB + 0.2 + k * 0.38, -5.55 + (k % 2) * 0.05), Vector3(0.55, 0.38, 0.45), _m_color(Color(0.62, 0.5, 0.33)))
 	# Cuadros: la Última Cena sobre el sofá y fotos familiares.
-	_cuadro(l, Vector3(-1.5, PB + 1.65, -5.22), Vector2(0.9, 0.45), PI, Color(0.45, 0.3, 0.2))
+	_cuadro(l, Vector3(-1.95, PB + 1.65, -5.22), Vector2(0.9, 0.45), PI, Color(0.45, 0.3, 0.2))
 	for k in 3:
 		_cuadro(l, Vector3(-3.0 + k * 0.4, PB + 1.5 + (k % 2) * 0.12, -9.78), Vector2(0.22, 0.28), 0.0, Color(0.7, 0.65, 0.55))
 	_quad(l, Vector3(-0.6, PB + 2.0, -9.78), Vector2(0.28, 0.28), _m_recorte("reloj"), 0.0)
