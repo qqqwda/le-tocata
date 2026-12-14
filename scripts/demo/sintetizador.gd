@@ -8,6 +8,7 @@ extends Node3D
 ## `velocidad` < 1 la ralentiza y la baja de tono (pitch_scale), para el final.
 ##
 ## Repertorios: "cables" (Cables Pelaos), "jauria" (la Jauría, la banda de Pato),
+## "picaflores" (Los Picaflores, dúo instrumental de math rock: guitarra y batería),
 ## "patio_de_luz" (el tema de Pato, se corta de golpe a 1:17), "patio_de_luz_final"
 ## (el tema terminado) y "radio" (el motivo por una radio AM, en loop).
 ##   banda.repertorio = "cables"; banda.sonando = true
@@ -18,6 +19,7 @@ const CARPETA := "res://audio/canciones/"
 const REPERTORIOS := {
 	"cables": ["cables_3", "cables_1", "cables_4", "cables_2", "cables_5"],
 	"jauria": ["jauria_1", "jauria_4", "jauria_2", "jauria_5", "jauria_3", "jauria_6"],
+	"picaflores": ["picaflores_1", "picaflores_2", "picaflores_3"],
 	"patio_de_luz": ["patio_de_luz"],
 	"patio_de_luz_final": ["patio_de_luz_final"],
 	"radio": ["radio_cocina"],

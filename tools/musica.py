@@ -1797,6 +1797,152 @@ C5 = dict(bpm=196, gancho=[
 POP_PUNK = {"cables_3": C3, "cables_4": C4, "cables_5": C5}
 
 
+# ---------------------------------------------------------------- Los Picaflores
+# Dúo instrumental de math rock: solo guitarra limpia y batería (sin bajo ni voz).
+# La guitarra se toca a dos manos sobre el diapasón: la izquierda martilla los
+# bajos en las cuerdas graves (hammer-on desde la nada) y la derecha hace tapping
+# arriba, en compases raros (7/8, 9/8, 5/4) y grupos de 3 contra 4. La batería
+# sigue los acentos de la guitarra. Inspirado en el math rock de tapping limpio,
+# sin copiar temas.
+
+
+def dos_manos(izq, der, patron, ring=3):
+	"""Una semicorchea por letra: i = mano izquierda (siguiente nota de `izq`),
+	d = mano derecha (siguiente de `der`), x = las dos juntas, - = nada."""
+	out = []
+	a = b = 0
+	for ch in patron.replace(" ", ""):
+		if ch == "i":
+			out.append("h%s_%g" % (izq[a % len(izq)], ring + 3))
+			a += 1
+		elif ch == "d":
+			out.append("t%s_%g" % (der[b % len(der)], ring))
+			b += 1
+		elif ch == "x":
+			out.append("h%s_%g+t%s_%g" % (izq[a % len(izq)], ring + 6, der[b % len(der)], ring + 4))
+			a += 1
+			b += 1
+		else:
+			out.append("-")
+	return out
+
+
+def bat_sigue(patron, fuerte=True):
+	"""Batería que sigue a la guitarra: bombo en cada golpe de la izquierda,
+	caja a la mitad y al final del compás, fantasmas entre medio."""
+	p = patron.replace(" ", "")
+	n = len(p)
+	k = "".join(("X" if j == 0 else "x") if ch in "ix" else "." for j, ch in enumerate(p))
+	s = ["o" if (j % 4 == 3) else "." for j in range(n)]
+	s[(n // 2) // 2 * 2] = "X"
+	s[n - 2] = "X" if n > 12 else s[n - 2]
+	platillo = "".join(("x" if j % 4 == 0 else "o") if j % 2 == 0 else "." for j in range(n))
+	return {"k": k, "s": "".join(s), "H" if fuerte else "r": platillo}
+
+
+def picaflores(nombre_c, bpm, a, patron_a, b, patron_b, golpes):
+	"""a, b: listas de (izq, der) por compás. `golpes`: patrón del quiebre (x y silencios)."""
+	c = Cancion(nombre_c, bpm)
+	na, nb = len(patron_a.replace(" ", "")), len(patron_b.replace(" ", ""))
+
+	# parte C: misma base, pero la derecha toca notas largas (respira)
+	patron_c = "".join("i" if j % 8 == 0 else ("d" if j % 4 == 2 else "-") for j in range(na))
+
+	def parte(acordes, patron, n, vueltas=1, bat=None, vel=0.62, crash=True, ring=3):
+		for v in range(vueltas):
+			for i, (izq, der) in enumerate(acordes):
+				c.limpia(dos_manos(izq, der, patron, ring), paso=1, vel=vel, brillo=0.95)
+				if bat is not None:
+					g = bat_sigue(patron, bat)
+					if crash and i == 0 and v == 0:
+						g["c"] = "X" + "." * (n - 1)
+					c.bateria(g, vel=0.8 if bat else 0.6)
+				c.avanzar(n)
+
+	c.seccion("intro: guitarra sola")
+	c.nivel(-5, 0.01)
+	parte(a, patron_a, na)
+	c.seccion("entra la batería")
+	c.nivel(0, 0.02)
+	parte(a, patron_a, na, 2, bat=True)
+	c.seccion("parte B (bailable)")
+	parte(b, patron_b, nb, 2, bat=True)
+	c.seccion("parte C (respira)")
+	c.nivel(-3, 0.05)
+	parte(a, patron_c, na, 2, bat=False, vel=0.66, ring=7)
+	c.seccion("A de vuelta")
+	c.nivel(0, 0.02)
+	parte(a, patron_a, na, 2, bat=True)
+	c.seccion("quiebre: golpes y silencios")
+	c.nivel(-2, 0.05)
+	ng = len(golpes.replace(" ", ""))
+	for izq, der in a:
+		c.limpia(dos_manos(izq, der, golpes, ring=4), paso=1, vel=0.7, brillo=0.95)
+		p = golpes.replace(" ", "").replace("-", ".")
+		c.bateria({"k": p.replace("x", "X").replace("i", "x").replace("d", "."),
+				   "c": p.replace("x", "X").replace("i", ".").replace("d", "."),
+				   "s": p.replace("x", "x").replace("i", ".").replace("d", "o")}, vel=0.85)
+		c.avanzar(ng)
+	c.seccion("B suave, va subiendo")
+	c.nivel(-7, 0.05)
+	c.nivel(0, 2 * len(b) * nb * c.s16)
+	parte(b, patron_b, nb, 1, bat=False, vel=0.55, crash=False)
+	parte(b, patron_b, nb, 1, bat=True)
+	c.seccion("A final, apurando")
+	c.tempo(bpm + 4)
+	parte(a, patron_a, na, 2, bat=True)
+	c.seccion("final")
+	izq, der = a[0]
+	c.limpia(["h%s_24+t%s_24+t%s_24" % (izq[0], der[0], der[1])] + ["-"] * 15, paso=1, vel=0.7, brillo=0.95)
+	c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+	c.avanzar(16)
+	return c
+
+
+# "Colibrí". La mayor, 7/8 (3+2+2) y una parte B en 5/4.
+P1 = dict(bpm=158, a=[
+	(["A2", "E3", "A3"], ["B4", "C#5", "G#4", "E5"]),
+	(["F#2", "C#3", "F#3"], ["A4", "B4", "E5", "C#5"]),
+	(["D3", "A3", "F#3"], ["F#4", "A4", "C#5", "E5"]),
+	(["E2", "B2", "E3"], ["G#4", "C#5", "B4", "E5"]),
+], patron_a="iddidd idid iddd", b=[
+	(["D3", "A3"], ["E5", "C#5", "A4", "F#4"]),
+	(["E3", "B3"], ["E5", "B4", "G#4", "F#4"]),
+	(["C#3", "G#3"], ["E5", "C#5", "B4", "G#4"]),
+	(["F#3", "C#4"], ["A5", "E5", "C#5", "A4"]),
+], patron_b="iddd iddd idid iddd iddd", golpes="x----- x--- x-dd")
+
+# "Pasaje sin salida". Mi menor con Do lidio, 9/8 (2+2+2+3) y B en 4/4.
+P2 = dict(bpm=150, a=[
+	(["E2", "B2", "E3"], ["F#4", "G4", "D5", "B4"]),
+	(["C3", "G3", "C3"], ["E4", "F#4", "B4", "G4"]),
+	(["G2", "D3", "G3"], ["E4", "B4", "D5", "A4"]),
+	(["F#2", "D3", "A3"], ["A4", "E5", "D5", "F#4"]),
+], patron_a="idid idid idid iddidd", b=[
+	(["A2", "E3"], ["C5", "B4", "G4", "E4"]),
+	(["C3", "G3"], ["D5", "B4", "G4", "E4"]),
+	(["G2", "D3"], ["D5", "A4", "F#4", "B4"]),
+	(["B2", "F#3"], ["D#5", "B4", "F#4", "A4"]),
+], patron_b="iddd iddd iddi didd", golpes="x--- x--- x--- x-dddd")
+
+# "Ola de calor". Re mayor, 4/4 rápido con grupos de 3 encima y B en 6/8.
+P3 = dict(bpm=168, a=[
+	(["D3", "A3", "E3"], ["F#4", "A4", "C#5"]),
+	(["B2", "F#3", "D3"], ["E4", "A4", "D5"]),
+	(["G2", "D3", "B2"], ["F#4", "B4", "D5"]),
+	(["A2", "E3", "G3"], ["E4", "B4", "D5"]),
+], patron_a="iddiddiddidd idid", b=[
+	(["D3", "A3"], ["E5", "C#5", "A4"]),
+	(["G3", "D3"], ["F#5", "D5", "B4"]),
+	(["E3", "B3"], ["G5", "D5", "B4"]),
+	(["A3", "E3"], ["E5", "C#5", "G4"]),
+], patron_b="iddidd iddidd", golpes="x--x --x- --x- x-dd")
+
+PICAFLORES = {"picaflores_1": P1, "picaflores_2": P2, "picaflores_3": P3}
+# Sin bajo ni voces: la guitarra al frente.
+NIVELES_PICAFLORES = {"limpia": -6.0, "bat": -9.5}
+
+
 # ======================================================================
 # Ambientes (todo circular: loopean sin costura)
 # ======================================================================
@@ -2022,6 +2168,8 @@ for _n, _datos in BALADAS.items():
 	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: balada(n, **d), NIVELES_JAURIA))
 TRABAJOS["cables_1"] = lambda: hacer_cancion(cancion_cables_1, NIVELES_CABLES, drive_distor=7.0)
 TRABAJOS["cables_2"] = lambda: hacer_cancion(cancion_cables_2, NIVELES_CABLES, drive_distor=7.0)
+for _n, _datos in PICAFLORES.items():
+	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: picaflores(n, **d), NIVELES_PICAFLORES, rev=0.22))
 for _n, _datos in POP_PUNK.items():  # el gancho va con la guitarra solista: más adelante
 	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: pop_punk(n, **d), dict(NIVELES_CABLES, lead=-11), drive_distor=7.0))
 
