@@ -60,6 +60,12 @@ func _correr() -> void:
 		if not juego.luz and juego.tablero.activo:
 			await _foto("corte_de_luz")
 			juego._on_tablero()
+		if juego.reclamos == 0 and t > 20.0 and t < 22.0:
+			# Forzar un reclamo para ver a la vecina en la ventana.
+			juego._reclamo()
+			_mirar(Vector3(1.5, 1.7, 9.0), Vector3(8.3, 3.7, 6.8))
+			await _foto("vecina_reclama")
+			_mirar(Vector3(4.75, 1.6, -7.5), Vector3(4.75, 1.1, -11.5))
 		if juego.ruido > 80.0 and juego.volumen_alto:
 			juego._on_ampli()
 		elif juego.ruido < 30.0 and not juego.volumen_alto:

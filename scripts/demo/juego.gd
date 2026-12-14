@@ -6,6 +6,7 @@ const Interactuable := preload("res://scripts/demo/interactuable.gd")
 const Asistente := preload("res://scripts/demo/asistente.gd")
 const Sintetizador := preload("res://scripts/demo/sintetizador.gd")
 const Hud := preload("res://scripts/demo/hud.gd")
+const Lluvia := preload("res://scripts/props/lluvia.gd")
 const MAT_FLYER := preload("res://materiales/flyers/flyer_02_tocata_patio.tres")
 
 enum Fase { INTRO, PREPARACION, TOCATA, RECUERDO, FINAL, TERMINADO }
@@ -78,6 +79,8 @@ var _mats_ampolletas: Array[Material] = []
 var _mat_apagada := StandardMaterial3D.new()
 var _led_tablero: OmniLight3D
 var _luz_vecina: OmniLight3D
+var _vecina: Node3D
+var _lluvia_visual: Node3D
 
 
 func _ready() -> void:
@@ -132,9 +135,20 @@ func _crear_interactuables(main: Node) -> void:
 	_luz_vecina.light_color = Color(1, 0.85, 0.6)
 	_luz_vecina.light_energy = 3.0
 	_luz_vecina.omni_range = 4.0
-	_luz_vecina.position = Vector3(10.2, 3.8, 1.0)
+	_luz_vecina.position = Vector3(7.9, 4.1, 6.8)
 	_luz_vecina.visible = false
 	main.add_child.call_deferred(_luz_vecina)
+
+	# La vecina se asoma por la ventana que da al patio (casa de la derecha, patio.tscn).
+	_vecina = Asistente.new()
+	_vecina.estilo = Asistente.Estilo.VECINA
+	_vecina.solo_busto = true
+	_vecina.sin_interaccion = true
+	_vecina.enojada = true
+	_vecina.position = Vector3(8.3, 2.35, 6.8)
+	_vecina.rotation.y = -PI * 0.5
+	_vecina.visible = false
+	main.add_child.call_deferred(_vecina)
 
 
 ## La banda en el escenario: baterista, vocalista con guitarra y bajista. Tocan cuando suena.
@@ -381,7 +395,10 @@ func _reclamo() -> void:
 	reclamos += 1
 	ruido = 35.0
 	_luz_vecina.visible = true
-	get_tree().create_timer(6.0).timeout.connect(func(): _luz_vecina.visible = false)
+	_vecina.visible = true
+	get_tree().create_timer(6.0).timeout.connect(func():
+		_luz_vecina.visible = false
+		_vecina.visible = false)
 	match reclamos:
 		1:
 			hud.decir("Vecina", "¡Bajen esa música, cabros de porquería! ¡Son las once de la noche!", 4.0)
@@ -458,6 +475,8 @@ func _recuerdo() -> void:
 	post.set_shader_parameter("contraste", 1.35)
 	_aplicar_luces(true, true)
 	lluvia.sonando = true
+	_lluvia_visual = Lluvia.new()
+	get_parent().add_child(_lluvia_visual)
 	_figura = _crear_figura()
 
 	await hud.fundido(0.0, 1.5)
@@ -478,6 +497,9 @@ func _recuerdo() -> void:
 	await _linea("Nico", "Yo enchufé todo a ese alargador.", 4.0)
 	await _linea("Nico", "Nunca terminamos el tema.", 3.5)
 	lluvia.sonando = false
+	if _lluvia_visual:
+		_lluvia_visual.queue_free()
+		_lluvia_visual = null
 
 	ambiente.restaurar_post()
 	fase = Fase.FINAL

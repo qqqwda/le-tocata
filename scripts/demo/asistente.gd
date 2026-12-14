@@ -11,7 +11,7 @@ const SHADER_PSX := preload("res://shaders/psx.gdshader")
 const SHADER_RECORTE := preload("res://shaders/psx_recorte.gdshader")
 const PIEL_POR_DEFECTO := Color(0.78, 0.6, 0.47)
 
-enum Estilo { AL_AZAR, METALERO, PUNK, EMO, POLERON, NORMAL }
+enum Estilo { AL_AZAR, METALERO, PUNK, EMO, POLERON, NORMAL, VECINA }
 enum Instrumento { NINGUNO, GUITARRA, BAJO, BATERIA }
 
 var color_ropa := Color(0.3, 0.3, 0.35)
@@ -32,6 +32,10 @@ var instrumento: Instrumento = Instrumento.NINGUNO
 var tocando := false
 ## Sin interactuable (la banda, las figuras del recuerdo).
 var sin_interaccion := false
+## Solo torso y cabeza (asomada por una ventana).
+var solo_busto := false
+## Agita el puño y grita (la vecina reclamando).
+var enojada := false
 
 static var _mats := {}
 static var _mallas := {}
@@ -180,6 +184,13 @@ func _armar() -> void:
 			capucha = true
 			pelo = _elegir(["jockey", "corto", "gorro"])
 			zapato = _elegir([Color(0.9, 0.9, 0.88), Color(0.3, 0.3, 0.32)])
+		Estilo.VECINA:
+			color_ropa = _elegir([Color(0.85, 0.55, 0.65), Color(0.55, 0.7, 0.85)])  # bata
+			color_piel = Color(0.86, 0.68, 0.56)
+			pelo = "rulos"
+			mochila = false
+			chaqueta = null
+			estampado = -1
 		Estilo.NORMAL:
 			pelo = _elegir(["corto", "largo", "corto", "pelado"])
 			manga_corta = _rng.randf() < 0.4
@@ -264,6 +275,10 @@ func _armar() -> void:
 	_cara = _quad(_cabeza, Vector3(0, 0.14, 0.136), Vector2(0.23, 0.23), _caras[_cara_base])
 	_pelo(m_pelo, pelo)
 
+	if solo_busto:
+		_pierna_i.visible = false
+		_pierna_d.visible = false
+		_cadera.get_child(0).visible = false
 	match instrumento:
 		Instrumento.GUITARRA, Instrumento.BAJO:
 			_guitarra(instrumento == Instrumento.BAJO)
@@ -299,6 +314,12 @@ func _pelo(m: Material, tipo: String) -> void:
 			_caja(_cabeza, Vector3(0, 0.23, 0.0), Vector3(0.275, 0.04, 0.275), _mat(Color(0.8, 0.8, 0.78)))
 		"pelado":
 			_caja(_cabeza, Vector3(0, 0.272, -0.01), Vector3(0.245, 0.01, 0.255), m)
+		"rulos":
+			var gris := _mat(Color(0.55, 0.52, 0.5))
+			_caja(_cabeza, Vector3(0, 0.26, -0.02), Vector3(0.26, 0.08, 0.27), gris)
+			var rulo := _mat(Color(0.95, 0.45, 0.6))
+			for i in 6:
+				_caja(_cabeza, Vector3(-0.09 + (i % 3) * 0.09, 0.31, -0.07 + (i / 3) * 0.1), Vector3(0.06, 0.05, 0.06), rulo)
 
 
 func _guitarra(bajo: bool) -> void:
@@ -354,6 +375,8 @@ func _process(delta: float) -> void:
 			position += d / largo * minf(velocidad * delta, largo)
 			rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), minf(1.0, delta * 10.0))
 		_animar_caminar(delta)
+	elif enojada:
+		_animar_enojo()
 	elif tocando and instrumento != Instrumento.NINGUNO:
 		_animar_tocar()
 	elif bailando:
@@ -461,6 +484,14 @@ func _animar_bailar(delta: float) -> void:
 	if _gesto == 2 and _t_gesto > 0.0:
 		# Cuernos arriba.
 		_brazo_d.rotation = Vector3(-2.8, 0, 0.15)
+
+
+func _animar_enojo() -> void:
+	_brazo_d.rotation = Vector3(-2.5 + sin(_t * 14.0) * 0.25, 0, 0.2)
+	_brazo_i.rotation = Vector3(-1.2, 0, -0.3)
+	_cabeza.rotation = Vector3(0.1 + sin(_t * 7.0) * 0.08, sin(_t * 3.0) * 0.15, 0)
+	_torso.rotation = Vector3(0.25, 0, 0)
+	_cara.material_override = _caras[5]
 
 
 func _animar_tocar() -> void:

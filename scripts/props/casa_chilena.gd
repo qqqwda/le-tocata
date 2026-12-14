@@ -22,6 +22,8 @@ func _reconstruir() -> void:
 	_patio()
 	_vecinos()
 	_cocina()
+	for foco in [Vector3(-7, 4.7, -12.7), Vector3(9, 4.7, -12.7), Vector3(-3, 4.2, 15.4)]:
+		_polillas(foco)
 
 
 func _fachada_casa() -> void:
@@ -315,3 +317,34 @@ func _cocina() -> void:
 	_esfera(k, Vector3(2.0, 2.77, -2.1), 0.05, _m_color(Color(1.0, 0.95, 0.8), 2.0), Vector3(1, 1.2, 1))
 	# Paño de cocina colgando del horno y un matamoscas.
 	_caja(k, Vector3(3.17, piso + 0.6, -1.85), Vector3(0.01, 0.3, 0.18), _m_tri("hule", Color(0.9, 0.9, 0.95), Vector2(3, 3)))
+
+
+## Polillas dando vueltas bajo un foco (partículas baratas en CPU).
+func _polillas(pos: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	p.position = pos
+	p.amount = 14
+	p.lifetime = 1.4
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.45
+	p.direction = Vector3(0, 0, 1)
+	p.spread = 180.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.4
+	p.angular_velocity_min = -400.0
+	p.angular_velocity_max = 400.0
+	p.tangential_accel_min = 2.0
+	p.tangential_accel_max = 4.0
+	p.radial_accel_min = -2.5
+	p.radial_accel_max = -1.5
+	p.damping_min = 0.5
+	p.damping_max = 1.0
+	var b := BoxMesh.new()
+	b.size = Vector3(0.035, 0.01, 0.025)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1.0, 0.9, 0.7)
+	b.material = m
+	p.mesh = b
+	_raiz.add_child(p)
