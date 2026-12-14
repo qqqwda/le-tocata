@@ -15,6 +15,13 @@ var gravedad: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var bloqueado: bool = false
 ## Interactuable al que apunta la cámara (o null).
 var apuntado: Node = null
+## Objeto que lleva en las manos (o null). Lo maneja juego.gd con tomar() y soltar().
+var cargado: Node3D = null
+## Si lo que lleva es pesado, camina más lento.
+var carga_pesada := false
+
+## Se apretó E sin apuntar a nada (por ejemplo, para dejar lo que lleva en el suelo).
+signal accion_libre
 
 
 func _ready() -> void:
@@ -47,6 +54,8 @@ func _physics_process(delta: float) -> void:
 	var entrada: Vector2 = Vector2.ZERO if bloqueado else Input.get_vector("mover_izquierda", "mover_derecha", "mover_adelante", "mover_atras")
 	var direccion: Vector3 = (transform.basis * Vector3(entrada.x, 0.0, entrada.y)).normalized()
 	var velocidad_objetivo: float = velocidad_correr if Input.is_action_pressed("correr") else velocidad_caminar
+	if cargado and carga_pesada:
+		velocidad_objetivo = velocidad_caminar * 0.75
 
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	horizontal = horizontal.lerp(direccion * velocidad_objetivo, clampf(aceleracion * delta, 0.0, 1.0))
@@ -68,3 +77,37 @@ func _actualizar_apuntado() -> void:
 func _interactuar() -> void:
 	if apuntado != null and is_instance_valid(apuntado):
 		apuntado.usar()
+	else:
+		accion_libre.emit()
+
+
+## Toma un objeto: queda en las manos, frente a la cámara.
+func tomar(n: Node3D, pesado := false) -> void:
+	cargado = n
+	carga_pesada = pesado
+	if n.get_parent():
+		n.get_parent().remove_child(n)
+	$Cabeza/Camara.add_child(n)
+	n.position = Vector3(0.0, -0.42, -0.75) if pesado else Vector3(0.22, -0.3, -0.5)
+	n.rotation = Vector3(0, PI, 0)
+
+
+## Suelta lo que lleva y lo deja en `donde` (en el mundo). Devuelve el objeto.
+func soltar(donde: Node, pos: Vector3, rot_y := 0.0) -> Node3D:
+	var n := cargado
+	if n == null:
+		return null
+	cargado = null
+	carga_pesada = false
+	n.get_parent().remove_child(n)
+	donde.add_child(n)
+	n.global_position = pos
+	n.rotation = Vector3(0, rot_y, 0)
+	return n
+
+
+## Punto del suelo frente al jugador, a `dist` metros.
+func punto_al_frente(dist := 0.9) -> Vector3:
+	var p := global_position - global_transform.basis.z * dist
+	p.y = global_position.y
+	return p

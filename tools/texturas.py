@@ -794,6 +794,98 @@ def cuadros():
     guardar_pil("reloj", im, 0.1, 623)
 
 
+# ------------------------------------------------------------------ interior de la casa
+
+def papel_mural():
+    """Papel mural floreado y desteñido de casa de abuela. Tile = 0.5 m."""
+    w = h = 32
+    img = color((0.86, 0.8, 0.66), h, w)
+    for x in range(w):
+        if x % 8 in (0, 1):
+            img[:, x] *= 0.94  # franjas
+    r = np.random.default_rng(701)
+    for cy, cx in [(6, 4), (22, 12), (14, 20), (30, 28)]:
+        for dy, dx in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            img[(cy + dy) % h, (cx + dx) % w] = (0.7, 0.45, 0.42)
+        img[cy % h, cx % w] = (0.85, 0.7, 0.35)
+        img[(cy + 2) % h, cx % w] = (0.45, 0.55, 0.38)
+        img[(cy + 3) % h, (cx + 1) % w] = (0.45, 0.55, 0.38)
+    img *= (0.94 + ruido(w, h, 4, 2, 702) * 0.1)[..., None]
+    mancha(img, 1, 3, (0.7, 0.6, 0.45), 0.2, 703)
+    guardar("papel_mural", img)
+
+
+def parquet():
+    """Parquet de tablillas en espiga, encerado y gastado. Tile = 1 m."""
+    w = h = 64
+    img = np.zeros((h, w, 3))
+    r = np.random.default_rng(711)
+    for by in range(0, h, 8):
+        for bx in range(0, w, 16):
+            vertical = ((bx // 16) + (by // 8)) % 2 == 0
+            base = np.array([0.58, 0.36, 0.2]) * (0.85 + r.random() * 0.25)
+            for y in range(by, by + 8):
+                for x in range(bx, bx + 16):
+                    v = 1.0 + 0.06 * math.sin((x if vertical else y) * 1.7 + r.random())
+                    img[y, x] = base * v
+            img[by, bx:bx + 16] *= 0.7
+            img[by:by + 8, bx] *= 0.7
+    img *= (0.92 + ruido(w, h, 6, 2, 712) * 0.14)[..., None]
+    guardar("parquet", img)
+
+
+def alfombra():
+    """Alfombra de living con borde y medallón. Tile = la alfombra entera (2 x 1.4 m)."""
+    w, h = 64, 44
+    img = color((0.45, 0.1, 0.1), h, w)
+    img[2:-2, 2:-2] = (0.7, 0.55, 0.35)
+    img[4:-4, 4:-4] = (0.5, 0.12, 0.12)
+    ys, xs = np.mgrid[0:h, 0:w]
+    d = np.abs(xs - w / 2) / (w / 2) + np.abs(ys - h / 2) / (h / 2)
+    img[(d < 0.55) & (d > 0.45)] = (0.75, 0.6, 0.35)
+    img[d < 0.2] = (0.2, 0.25, 0.4)
+    img[0, ::2] = img[-1, ::2] = (0.9, 0.85, 0.75)  # flecos
+    img *= (0.9 + ruido(w, h, 8, 2, 721) * 0.18)[..., None]
+    guardar("alfombra", img)
+
+
+def cubrecama():
+    """Cubrecama de chenille con dibujos en relieve. Tile = 0.5 m."""
+    w = h = 32
+    img = color((0.88, 0.82, 0.78), h, w)
+    for y in range(h):
+        for x in range(w):
+            if ((x + y) % 8 == 0) or ((x - y) % 8 == 0):
+                img[y, x] = (0.8, 0.62, 0.65)
+    img *= (0.95 + ruido(w, h, 16, 1, 731) * 0.08)[..., None]
+    guardar("cubrecama", img)
+
+
+def crochet():
+    """Carpeta de crochet (alfa recortado)."""
+    w = h = 32
+    img = color((0.95, 0.93, 0.88), h, w)
+    alfa = np.zeros((h, w))
+    ys, xs = np.mgrid[0:h, 0:w]
+    rr = np.hypot(xs - 15.5, ys - 15.5)
+    ang = np.arctan2(ys - 15.5, xs - 15.5)
+    alfa[(rr < 15) & ((rr.astype(int) % 3 == 0) | (np.abs(np.sin(ang * 8)) > 0.85))] = 1.0
+    alfa[rr < 3] = 1.0
+    guardar("crochet", img, alfa)
+
+
+def azulejo_bano():
+    w = h = 60
+    img = color((0.55, 0.6, 0.62), h, w)
+    r = np.random.default_rng(741)
+    for ty in range(6):
+        for tx in range(6):
+            base = np.array([0.55, 0.72, 0.82]) * (0.94 + r.random() * 0.08)
+            img[ty * 10:ty * 10 + 9, tx * 10:tx * 10 + 9] = base
+    mancha(img, 1, 3, (0.45, 0.5, 0.45), 0.3, 742)
+    guardar("azulejo_bano", img)
+
+
 if __name__ == "__main__":
     estuco(); ladrillo(); concreto(); asfalto(); baldosa(); teja(); zinc(); madera(); pandereta()
     tierra(); pasto(); hojas(); corteza()
@@ -801,3 +893,5 @@ if __name__ == "__main__":
     ventanas(); puertas(); cortina_metalica(); letreros(); micro()
     caras(); estampados()
     azulejo(); hule(); cuadros()
+    papel_mural(); parquet(); alfombra(); cubrecama(); crochet(); azulejo_bano()
+    import texturas_personas; texturas_personas.todo()
