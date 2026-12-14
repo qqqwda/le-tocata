@@ -24,9 +24,9 @@ size = Vector3(142, 6, 1)
 [node name="Suelo" type="Node3D" parent="."]
 
 [node name="Suelo_Base" type="CSGBox3D" parent="Suelo"]
-position = Vector3(0, -0.1, -2.5)
+position = Vector3(0, -0.1, -5)
 use_collision = true
-size = Vector3(140, 0.2, 85)
+size = Vector3(290, 0.2, 150)
 material = ExtResource("m_suelo")
 
 [node name="Pasto_Patio" type="CSGBox3D" parent="Suelo"]

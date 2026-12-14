@@ -127,7 +127,11 @@ func _reconstruir() -> void:
 	if con_micro:
 		var m := MICRO.new()
 		m.name = "Micro"
+		m.desde_x = -118.0
+		m.hasta_x = 118.0
 		_raiz.add_child(m)
+	# Todo lo nuevo va al final, para no cambiar la secuencia aleatoria del barrio original.
+	_barrio_ampliado()
 
 
 # ================================================================ materiales
@@ -311,6 +315,8 @@ func _quad(padre: Node3D, pos: Vector3, tam: Vector2, mat: Material, rot_y := PI
 ## Altura de la cara superior del suelo en (x, z) del mundo: las calcomanías van 2 cm encima.
 ## Si quedan más cerca, pelean con el piso (z-fighting) y "cambian de color" al caminar.
 func _suelo_y(x: float, z: float) -> float:
+	if x > -110.0 and x < -78.0 and z > -10.0 and z < 15.0:
+		return 0.07  # plaza (prados y multicancha)
 	if z > -12.0 and z < -10.0:
 		return 0.04  # nuestra vereda (patio.tscn)
 	if z >= -17.0 and z <= -12.0:
@@ -1216,7 +1222,7 @@ func _letreros_calle() -> void:
 	_quad(s, Vector3(-8.2, 2.75, -11.85), Vector2(1.3, 0.2), _m_uv("letrero_calle"), PI * 0.5)
 	_quad(s, Vector3(-8.2, 2.75, -11.85), Vector2(1.3, 0.2), _m_uv("letrero_calle"), -PI * 0.5)
 	# PARE al final del pasaje.
-	for x in [-63.0, 63.0]:
+	for x in [-71.0, 71.0]:
 		_cilindro(s, Vector3(x, 1.2, -17.4), 0.04, 0.04, 2.4, M_METAL, 4, true)
 		_quad(s, Vector3(x, 2.25, -17.45), Vector2(0.6, 0.6), _m_recorte("letrero_pare"), PI if x < 0.0 else 0.0)
 		_caja(s, Vector3(x * 1.0 + (-1.5 if x > 0.0 else 1.5), 0.025, -14.5), Vector3(0.3, 0.01, 4.6), _m_color(Color(0.8, 0.8, 0.78)))
@@ -1380,8 +1386,8 @@ func _arboles_lejanos() -> void:
 		_palmera(a, p, rng.randf_range(1.2, 1.5))
 	var z := -40.0
 	while z < 38.0:
-		_arbol(a, Vector3(-67.5, 0, z), rng.randf_range(1.3, 2.0))
-		_arbol(a, Vector3(67.5, 0, z), rng.randf_range(1.3, 2.0))
+		_arbol(a, Vector3(-138.0, 0, z), rng.randf_range(1.3, 2.0))
+		_arbol(a, Vector3(138.0, 0, z), rng.randf_range(1.3, 2.0))
 		z += rng.randf_range(6.0, 10.0)
 
 
@@ -1413,3 +1419,402 @@ func _blocks_lejanos() -> void:
 					_caja(n, Vector3(-9.6 + c * 2.75, 1.05 + piso * 2.7, 4.8), Vector3(1.6, 0.5, 0.05), _m_color(col.darkened(0.3)))
 		# Escalera exterior.
 		_caja(n, Vector3(11.5, 5.6, 0), Vector3(1.2, 11.2, 3.0), _m_tri("concreto", Color(0.5, 0.5, 0.5)))
+
+
+
+# ================================================================ barrio ampliado
+## Más allá de las casas originales (|x| > 56): esquinas con calles transversales en x = ±75,
+## otra cuadra de casas a cada lado, la plaza Los Aromos al poniente y, al fondo, una avenida
+## con blocks, para que al llegar a un extremo no se vea vacío.
+## Todo calza borde con borde con lo de patio.tscn (vereda y calle llegan hasta x = ±70):
+## nada se pisa con nada (sin superficies coplanares).
+
+const CRUCE := 75.0  # centro de las calles transversales (ancho 6: de 72 a 78)
+const FIN := 112.0   # donde empieza la avenida
+
+
+func _barrio_ampliado() -> void:
+	var b := Node3D.new()
+	b.name = "Ampliacion"
+	_raiz.add_child(b)
+	_calles_ampliadas(b)
+	# Cuadras nuevas. Nuestro lado (z = -10, crecen hacia +z).
+	_lote(Vector3(-64, 0, -10), 0.0, "continua", 25.0)
+	_lote(Vector3(64, 0, -10), 0.0, "villa", 25.0)
+	_lote(Vector3(86, 0, -10), 0.0, "villa", 25.0)
+	_lote(Vector3(102, 0, -10), 0.0, "continua", 25.0)
+	# Vereda de enfrente.
+	for d in [[-64.0, "villa"], [64.0, "continua"], [-86.0, "villa"], [-102.0, "continua"], [86.0, "almacen"], [102.0, "villa"]]:
+		_lote(Vector3(d[0], 0, -19), PI, d[1], 24.0)
+	# Fila de atrás.
+	for x in [-64.0, 64.0, 86.0, 102.0, -86.0, -102.0]:
+		_lote(Vector3(x, 0, 32), PI, "villa" if rng.randf() < 0.6 else "continua", 16.0)
+	# Muros de esquina (donde el lote da a la calle transversal y no tiene pandereta propia).
+	var pand := _m_tri("pandereta", Color(0.68, 0.68, 0.66), Vector2(0.5, 0.5), false, 0.4)
+	for m in [[-72.0, -10.0, 15.0], [78.0, -10.0, 15.0], [72.0, -43.0, -19.0], [110.0, -43.0, -19.0],
+			[-78.0, -43.0, -19.0], [72.0, 16.0, 32.0], [110.0, 16.0, 32.0], [-78.0, 16.0, 32.0]]:
+		var largo: float = m[2] - m[1]
+		_caja(b, Vector3(m[0], 1.0, (m[1] + m[2]) * 0.5), Vector3(0.12, 2.0, largo), pand, true)
+		_rayado(b, Vector3(m[0] + (0.07 if m[0] > 0.0 else -0.07), 1.2, m[1] + largo * 0.4), PI * 0.5 if m[0] > 0.0 else -PI * 0.5)
+	# Callejón (detrás de los patios) y muro del fondo de la plaza.
+	for t in [[64.0, 72.0], [78.0, 110.0], [-72.0, -64.0], [-110.0, -78.0]]:
+		_caja(b, Vector3((t[0] + t[1]) * 0.5, 1.0, 15.05), Vector3(t[1] - t[0], 2.0, 0.12), pand, true)
+	_plaza(b)
+	_animita(b, Vector3(-79.2, 0.04, -9.3))
+	_avenida(b)
+	# Faroles nuevos (sin sombras: están lejos de donde pasa la historia).
+	for x in [-90.0, -104.0, 86.0, 104.0]:
+		_farol(b, Vector3(x, 0, -11.7), 0.0, rng.randf() < 0.25, false)
+	for lado: float in [-1.0, 1.0]:
+		for fz in [-32.0, 4.0]:
+			_farol(b, Vector3((CRUCE - 2.7) * lado, 0, fz), -PI * 0.5 * lado, rng.randf() < 0.3, false)
+	# Autos estacionados en la vereda de enfrente.
+	var x := -108.0
+	while x < 108.0:
+		if absf(x) > 66.0 and absf(absf(x) - CRUCE) > 5.0 and rng.randf() < 0.5:
+			_auto(b, Vector3(x, 0, -16.1), -PI * 0.5 + rng.randf_range(-0.04, 0.04), rng.randf() < 0.1)
+		x += rng.randf_range(7.0, 10.0)
+	# Uno mal estacionado en la transversal.
+	_auto(b, Vector3(CRUCE + 1.8, 0, -30.0), 0.0, false)
+	_postes_ampliados(b)
+	# Más árboles lejanos detrás de las cuadras nuevas.
+	var ax := 70.0
+	while ax < 110.0:
+		for lado: float in [-1.0, 1.0]:
+			_arbol(b, Vector3(ax * lado + rng.randf_range(-2, 2), 0, -46.0 + rng.randf_range(-1.5, 1.5)), rng.randf_range(1.4, 2.1))
+			_arbol(b, Vector3(ax * lado + rng.randf_range(-2, 2), 0, 41.0 + rng.randf_range(-0.8, 0.8)), rng.randf_range(1.4, 2.1))
+		ax += rng.randf_range(7.0, 11.0)
+	# Pintadas con guiños de la época en los muros de esquina.
+	_pintada(b, Vector3(-72.07, 1.25, -4.0), -PI * 0.5, "pintada_lucro")
+	_pintada(b, Vector3(78.07, 1.25, -3.0), PI * 0.5, "pintada_pinguinos")
+	_pintada(b, Vector3(72.07, 1.2, -25.0), PI * 0.5, "pintada_bandas")
+	_pintada(b, Vector3(-78.07, 1.2, -30.0), -PI * 0.5, "pintada_micro")
+
+
+func _pintada(padre: Node3D, pos: Vector3, rot_y: float, tex: String, escala := 1.0) -> void:
+	_quad(padre, pos, Vector2(1.9, 0.95) * escala, _m_recorte(tex), rot_y, rng.randf_range(-0.05, 0.05))
+
+
+func _tira(padre: Node3D, x0: float, x1: float, z: float, ancho_z: float, alto: float, mat: Material) -> void:
+	_caja(padre, Vector3((x0 + x1) * 0.5, alto * 0.5, z), Vector3(x1 - x0, alto, ancho_z), mat, true)
+
+
+func _calles_ampliadas(b: Node3D) -> void:
+	var concreto := _m_tri("concreto", Color(0.62, 0.61, 0.58))
+	var asfalto := _m_tri("asfalto", Color(0.2, 0.2, 0.22), Vector2(0.5, 0.5))
+	var solera := _m_tri("concreto", Color(0.7, 0.69, 0.66))
+	for lado: float in [-1.0, 1.0]:
+		# Calle principal y calle trasera: siguen de largo hasta la avenida.
+		var a0 := 70.0 * lado
+		var a1 := FIN * lado
+		_tira(b, minf(a0, a1), maxf(a0, a1), -14.5, 5.0, 0.02, asfalto)
+		_tira(b, minf(a0, a1), maxf(a0, a1), 36.5, 5.0, 0.02, asfalto)
+		# Veredas, cortadas por la transversal.
+		for tramo in [[70.0, CRUCE - 3.0], [CRUCE + 3.0, FIN]]:
+			var t0: float = tramo[0] * lado
+			var t1: float = tramo[1] * lado
+			var x0 := minf(t0, t1)
+			var x1 := maxf(t0, t1)
+			for z in [-11.0, -18.0, 33.0]:
+				_tira(b, x0, x1, z, 2.0, 0.04, concreto)
+			for z in [-12.05, -16.95]:
+				_caja(b, Vector3((x0 + x1) * 0.5, 0.06, z), Vector3(x1 - x0, 0.12, 0.14), solera)
+		# Calle transversal (sin pisar la principal ni la trasera).
+		var cx := CRUCE * lado
+		for tramo in [[-75.0, -17.0], [-12.0, 34.0], [39.0, 65.0]]:
+			_caja(b, Vector3(cx, 0.01, (tramo[0] + tramo[1]) * 0.5), Vector3(6.0, 0.02, tramo[1] - tramo[0]), asfalto, true)
+			for sx in [-3.05, 3.05]:
+				_caja(b, Vector3(cx + sx, 0.06, (tramo[0] + tramo[1]) * 0.5), Vector3(0.14, 0.12, tramo[1] - tramo[0]), solera)
+		# Línea central de la principal, que sigue.
+		var linea := _m_color(Color(0.62, 0.62, 0.58))
+		var x := 72.0
+		while x < FIN - 2.0:
+			_caja(b, Vector3(x * lado, 0.03, -14.5), Vector3(rng.randf_range(1.2, 2.0), 0.01, 0.1), linea)
+			x += 5.0
+		# Paso de cebra en la esquina.
+		for k in 6:
+			_caja(b, Vector3(cx - 2.2 + k * 0.9, 0.03, -12.6), Vector3(0.45, 0.01, 1.0), linea)
+		# Manchas de aceite y hojarasca.
+		for i in 8:
+			_calco(b, Vector3(rng.randf_range(72.0, FIN - 2.0) * lado, 0.0, rng.randf_range(-16.5, -12.5)), rng.randf_range(0.8, 2.0),
+				"mancha_%d" % rng.randi_range(0, 3), rng.randf_range(0.4, 0.8))
+		for i in 6:
+			_calco(b, Vector3(cx + rng.randf_range(-2.5, 2.5), 0.0, rng.randf_range(-60.0, 30.0)), rng.randf_range(0.8, 1.8),
+				"hojarasca" if i % 2 == 0 else "mancha_1", 0.7)
+
+
+# ---------------------------------------------------------------- plaza Los Aromos
+
+func _plaza(b: Node3D) -> void:
+	var p := Node3D.new()
+	p.name = "Plaza_Los_Aromos"
+	p.position = Vector3(-94.0, 0, 2.5)  # 32 x 25: de x -110 a -78, de z -10 a 15
+	b.add_child(p)
+	# Suelo de maicillo, prados con pasto seco y senderos.
+	_caja(p, Vector3(0, 0.015, 0), Vector3(32.0, 0.03, 25.0), _m_tri("tierra", Color(0.95, 0.88, 0.75)), true)
+	var pasto := _m_tri("pasto", Color(0.85, 0.8, 0.6))
+	for r in [Rect2(-15.0, -11.5, 12.5, 7.5), Rect2(2.5, -11.5, 12.5, 7.5), Rect2(-1.6, -1.6, 3.2, 3.2)]:
+		_caja(p, Vector3(r.position.x + r.size.x * 0.5, 0.035, r.position.y + r.size.y * 0.5), Vector3(r.size.x, 0.04, r.size.y), pasto)
+	# Soleras de los prados.
+	var borde := _m_tri("concreto", Color(0.75, 0.74, 0.7))
+	for r in [Rect2(-15.0, -11.5, 12.5, 7.5), Rect2(2.5, -11.5, 12.5, 7.5)]:
+		_caja(p, Vector3(r.position.x + r.size.x * 0.5, 0.08, r.position.y), Vector3(r.size.x, 0.1, 0.1), borde)
+		_caja(p, Vector3(r.position.x + r.size.x * 0.5, 0.08, r.end.y), Vector3(r.size.x, 0.1, 0.1), borde)
+	# Palmera al centro, con su rodela de tierra.
+	_palmera(p, Vector3(0, 0.05, 0), 1.1)
+	# Árboles del perímetro con el tronco pintado con cal.
+	for q in [Vector3(-14.5, 0, -10.8), Vector3(-7.0, 0, -11.0), Vector3(7.0, 0, -11.0), Vector3(14.5, 0, -10.8),
+			Vector3(-15.0, 0, 3.0), Vector3(-15.0, 0, 11.5), Vector3(15.0, 0, -1.0), Vector3(-4.5, 0, 11.8)]:
+		_arbol(p, q, rng.randf_range(1.0, 1.35), true)
+	# Bancas de plaza (patas de concreto, tablas pintadas de verde).
+	for d in [[Vector3(-8.0, 0, -2.4), 0.0], [Vector3(8.0, 0, -2.4), 0.0], [Vector3(-2.8, 0, -6.5), PI * 0.5],
+			[Vector3(2.8, 0, -6.5), -PI * 0.5], [Vector3(-8.5, 0, 2.6), PI], [Vector3(-1.5, 0, 6.0), PI * 0.5]]:
+		_banca(p, d[0], d[1])
+	_juegos(p, Vector3(-9.5, 0, 7.0))
+	_multicancha(p, Vector3(7.5, 0, 6.5))
+	# Faroles de plaza (bajos, sin sombras).
+	for q in [Vector3(-12.0, 0, -4.0), Vector3(12.0, 0, -4.0), Vector3(-12.0, 0, 11.0), Vector3(0.0, 0, 9.0)]:
+		_farol(p, q, rng.randf() * TAU, rng.randf() < 0.3, false, 3.6)
+	# Letrero de la plaza.
+	_cilindro(p, Vector3(13.5, 1.0, -12.0), 0.04, 0.04, 2.0, M_METAL, 4, true)
+	var cartel := Label3D.new()
+	cartel.text = "PLAZA\nLOS AROMOS"
+	cartel.font_size = 40
+	cartel.pixel_size = 0.004
+	cartel.shaded = true
+	cartel.modulate = Color(0.95, 0.95, 0.9)
+	cartel.outline_modulate = Color(0.1, 0.25, 0.15)
+	cartel.outline_size = 10
+	cartel.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	cartel.position = Vector3(13.5, 2.25, -12.0)
+	cartel.rotation.y = PI
+	p.add_child(cartel)
+	_caja(p, Vector3(13.5, 2.25, -11.96), Vector3(1.4, 0.6, 0.04), _m_color(Color(0.1, 0.3, 0.18)))
+	_cilindro(p, Vector3(13.5, 2.25, -11.93), 0.03, 0.03, 0.62, M_METAL, 4)
+	# Basureros, teléfono público, quiltros durmiendo y un balón olvidado.
+	for q in [Vector3(-3.5, 0, -10.8), Vector3(10.0, 0, -0.8)]:
+		_canastillo(p, q)
+	_telefono(p, Vector3(-13.0, 0, -11.8))
+	_quiltro(p, Vector3(-5.0, 0.05, -4.0), 1.2)
+	_quiltro(p, Vector3(4.5, 0.05, 1.5), 4.0)
+	_esfera(p, Vector3(-6.0, 0.15, 9.5), 0.11, _m_color(Color(0.9, 0.9, 0.85)))
+	# Pintada en el muro del fondo.
+	_pintada(p, Vector3(-8.0, 1.2, 12.48), 0.0, "pintada_aromos", 1.2)
+	_pintada(p, Vector3(10.0, 1.2, 12.48), 0.0, "pintada_pato", 1.0)
+	for i in 6:
+		_calco(p, Vector3(rng.randf_range(-15, 15), 0.03, rng.randf_range(-12, 12)), rng.randf_range(0.8, 1.6), "hojarasca", 1.0)
+
+
+func _banca(padre: Node3D, pos: Vector3, rot: float) -> void:
+	var n := Node3D.new()
+	n.position = pos
+	n.rotation.y = rot
+	padre.add_child(n)
+	var hormigon := _m_tri("concreto", Color(0.7, 0.7, 0.68))
+	var tabla := _m_tri("madera", Color(0.35, 0.6, 0.35))
+	for sx in [-0.75, 0.75]:
+		_caja(n, Vector3(sx, 0.22, 0), Vector3(0.12, 0.44, 0.45), hormigon, true)
+		_caja(n, Vector3(sx, 0.6, -0.2), Vector3(0.12, 0.45, 0.08), hormigon)
+	for k in 3:
+		_caja(n, Vector3(0, 0.46, -0.15 + k * 0.15), Vector3(1.9, 0.04, 0.11), tabla)
+	for k in 2:
+		_caja(n, Vector3(0, 0.66 + k * 0.17, -0.23), Vector3(1.9, 0.11, 0.035), tabla, false, Vector3(-0.15, 0, 0))
+
+
+func _juegos(padre: Node3D, pos: Vector3) -> void:
+	var j := Node3D.new()
+	j.name = "Juegos"
+	j.position = pos
+	padre.add_child(j)
+	var rojo := _m_color(Color(0.75, 0.18, 0.15))
+	var amarillo := _m_color(Color(0.9, 0.72, 0.15))
+	var azul := _m_color(Color(0.2, 0.35, 0.7))
+	# Columpio: dos marcos en A y un travesaño; dos asientos colgando.
+	for sx in [-1.6, 1.6]:
+		for sz in [-0.6, 0.6]:
+			_cilindro(j, Vector3(sx, 1.2, sz * 0.5), 0.04, 0.04, 2.5, rojo, 5, true, Vector3(sz * 0.42, 0, 0))
+	_cilindro(j, Vector3(0, 2.38, 0), 0.045, 0.045, 3.3, amarillo, 6, false, Vector3(0, 0, PI * 0.5))
+	for sx in [-0.7, 0.7]:
+		var col := Node3D.new()
+		col.position = Vector3(sx, 2.35, 0)
+		col.rotation.x = rng.randf_range(-0.25, 0.25)
+		j.add_child(col)
+		for cz in [-0.18, 0.18]:
+			_caja(col, Vector3(0, -0.9, cz), Vector3(0.012, 1.8, 0.012), M_METAL)
+		_caja(col, Vector3(0, -1.82, 0), Vector3(0.45, 0.04, 0.42), _m_color(Color(0.1, 0.1, 0.1)))
+	# Resbalín: escalera, plataforma y rampa.
+	var r := Node3D.new()
+	r.position = Vector3(4.2, 0, 1.5)
+	j.add_child(r)
+	for sx in [-0.3, 0.3]:
+		_caja(r, Vector3(sx, 0.85, -0.9), Vector3(0.05, 1.7, 0.05), azul, true)
+		_caja(r, Vector3(sx, 0.85, -0.3), Vector3(0.05, 1.7, 0.05), azul)
+	for k in 5:
+		_caja(r, Vector3(0, 0.3 + k * 0.32, -0.95), Vector3(0.6, 0.04, 0.06), M_METAL)
+	_caja(r, Vector3(0, 1.7, -0.6), Vector3(0.65, 0.05, 0.65), azul)
+	_caja(r, Vector3(0, 0.95, 0.75), Vector3(0.5, 0.04, 2.2), _m_color(Color(0.8, 0.8, 0.82)), false, Vector3(-0.72, 0, 0))
+	for sx in [-0.26, 0.26]:
+		_caja(r, Vector3(sx, 1.03, 0.75), Vector3(0.03, 0.14, 2.2), amarillo, false, Vector3(-0.72, 0, 0))
+	# Balancín (sube y baja).
+	var s := Node3D.new()
+	s.position = Vector3(-0.5, 0, 4.0)
+	j.add_child(s)
+	_caja(s, Vector3(0, 0.25, 0), Vector3(0.2, 0.5, 0.2), rojo, true)
+	_caja(s, Vector3(0, 0.5, 0), Vector3(3.0, 0.06, 0.2), amarillo, false, Vector3(0, 0, 0.22))
+	for sx in [-1.3, 1.3]:
+		_caja(s, Vector3(sx, 0.5 + sx * 0.22 + 0.12, 0), Vector3(0.06, 0.25, 0.3), M_METAL, false, Vector3(0, 0, 0.22))
+
+
+func _multicancha(padre: Node3D, pos: Vector3) -> void:
+	var m := Node3D.new()
+	m.name = "Multicancha"
+	m.position = pos
+	padre.add_child(m)
+	_caja(m, Vector3(0, 0.03, 0), Vector3(14.0, 0.06, 10.0), _m_tri("concreto", Color(0.5, 0.55, 0.5)), true)
+	var blanco := _m_color(Color(0.85, 0.85, 0.8))
+	for z in [-4.8, 4.8]:
+		_caja(m, Vector3(0, 0.065, z), Vector3(13.6, 0.01, 0.08), blanco)
+	for x in [-6.8, 0.0, 6.8]:
+		_caja(m, Vector3(x, 0.065, 0), Vector3(0.08, 0.01, 9.6), blanco)
+	# Arcos de baby fútbol, con la red rota.
+	for sx in [-6.6, 6.6]:
+		var a := Node3D.new()
+		a.position = Vector3(sx, 0, 0)
+		a.rotation.y = 0.0 if sx < 0.0 else PI
+		m.add_child(a)
+		for z in [-1.5, 1.5]:
+			_cilindro(a, Vector3(0, 1.0, z), 0.04, 0.04, 2.0, blanco, 5, true)
+		_cilindro(a, Vector3(0, 2.0, 0), 0.04, 0.04, 3.0, blanco, 5, false, Vector3(PI * 0.5, 0, 0))
+		_quad(a, Vector3(-0.5, 1.0, 0), Vector2(3.0, 2.0), _m_recorte("malla", Color(0.8, 0.8, 0.8), true, 2.0), PI * 0.5)
+	# Reja perimetral en el fondo (para los pelotazos).
+	_quad(m, Vector3(0, 1.5, 5.9), Vector2(14.0, 3.0), _m_recorte("malla", Color(0.5, 0.55, 0.5), true, 3.0), 0.0)
+	_rayado(m, Vector3(-3.0, 1.0, 5.85), 0.0, 1.2)
+
+
+## Animita: casita de recuerdo junto a la calle, con velas, flores de plástico y una foto.
+func _animita(padre: Node3D, pos: Vector3) -> void:
+	var a := Node3D.new()
+	a.name = "Animita"
+	a.position = pos
+	a.rotation.y = PI
+	padre.add_child(a)
+	var cal := _m_color(Color(0.92, 0.92, 0.88))
+	_caja(a, Vector3(0, 0.2, 0), Vector3(0.7, 0.4, 0.5), _m_tri("ladrillo"), true)
+	_caja(a, Vector3(0, 0.65, 0), Vector3(0.6, 0.5, 0.45), cal)
+	_caja(a, Vector3(0, 0.95, 0), Vector3(0.7, 0.06, 0.55), _m_color(Color(0.55, 0.2, 0.15)), false, Vector3(0, 0, 0.0))
+	_caja(a, Vector3(0, 0.65, -0.231), Vector3(0.36, 0.36, 0.01), M_VIDRIO)
+	_caja(a, Vector3(0, 1.1, 0), Vector3(0.04, 0.28, 0.04), cal)
+	_caja(a, Vector3(0, 1.15, 0), Vector3(0.16, 0.04, 0.04), cal)
+	var foto := Label3D.new()
+	foto.text = "JONATHAN\n1984 - 2003\nTu familia\nno te olvida"
+	foto.font_size = 20
+	foto.pixel_size = 0.003
+	foto.shaded = true
+	foto.modulate = Color(0.15, 0.12, 0.1)
+	foto.position = Vector3(0, 0.62, -0.237)
+	foto.rotation.y = PI
+	foto.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	a.add_child(foto)
+	# Velas (con una luz chica que tiembla) y flores de plástico.
+	for k in 4:
+		var vx := -0.25 + k * 0.17
+		_cilindro(a, Vector3(vx, 0.47, -0.32), 0.025, 0.025, 0.12, cal, 5)
+		_caja(a, Vector3(vx, 0.55, -0.32), Vector3(0.015, 0.03, 0.015), _m_color(Color(1.0, 0.7, 0.3), 3.0))
+	for k in 5:
+		_esfera(a, Vector3(-0.3 + k * 0.15, 0.45, -0.42), 0.05, _m_color([Color(0.9, 0.2, 0.3), Color(0.95, 0.85, 0.2), Color(0.95, 0.95, 0.95)][k % 3]))
+	var l := OmniLight3D.new()
+	l.position = Vector3(0, 0.7, -0.5)
+	l.light_color = Color(1.0, 0.6, 0.25)
+	l.light_energy = 0.9
+	l.omni_range = 2.2
+	l.shadow_enabled = false
+	l.set_script(PARPADEO)
+	l.set("temblor", 0.35)
+	l.set("velocidad", 7.0)
+	a.add_child(l)
+
+
+# ---------------------------------------------------------------- la avenida y los blocks
+
+func _avenida(b: Node3D) -> void:
+	var asfalto := _m_tri("asfalto", Color(0.22, 0.22, 0.24), Vector2(0.5, 0.5))
+	var concreto := _m_tri("concreto", Color(0.6, 0.6, 0.58))
+	var amarilla := _m_color(Color(0.85, 0.7, 0.15))
+	for lado: float in [-1.0, 1.0]:
+		# Vereda (x 112..114), calzada (114..124) con bandejón al medio, vereda del otro lado.
+		_caja(b, Vector3(113.0 * lado, 0.02, -5.0), Vector3(2.0, 0.04, 140.0), concreto, true)
+		_caja(b, Vector3(119.0 * lado, 0.01, -5.0), Vector3(10.0, 0.02, 140.0), asfalto, true)
+		_caja(b, Vector3(119.0 * lado, 0.1, -5.0), Vector3(1.2, 0.2, 140.0), _m_tri("tierra"), true)
+		_caja(b, Vector3(125.0 * lado, 0.02, -5.0), Vector3(2.0, 0.04, 140.0), concreto, true)
+		var z := -70.0
+		while z < 60.0:
+			_caja(b, Vector3((116.5 * lado), 0.03, z), Vector3(0.1, 0.01, 2.0), amarilla)
+			_caja(b, Vector3((121.5 * lado), 0.03, z), Vector3(0.1, 0.01, 2.0), amarilla)
+			z += 6.0
+		# Árboles en el bandejón y faroles altos de avenida.
+		z = -66.0
+		while z < 58.0:
+			_arbol(b, Vector3(119.0 * lado, 0.2, z + rng.randf_range(-1.0, 1.0)), rng.randf_range(0.9, 1.3), true)
+			z += rng.randf_range(9.0, 13.0)
+		for fz in [-40.0, -14.5, 12.0]:
+			_farol(b, Vector3(113.2 * lado, 0, fz), -PI * 0.5 * lado, false, false, 7.0)
+		# Blocks de cuatro pisos mirando hacia nuestro pasaje (cierran la vista de la calle).
+		for bz in [-45.0, -14.5, 14.0, 42.0]:
+			_block(b, Vector3(131.0 * lado, 0, bz), -PI * 0.5 * lado)
+
+
+## Block de departamentos de cuatro pisos (mismo estilo que _blocks_lejanos).
+func _block(padre: Node3D, pos: Vector3, rot_y: float) -> void:
+	var n := Node3D.new()
+	n.position = pos
+	n.rotation.y = rot_y
+	padre.add_child(n)
+	var col := _color(PALETA_MUROS).darkened(0.2)
+	_caja(n, Vector3(0, 5.6, 0), Vector3(22.0, 11.2, 9.0), _m_tri("estuco", col, Vector2(0.5, 0.5)), true)
+	_caja(n, Vector3(0, 11.3, 0), Vector3(22.4, 0.2, 9.4), _m_color(Color(0.3, 0.3, 0.32)))
+	for piso in 4:
+		for c in 8:
+			var tex := "ventana_oscura"
+			var em := 0.0
+			var r := rng.randf()
+			if r < 0.3:
+				tex = VENTANAS_LUZ[rng.randi() % VENTANAS_LUZ.size()]; em = 1.4
+			elif r < 0.4:
+				tex = "ventana_tv"; em = 1.6
+			_quad(n, Vector3(-9.6 + c * 2.75, 1.6 + piso * 2.7, 4.52), Vector2(1.2, 1.1), _m_uv(tex, Color.WHITE, em), 0.0)
+			if rng.randf() < 0.25:
+				_caja(n, Vector3(-9.6 + c * 2.75, 1.05 + piso * 2.7, 4.8), Vector3(1.6, 0.5, 0.05), _m_color(col.darkened(0.3)))
+	_caja(n, Vector3(11.5, 5.6, 0), Vector3(1.2, 11.2, 3.0), _m_tri("concreto", Color(0.5, 0.5, 0.5)))
+	_rayado(n, Vector3(rng.randf_range(-8.0, 8.0), 1.0, 4.53), 0.0, 1.3)
+
+
+func _postes_ampliados(b: Node3D) -> void:
+	var concreto := _m_tri("concreto", Color(0.6, 0.6, 0.58), Vector2(2.0, 2.0))
+	var cables := PackedVector3Array()
+	for lado: float in [-1.0, 1.0]:
+		var anterior := [Vector3(66.0 * lado - 0.85, 7.92, -18.7), Vector3(66.0 * lado, 7.92, -18.7), Vector3(66.0 * lado + 0.85, 7.92, -18.7)]
+		for x in [88.0, 110.0]:
+			var base := Vector3(x * lado, 0, -18.7)
+			_cilindro(b, base + Vector3(0, 4.25, 0), 0.1, 0.17, 8.5, concreto, 6, true)
+			_caja(b, base + Vector3(0, 7.8, 0), Vector3(2.0, 0.12, 0.12), concreto)
+			var actuales := []
+			for dx in [-0.85, 0.0, 0.85]:
+				actuales.append(base + Vector3(dx, 7.92, 0))
+			for i in 3:
+				_catenaria(cables, anterior[i], actuales[i], 0.7)
+			anterior = actuales
+			if flyers_en_postes:
+				_flyer(b, base + Vector3(0, 1.6, 0.17), 0.0)
+	var malla := ArrayMesh.new()
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = cables
+	malla.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arr)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.02, 0.02, 0.03)
+	var mi := MeshInstance3D.new()
+	mi.mesh = malla
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b.add_child(mi)

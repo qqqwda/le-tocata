@@ -17,14 +17,30 @@ const GENTE := {
 	"cabro_2": [Asistente.Estilo.POLERON, "Cabra", Vector3(26.9, 0.04, -18.0), PI * 1.25, true, true, true, ""],
 	"curao": [Asistente.Estilo.NORMAL, "Don Enrique", Vector3(-20.5, -0.22, -18.75), PI, false, true, true, "Hablar con el curao de la esquina"],
 	"nina_pelota": [Asistente.Estilo.NORMAL, "Niña", Vector3(-6.0, 0.02, -14.6), PI * 0.5, true, true, false, "Hablar con la niña de la pelota"],
+	"pokemon_1": [Asistente.Estilo.EMO, "Pokemona", Vector3(-87.5, 0.07, -0.5), PI * 0.3, true, true, true, "Hablar con los de la plaza"],
+	"pokemon_2": [Asistente.Estilo.EMO, "Pokemón", Vector3(-86.6, 0.07, 0.4), PI * 1.3, false, true, true, ""],
+	"pokemon_3": [Asistente.Estilo.PUNK, "Pokemona", Vector3(-88.4, 0.07, 0.6), PI * 0.8, true, true, true, ""],
 	"evangelico": [Asistente.Estilo.VENDEDOR, "Hermano", Vector3(-34.0, 0.04, -18.0), PI, false, false, true, "Hablar con el predicador"],
 }
 
+const _POKE_TARDE := [
+	[["Pokemona", "¿Tení fotolog? Agrégame. Yo te firmo de vuelta, palabra."], ["Nico", "No tengo."], ["Pokemona", "...¿Y cómo existís?"]],
+	[["Pokemón", "Estamos ensayando el perreo pa la fiesta del sábado. No mires."]],
+	[["Pokemona", "Ayer estuvimos en el Portal. Nos echaron. Igual fue bacán."]],
+]
+const _POKE_NOCHE := [
+	[["Pokemona", "Se escucha tu tocata hasta acá. Igual es medio fome sin reggaetón."], ["Pokemón", "El de la batería es mino, eso sí."]],
+	[["Pokemona", "Oye... hace rato pasó un cabro chico pa tu casa. Solo. Con un polerón como de los noventa."], ["Pokemón", "Le hablamos y no se dio vuelta. Medio flaite."]],
+	[["Pokemón", "La animita de la esquina tiene las velas prendidas. Nunca nadie las prende."]],
+]
+
 ## Conversaciones: cada visita usa la siguiente; la última se repite.
 const TARDE := {
+	"pokemon_1": _POKE_TARDE,
 	"sopaipillero": [
 		[["Sopaipillero", "¡Sopaipillas, sopaipillas calentitas! ¿Con pebre o con mostaza, joven?"], ["Nico", "Ahora no, gracias. Ando con la tocata."], ["Sopaipillero", "¿La tocata? Paso a venderles a la salida entonces. A las doce todos tienen hambre."]],
 		[["Sopaipillero", "Llevo veinte años en esta esquina. Conocí a su abuelo, oiga. Me compraba de a seis."]],
+		[["Sopaipillero", "Los cabros del liceo de la esquina estuvieron en toma un mes. Me compraban sopaipillas por la reja. Buen negocio, la revolución."]],
 		[["Sopaipillero", "Si llueve me voy. El aceite y el agua no se llevan."]],
 	],
 	"cuidador": [
@@ -32,12 +48,13 @@ const TARDE := {
 		[["Cuidador", "Aquí no se pierde ni un espejo mientras yo esté. Bueno, a veces sí. Pero menos."]],
 	],
 	"senora_paradero": [
-		[["Señora", "¿Usted sabe si pasa la micro amarilla? Llevo media hora."], ["Nico", "Pasa cada veinte minutos, más o menos."], ["Señora", "Más o menos. Así es todo en este país, mijo."]],
+		[["Señora", "¿Usted sabe si pasa la micro amarilla? Llevo media hora."], ["Señora", "Dicen que el otro año las cambian todas. Por unas verdes, con tarjeta. Yo no me voy a aprender eso."], ["Nico", "Pasa cada veinte minutos, más o menos."], ["Señora", "Más o menos. Así es todo en este país, mijo."]],
 		[["Señora", "Voy donde mi hija, a Maipú. Me llevo la bolsa con los porotos que le gustan al nieto."]],
 	],
 	"cabro_1": [
 		[["Cabro", "¿Qué onda, compadre? ¿Hay tocata hoy?"], ["Nico", "A las diez. Una luca."], ["Cabra", "¿Una luca? ¿Y si llevamos chela?"], ["Nico", "Una luca igual."], ["Cabro", "Ya, ya. Ahí nos vemos, loco."]],
 		[["Cabra", "Mi hermano chico dice que la otra vez vio la tocata desde el techo. Le pegaron un reto."]],
+		[["Cabra", "¿Y qué bandas tocan? ¿No viene Tronic? ...Ya, era broma. Bueno, no tanto."], ["Cabro", "Ella tiene el disco de Gufi rayado de tanto ponerlo."]],
 		[["Cabro", "¿Tení un cigarro? ...Ya, no importa."]],
 	],
 	"curao": [
@@ -52,6 +69,7 @@ const TARDE := {
 }
 
 const NOCHE := {
+	"pokemon_1": _POKE_NOCHE,
 	"cuidador": [
 		[["Cuidador", "Buena la música, joven. Desde aquí se escucha clarito."], ["Cuidador", "Le cuido el furgón hasta que terminen. No se preocupe."]],
 		[["Cuidador", "Oiga... hace rato pasó un cabro chico pa su casa. Solo. Le grité y no me miró."]],

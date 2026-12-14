@@ -102,6 +102,18 @@ const CONVERSAS: Array[String] = [
 	"Mañana tengo prueba de cálculo. Da lo mismo.",
 	"¿A qué hora toca la Jauría?",
 	"Tu abuela es lo más. Me pasó un pan con palta por la ventana.",
+	# Guiños del 2006.
+	"¿Fuiste a ver a Tronic el otro día? Yo quedé sin voz. Bueno, como siempre.",
+	"Mi hermana chica está obsesionada con Gufi. Tiene el polerón y todo.",
+	"Estuvimos tres semanas en toma en el liceo. Mi vieja todavía no me habla.",
+	"¿Viste a los pingüinos en la tele? Medio Chile marchando con uniforme.",
+	"Sácame una foto pal fotolog. No, de este lado. No, de este otro.",
+	"Dicen que el próximo año sacan las micros amarillas. Van a poner unas articuladas.",
+	"Los pokemones de la plaza me miraron feo. Yo con mi chasquilla también los miré feo.",
+	"¿Alguien tiene saldo? Tengo que mandar un mensaje y me quedan cero pesos.",
+	"Este tema me lo grabé en un cassette de la radio. Con el locutor hablando encima.",
+	"Mi viejo dice que esto es puro ruido. Mi viejo escucha Los Prisioneros en loop.",
+	"Me salió más caro el completo que la entrada. Y el completo estaba malo.",
 ]
 
 var fase := Fase.INTRO

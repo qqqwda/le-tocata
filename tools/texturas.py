@@ -886,6 +886,34 @@ def azulejo_bano():
     guardar("azulejo_bano", img)
 
 
+def pintadas():
+    """Pintadas con texto fijo: guiños del 2006 (pingüinos, bandas de la época) y el Pato."""
+    textos = {
+        "pintada_lucro": ("NO + LUCRO", (200, 30, 40), "impact.ttf", 24),
+        "pintada_pinguinos": ("PINGÜINOS\n2006", (30, 30, 35), "impact.ttf", 20),
+        "pintada_bandas": ("TRONIC\nGUFI <3", (230, 60, 160), "comicbd.ttf", 18),
+        "pintada_aromos": ("LOS AROMOS\nKONTROLA", (40, 60, 200), "segoeprb.ttf", 15),
+        "pintada_pato": ("PATO\nVIVE", (235, 235, 230), "impact.ttf", 24),
+        "pintada_micro": ("CHAO MICRO\nAMARILLA", (240, 200, 30), "impact.ttf", 16),
+    }
+    r = np.random.default_rng(171)
+    for nombre, (txt, col, fnt, tam) in textos.items():
+        w, h = 128, 64
+        im, d = lienzo(w, h)
+        f = fuente(fnt, tam)
+        c = col + (255,)
+        for k in range(3):
+            d.multiline_text((6 + r.integers(0, 3), 4 + r.integers(0, 3)), txt, font=f, fill=c, spacing=0)
+        arr = np.asarray(im).copy()
+        for _ in range(8):
+            x = r.integers(6, w - 6)
+            ys = np.where(arr[:, x, 3] > 0)[0]
+            if len(ys):
+                y0 = ys.max()
+                arr[y0:min(h, y0 + r.integers(3, 14)), x] = c
+        guardar_pil(nombre, Image.fromarray(arr), 0.18, 180 + len(nombre))
+
+
 if __name__ == "__main__":
     estuco(); ladrillo(); concreto(); asfalto(); baldosa(); teja(); zinc(); madera(); pandereta()
     tierra(); pasto(); hojas(); corteza()
@@ -893,5 +921,6 @@ if __name__ == "__main__":
     ventanas(); puertas(); cortina_metalica(); letreros(); micro()
     caras(); estampados()
     azulejo(); hule(); cuadros()
+    pintadas()
     papel_mural(); parquet(); alfombra(); cubrecama(); crochet(); azulejo_bano()
     import texturas_personas; texturas_personas.todo()

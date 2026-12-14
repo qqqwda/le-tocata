@@ -7,6 +7,12 @@ extends SceneTree
 const VISTAS := {
 	"galeria": [Vector3(-0.4, 1.45, 9.6), Vector3(-0.4, 1.15, 6.0)],
 	"retrato": [Vector3(-1.1, 1.62, 7.05), Vector3(-1.1, 1.55, 6.0)],
+	"plaza": [Vector3(-80.0, 1.7, -13.0), Vector3(-94.0, 1.0, 2.0)],
+	"plaza_juegos": [Vector3(-96.0, 1.6, 3.0), Vector3(-104.0, 1.0, 9.0)],
+	"fin_oeste": [Vector3(-60.0, 1.7, -14.0), Vector3(-130.0, 3.0, -14.5)],
+	"fin_este": [Vector3(55.0, 1.7, -11.2), Vector3(130.0, 3.0, -14.5)],
+	"esquina_este": [Vector3(75.0, 1.7, -12.5), Vector3(75.0, 1.0, -50.0)],
+	"aerea_amplia": [Vector3(-60.0, 30.0, -50.0), Vector3(-85.0, 0.0, 0.0)],
 	"living": [Vector3(0.3, 2.1, -5.6), Vector3(-1.6, 1.0, -9.6)],
 	"pieza_abuela": [Vector3(1.4, 2.0, -5.0), Vector3(3.6, 1.0, -8.0)],
 	"escalera": [Vector3(-1.5, 2.0, -9.4), Vector3(-3.35, 2.6, -5.0)],
