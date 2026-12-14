@@ -111,7 +111,14 @@ func _correr() -> void:
 			if not fotos.has("fila"):
 				fotos["fila"] = true
 				await _foto("fila_porton")
-			juego._usar_persona(juego.fila[0])
+			var primero = juego.fila[0]
+			if primero.has_meta("colado"):
+				await juego.absurdos._on_colado(primero)
+				await _hasta(func(): return primero.global_position.y > 2.5, 10.0, "el Kevin no salió volando")
+				await _foto("kevin_vuela")
+				_revisar(juego.absurdos.colado_hecho, "no se hizo la escena del colado")
+			else:
+				juego._usar_persona(primero)
 		if not juego.luz and juego.tablero.activo:
 			if not fotos.has("corte"):
 				fotos["corte"] = true
@@ -153,6 +160,7 @@ func _correr() -> void:
 		if juego.flyer and is_instance_valid(juego.flyer):
 			break
 	_revisar(juego.recaudado_entradas > 0, "no se cobró ninguna entrada")
+	_revisar(juego.absurdos.colado_hecho, "nunca llegó el colado")
 	_revisar(juego.fase == F.TOCATA2 and juego.flyer and is_instance_valid(juego.flyer),
 		"no apareció el flyer del recuerdo (fase %d)" % juego.fase)
 	if _fallo:

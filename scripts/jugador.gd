@@ -35,8 +35,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# screen_relative no se escala con el viewport de 320x240.
 		var movimiento: Vector2 = (event as InputEventMouseMotion).screen_relative
-		rotate_y(-movimiento.x * sensibilidad_mouse)
-		cabeza.rotate_x(-movimiento.y * sensibilidad_mouse)
+		var sens: float = sensibilidad_mouse * float(_config("sensibilidad", 1.0))
+		var y_inv: float = -1.0 if _config("invertir_y", false) else 1.0
+		rotate_y(-movimiento.x * sens)
+		cabeza.rotate_x(-movimiento.y * sens * y_inv)
 		cabeza.rotation.x = clampf(cabeza.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 	elif event.is_action_pressed("liberar_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -44,6 +46,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("interactuar") and not bloqueado:
 		_interactuar()
+
+
+## Lee un valor del autoload Config (si existe; las herramientas corren sin él).
+func _config(clave: String, defecto):
+	var c := get_node_or_null("/root/Config")
+	return c.get(clave) if c else defecto
 
 
 func _physics_process(delta: float) -> void:

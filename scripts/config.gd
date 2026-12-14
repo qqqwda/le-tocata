@@ -1,0 +1,171 @@
+extends Node
+## Autoload "Config": configuración de video/controles y partidas guardadas.
+## - La configuración vive en user://config.cfg y se aplica al arrancar y al cambiarla.
+## - Las partidas son puntos de control (inicio de la tarde, la once) en user://partida_N.cfg.
+##   juego.gd guarda con guardar_partida() y, al empezar, lee `pendiente` para retomar.
+
+signal cambio
+
+const RUTA := "user://config.cfg"
+const SLOTS := 3
+const TAMANOS: Array[Vector2i] = [Vector2i(640, 480), Vector2i(1280, 960), Vector2i(1920, 1440)]
+const NOMBRES_TAMANO := ["640 x 480 (x1)", "1280 x 960 (x2)", "1920 x 1440 (x3)"]
+const FPS := [30, 60, 120, 0]
+const NOMBRES_FPS := ["30", "60", "120", "Sin límite"]
+const NOMBRES_SOMBRAS := ["Apagadas", "Bajas", "Altas"]
+
+# ---------------------------------------------------------------- video y controles
+var pantalla_completa := false
+var tamano := 1
+var vsync := true
+var limite_fps := 1
+var sombras := 2
+var niebla := true
+var brillo := 1.0
+var grano := 1.0
+var fov := 75.0
+var sensibilidad := 1.0
+var invertir_y := false
+
+# ---------------------------------------------------------------- partidas
+## Partida que hay que retomar al cargar main.tscn ({} = partida nueva).
+var pendiente: Dictionary = {}
+## Slot en uso (1..SLOTS).
+var slot := 1
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	cargar()
+	aplicar()
+	get_tree().node_added.connect(_al_agregar)
+
+
+func cargar() -> void:
+	var c := ConfigFile.new()
+	if c.load(RUTA) != OK:
+		return
+	for k in _claves():
+		set(k, c.get_value("video", k, get(k)))
+
+
+func guardar() -> void:
+	var c := ConfigFile.new()
+	for k in _claves():
+		c.set_value("video", k, get(k))
+	c.save(RUTA)
+
+
+func _claves() -> Array[String]:
+	return ["pantalla_completa", "tamano", "vsync", "limite_fps", "sombras", "niebla", "brillo", "grano",
+		"fov", "sensibilidad", "invertir_y"]
+
+
+## Aplica todo y avisa (la escena actual ajusta cámara, niebla y post-proceso).
+func aplicar() -> void:
+	var w := get_window()
+	if pantalla_completa:
+		w.mode = Window.MODE_FULLSCREEN
+	else:
+		if w.mode == Window.MODE_FULLSCREEN:
+			w.mode = Window.MODE_WINDOWED
+		var t := TAMANOS[clampi(tamano, 0, TAMANOS.size() - 1)]
+		var pantalla := DisplayServer.screen_get_usable_rect(w.current_screen).size
+		while t.y > pantalla.y and t.y > 480:
+			t /= 2
+		if w.size != t:
+			w.size = t
+			w.move_to_center()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = FPS[clampi(limite_fps, 0, FPS.size() - 1)]
+	var vp := get_viewport()
+	vp.positional_shadow_atlas_size = [0, 2048, 4096][clampi(sombras, 0, 2)]
+	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][clampi(sombras, 0, 2)], true)
+	_aplicar_escena()
+	cambio.emit()
+
+
+func _al_agregar(n: Node) -> void:
+	# Cuando aparecen la cámara del jugador o el ambiente, se les aplica la configuración.
+	if n is Camera3D or n.name == "Ambiente" or n is DirectionalLight3D:
+		_aplicar_a.call_deferred(n)
+
+
+func _aplicar_escena() -> void:
+	var raiz := get_tree().current_scene
+	if raiz == null:
+		return
+	for n in raiz.find_children("*", "Camera3D", true, false):
+		_aplicar_a(n)
+	for n in raiz.find_children("*", "DirectionalLight3D", true, false):
+		_aplicar_a(n)
+	var amb := raiz.find_child("Ambiente", true, false)
+	if amb:
+		_aplicar_a(amb)
+
+
+func _aplicar_a(n: Node) -> void:
+	if not is_instance_valid(n):
+		return
+	if n is Camera3D and n.get_parent() and n.get_parent().name == "Cabeza":
+		n.fov = fov
+	elif n is DirectionalLight3D:
+		if not n.has_meta("sombra_original"):
+			n.set_meta("sombra_original", n.shadow_enabled)
+		n.shadow_enabled = n.get_meta("sombra_original") and sombras > 0
+	elif n.name == "Ambiente":
+		var env_nodo := n.get_node_or_null("Entorno_Mundo") as WorldEnvironment
+		if env_nodo and env_nodo.environment and not niebla:
+			env_nodo.environment.volumetric_fog_enabled = false
+		var filtro := n.get_node_or_null("Post_Proceso/Filtro") as ColorRect
+		if filtro and filtro.material:
+			(filtro.material as ShaderMaterial).set_shader_parameter("brillo", brillo)
+			(filtro.material as ShaderMaterial).set_shader_parameter("escala_grano", grano)
+
+
+# ---------------------------------------------------------------- partidas
+
+func _ruta_slot(s: int) -> String:
+	return "user://partida_%d.cfg" % s
+
+
+## Datos del slot ({} si está vacío).
+func info_partida(s: int) -> Dictionary:
+	var c := ConfigFile.new()
+	if c.load(_ruta_slot(s)) != OK:
+		return {}
+	return c.get_value("partida", "datos", {})
+
+
+func guardar_partida(datos: Dictionary, s := -1) -> void:
+	if s < 0:
+		s = slot
+	var d := datos.duplicate()
+	d["fecha"] = Time.get_datetime_string_from_system(false, true)
+	d["unix"] = Time.get_unix_time_from_system()
+	var c := ConfigFile.new()
+	c.set_value("partida", "datos", d)
+	c.save(_ruta_slot(s))
+
+
+func borrar_partida(s: int) -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_ruta_slot(s)))
+
+
+## El slot guardado más reciente (0 si no hay ninguno).
+func ultima_partida() -> int:
+	var mejor := 0
+	var t := -1.0
+	for s in range(1, SLOTS + 1):
+		var d := info_partida(s)
+		if not d.is_empty() and float(d.get("unix", 0.0)) > t:
+			t = float(d.get("unix", 0.0))
+			mejor = s
+	return mejor
+
+
+func primer_slot_libre() -> int:
+	for s in range(1, SLOTS + 1):
+		if info_partida(s).is_empty():
+			return s
+	return 0

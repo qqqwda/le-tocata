@@ -10,6 +10,9 @@ uniform float vinieta : hint_range(0.0, 2.0) = 0.7;
 uniform float contraste : hint_range(0.5, 2.0) = 1.08;
 uniform float saturacion : hint_range(0.0, 2.0) = 0.9;
 uniform vec3 tinte : source_color = vec3(1.0);
+// Configuración del jugador (Config): no los toca ambiente.gd ni juego.gd.
+uniform float brillo : hint_range(0.5, 2.0) = 1.0;
+uniform float escala_grano : hint_range(0.0, 2.0) = 1.0;
 
 const float BAYER[16] = float[16](
 	0.0, 8.0, 2.0, 10.0,
@@ -27,11 +30,11 @@ void fragment() {
 	float luma = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(luma), c, saturacion);
 	c = (c - 0.5) * contraste + 0.5;
-	c *= tinte;
+	c *= tinte * brillo;
 
 	// Grano cambiando a 24 cuadros por segundo, como película.
 	float cuadro = floor(TIME * 24.0);
-	c += (azar(FRAGCOORD.xy + cuadro * vec2(17.3, 91.1)) - 0.5) * grano;
+	c += (azar(FRAGCOORD.xy + cuadro * vec2(17.3, 91.1)) - 0.5) * grano * escala_grano;
 
 	vec2 centro = SCREEN_UV - 0.5;
 	c *= clamp(1.0 - dot(centro, centro) * vinieta * 1.6, 0.0, 1.0);

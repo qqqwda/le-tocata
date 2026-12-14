@@ -16,6 +16,8 @@ const Hud := preload("res://scripts/demo/hud.gd")
 const Lluvia := preload("res://scripts/props/lluvia.gd")
 const Calle := preload("res://scripts/demo/calle.gd")
 const AmbienteSonoro := preload("res://scripts/demo/ambiente_sonoro.gd")
+const Absurdos := preload("res://scripts/demo/absurdos.gd")
+const Pausa := preload("res://scripts/menu/pausa.gd")
 const Quiltro := preload("res://scripts/barrio/quiltro.gd")
 const SHADER_PSX := preload("res://shaders/psx.gdshader")
 const MAT_FLYER := preload("res://materiales/flyers/flyer_02_tocata_patio.tres")
@@ -127,6 +129,10 @@ var cuaderno := false
 var recuerdos_casa: Dictionary = {}
 ## Lo raro de la noche (ver _proceso_raro).
 var sonidos: Node
+var absurdos: Node
+var pausa: CanvasLayer
+## Partida a retomar (la deja el menú en Config.pendiente).
+var _retomar: Dictionary = {}
 var _sombra_ventana: Node3D
 var _sombra_pasaje: Node3D
 var _t_visto := 0.0
@@ -220,6 +226,15 @@ func _ready() -> void:
 	add_child(hud)
 	sonidos = AmbienteSonoro.new()
 	add_child(sonidos)
+	pausa = Pausa.new()
+	add_child(pausa)
+	var cfg := get_node_or_null("/root/Config")
+	if cfg and not rapido:
+		_retomar = cfg.pendiente
+		cfg.pendiente = {}
+	absurdos = Absurdos.new()
+	absurdos.juego = self
+	add_child(absurdos)
 	if rapido:
 		hud.escala_tiempo = 0.04
 		hud.auto_elegir = 0
@@ -248,7 +263,13 @@ func _armar() -> void:
 	_crear_personajes()
 	_recolectar_luces()
 	_preparar_escenario()
-	_intro()
+	match str(_retomar.get("punto", "")):
+		"noche":
+			_retomar_noche()
+		"tarde":
+			_retomar_tarde()
+		_:
+			_intro()
 
 
 # ================================================================ armado
@@ -579,13 +600,13 @@ func _intro() -> void:
 	else:
 		await _linea("Abuela", "Ya. Pero algún día vas a tener que hablarlo. Antes que entreguemos la casa.", abuela)
 	await _linea("Abuela", "Antes que llegue tu gente, anda donde el Tito y tráeme pan. Media docena de marraquetas.", abuela)
-	await _linea("Abuela", "Y saca las sillas de la bodega. La puerta está abierta, como siempre.", abuela)
-	await _linea("Abuela", "Ahí están las cosas del Pato también... por si las quieres ver.", abuela)
-	await _linea("Nico", "Ya, abuela. Queda todo listo antes que llegue la banda.")
+	await _linea("Abuela", "El almacén, cruzando el pasaje, a la izquierda. Ya sabes.", abuela)
+	await _linea("Nico", "Ya, abuela. Vuelvo altiro.")
 	fase = Fase.TARDE
 	t_fase = 0.0
 	_terminar_dialogo()
-	hud.aviso("WASD caminar · Shift correr · E usar · 1-2-3 elegir", 6.0)
+	hud.aviso("WASD caminar · Shift correr · E usar · 1-2-3 elegir · Esc pausa", 6.0)
+	_guardar("tarde", "Noche 1 · La tarde (17:30)")
 
 
 func _luces_casa_encendidas(si: bool) -> void:
@@ -595,22 +616,62 @@ func _luces_casa_encendidas(si: bool) -> void:
 
 # ================================================================ tarde: tareas
 
+## La tarde se revela por etapas, para que el jugador aprenda de a poco:
+## 0 pan para la abuela → 1 patio (sillas y basura) → 2 flyers → 3 chelas.
+## Cada etapa la anuncia alguien; lo que ya se hizo antes de tiempo igual cuenta.
+var _etapa_vista := -1
+
+
+func _etapa_tarde() -> int:
+	if not pan_entregado:
+		return 0
+	if sillas_puestas < 6 or not basura_botada:
+		return 1
+	if flyers_pegados < 5:
+		return 2
+	return 3
+
+
 func _tareas_tarde() -> Array:
-	var lista := [
-		["Comprarle pan a la abuela (almacén de Don Tito)", tiene_pan or pan_entregado],
-		["Llevarle el pan a la abuela (cocina)", pan_entregado],
-		["Sacar las sillas de la bodega (%d/6)" % sillas_puestas, sillas_puestas >= 6],
-		["Recoger la basura del patio (%d/%d)" % [basura_recogida, BASURA.size()], basura_recogida >= BASURA.size()],
-		["Botar la bolsa en el tarro de la calle", basura_botada],
-		["Pegar flyers en los postes de enfrente (%d/5)" % flyers_pegados, flyers_pegados >= 5],
-		["Comprar chelas y hielo (botillería)", chelas_compradas],
-		["Echar las chelas y el hielo al cooler (%d/2)" % cooler_listo, cooler_listo >= 2],
-	]
-	if not hablo_con_carmen:
-		lista.append(["(Opcional) Hablar con la señora Carmen, la vecina", false])
-	if not vio_caja_pato or not alargador_nuevo:
-		lista.append(["(Opcional) Revisar la bodega", false])
+	var lista := []
+	match _etapa_tarde():
+		0:
+			lista.append(["Comprar pan donde Don Tito", tiene_pan])
+			lista.append(["Llevarle el pan a la abuela", false])
+		1:
+			lista.append(["Sacar las sillas de la bodega (%d/6)" % sillas_puestas, sillas_puestas >= 6])
+			lista.append(["Recoger la basura del patio (%d/%d)" % [basura_recogida, BASURA.size()], basura_recogida >= BASURA.size()])
+			if basura_recogida >= BASURA.size():
+				lista.append(["Botar la bolsa en el tarro de la calle", basura_botada])
+		2:
+			lista.append(["Tomar los flyers (mesa del patio)", flyers_en_mano > 0 or flyers_pegados > 0])
+			lista.append(["Pegar flyers en los postes de enfrente (%d/5)" % flyers_pegados, false])
+		3:
+			lista.append(["Comprar chelas y hielo donde Don Lucho", chelas_compradas])
+			lista.append(["Echarlas al cooler (%d/2)" % cooler_listo, cooler_listo >= 2])
+	# Lo opcional aparece cuando alguien lo menciona.
+	if _etapa_tarde() >= 1 and not hablo_con_carmen:
+		lista.append(["(Opcional) Hablar con la señora Carmen", false])
+	if _etapa_tarde() >= 1 and (not vio_caja_pato or not alargador_nuevo):
+		lista.append(["(Opcional) Revisar las cajas de la bodega", false])
 	return lista
+
+
+## Anuncia la etapa nueva con una línea y un aviso (no detiene el juego).
+func _anunciar_etapa() -> void:
+	var e := _etapa_tarde()
+	if fase != Fase.TARDE or e == _etapa_vista:
+		return
+	_etapa_vista = e
+	match e:
+		1:
+			hud.aviso("Nueva tarea: preparar el patio", 4.0)
+		2:
+			hud.decir("Nico", "Patio listo. Ahora los flyers: están en la mesa del patio.")
+			hud.aviso("Nueva tarea: pegar los flyers", 4.0)
+		3:
+			hud.decir("Nico", "Falta lo más importante: las chelas. Donde Don Lucho, en la botillería.")
+			hud.aviso("Nueva tarea: comprar las chelas", 4.0)
 
 
 func _tarde_completa() -> bool:
@@ -627,17 +688,28 @@ func _revisar_tarde() -> void:
 func _texto_objetivo() -> String:
 	match fase:
 		Fase.TARDE:
-			if not tiene_pan and not pan_entregado:
-				return "Compra pan donde Don Tito (almacén, cruzando la calle a la izquierda)"
-			if tiene_pan and not pan_entregado:
-				return "Llévale el pan a la abuela (cocina)"
-			if flyers_en_mano > 0 and flyers_pegados < 5:
-				return "Pega los flyers en los postes de la vereda de enfrente"
-			if basura_recogida >= BASURA.size() and not basura_botada:
-				return "Bota la bolsa en el tarro de la calle"
-			if chelas_compradas and cooler_listo < 2:
-				return "Lleva las chelas y el hielo al cooler del patio"
-			return "Deja todo listo antes que llegue la banda"
+			match _etapa_tarde():
+				0:
+					if not tiene_pan:
+						return "Compra pan donde Don Tito (cruzando el pasaje, a la izquierda)"
+					return "Llévale el pan a la abuela (cocina)"
+				1:
+					if jugador.cargado and _carga_tipo == "silla":
+						return "Deja la silla en el patio (E)"
+					if basura_recogida >= BASURA.size() and not basura_botada:
+						return "Bota la bolsa en el tarro de la calle"
+					if sillas_puestas < 6:
+						return "Saca las sillas de la bodega (al fondo del patio)"
+					return "Recoge la basura del patio"
+				2:
+					if flyers_en_mano <= 0:
+						return "Toma los flyers de la mesa del patio"
+					return "Pega los flyers en los postes de la vereda de enfrente"
+				3:
+					if chelas_compradas:
+						return "Lleva las chelas y el hielo al cooler del patio"
+					return "Compra chelas y hielo donde Don Lucho (botillería)"
+			return ""
 		Fase.BANDA:
 			if equipos < 3:
 				return "Ayuda a la Jauría a entrar los equipos al escenario (%d/3)" % equipos
@@ -712,7 +784,9 @@ func _entregar_pan() -> void:
 	await _linea("Abuela", "¿Sabes por qué la vendo? No es por la plata. Es que esta casa ya no me cabe.", abuela)
 	await _linea("Abuela", "Tu abuelo levantó la pieza del fondo con sus manos. Y el pasto del patio lo pusieron ustedes, con el Pato.", abuela)
 	await _linea("Nico", "Pa que no se embarrara en las tocatas.")
-	await _linea("Abuela", "Y se embarró igual. Anda, termina lo tuyo.", abuela)
+	await _linea("Abuela", "Y se embarró igual.", abuela)
+	await _linea("Abuela", "Ahora saca las sillas de la bodega y limpia ese patio, que da vergüenza. La bodega está abierta, como siempre.", abuela)
+	await _linea("Abuela", "Ahí están las cosas del Pato también... por si las quieres ver. Y pásate donde la Carmen, que anda con el genio malo.", abuela)
 	_terminar_dialogo()
 	_revisar_tarde()
 
@@ -949,12 +1023,7 @@ func _on_poste(i: int) -> void:
 		_terminar_dialogo()
 	flyers_en_mano -= 1
 	flyers_pegados += 1
-	var hoja := MeshInstance3D.new()
-	hoja.mesh = _quad(Vector2(0.3, 0.42))
-	hoja.material_override = MAT_FLYER
-	hoja.position = POSTES_FLYER[i] + Vector3(-0.32 if i == 2 else 0.0, 0.05, 0.0)
-	hoja.rotation.z = randf_range(-0.1, 0.1)
-	main.add_child(hoja)
+	_flyer_pegado(i)
 	hud.aviso("Flyer pegado (%d/5)" % mini(flyers_pegados, 5))
 	if flyers_pegados >= 5:
 		for k in POSTES_FLYER.size():
@@ -1246,6 +1315,7 @@ func _empezar_cena() -> void:
 	abuela.interactuable.texto = "Tomar once con la abuela"
 	hud.decir("", "Más tarde. Cayó la noche.")
 	_crear_sombras()
+	_guardar("noche", "Noche 1 · La once (21:00)")
 	sonidos.reproducir("amb_noche", -12.0, true, 3.0)
 	# La radio de la pieza del fondo toca, muy bajito, el tema del Pato. Nadie la prendió.
 	sonidos.reproducir_en("radio_cocina", Vector3(-1.75, 0.9, -3.2), -8.0, true, 2.0, 2.0)
@@ -1358,6 +1428,7 @@ func _actualizar_hud() -> void:
 	hud.bolsillo(cosas)
 	var hora := "%02d:%02d" % [(int(reloj) / 60) % 24, int(reloj) % 60]
 	if fase in [Fase.TARDE, Fase.BANDA, Fase.PRUEBA, Fase.CENA]:
+		_anunciar_etapa()
 		hud.tareas(_tareas_tarde() if fase == Fase.TARDE else [])
 		hud.mostrar_plata("$%s" % _miles(plata), hora)
 	elif fase in [Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2]:
@@ -2174,3 +2245,110 @@ func _todos_miran() -> void:
 		banda.sonando = true
 	hud.decir("Público", "¡Eeeeh! ¡Otra, otra!")
 	hud.decir("Nico", "...¿Nadie más vio eso?")
+
+
+
+# ================================================================ partidas guardadas
+## Puntos de control: "tarde" (recién despierto) y "noche" (la once, antes de abrir).
+## Se guarda lo que cambia la historia; lo demás se reconstruye.
+
+const CLAVES_PARTIDA := ["plata", "alargador_nuevo", "cuaderno", "vecina_amiga", "hablo_con_carmen",
+	"vio_caja_pato", "vio_oveja", "tiene_kuchen", "recuerdos_casa"]
+
+
+func _guardar(punto: String, lugar: String) -> void:
+	var cfg := get_node_or_null("/root/Config")
+	if cfg == null or rapido:
+		return
+	var d := {"punto": punto, "lugar": lugar}
+	for k in CLAVES_PARTIDA:
+		d[k] = get(k)
+	d["bolsillo"] = Array(bolsillo)
+	cfg.guardar_partida(d)
+	pausa.punto_de_control = lugar
+	hud.aviso("Partida guardada", 2.0)
+
+
+func _cargar_claves() -> void:
+	for k in CLAVES_PARTIDA:
+		if _retomar.has(k):
+			set(k, _retomar[k])
+	bolsillo.clear()
+	for c in _retomar.get("bolsillo", []):
+		bolsillo.append(str(c))
+	pausa.punto_de_control = str(_retomar.get("lugar", ""))
+
+
+func _flyer_pegado(i: int) -> void:
+	var hoja := MeshInstance3D.new()
+	hoja.mesh = _quad(Vector2(0.3, 0.42))
+	hoja.material_override = MAT_FLYER
+	hoja.position = POSTES_FLYER[i] + Vector3(-0.32 if i == 2 else 0.0, 0.05, 0.0)
+	hoja.rotation.z = randf_range(-0.1, 0.1)
+	main.add_child(hoja)
+
+
+func _retomar_tarde() -> void:
+	_cargar_claves()
+	ambiente.hora = 0
+	jugador.global_position = INICIO_JUGADOR
+	jugador.rotation.y = atan2(INICIO_JUGADOR.x - ABUELA_SILLA.x, INICIO_JUGADOR.z - ABUELA_SILLA.z)
+	_luces_casa_encendidas(true)
+	fase = Fase.TARDE
+	t_fase = 0.0
+	hud.fundido(1.0, 0.0)
+	hud.fundido(0.0, 1.5)
+	hud.aviso("Noche 1 · La tarde", 3.0)
+
+
+func _retomar_noche() -> void:
+	_cargar_claves()
+	# La tarde ya se hizo: pan, sillas, basura, flyers, chelas.
+	tiene_pan = false
+	pan_entregado = true
+	sillas_puestas = 6
+	var pila := casa.get_node_or_null("_gen_casa/Bodega/Pila_Sillas")
+	if pila:
+		for n in pila.get_children():
+			n.visible = false
+	var puestos := [Vector3(-2.2, 0, 7.6), Vector3(-1.4, 0, 7.9), Vector3(-0.6, 0, 7.7), Vector3(0.3, 0, 8.0),
+		Vector3(-3.3, 0, 9.6), Vector3(1.2, 0, 7.8)]
+	for k in 6:
+		var v := _visual_carga("silla")
+		main.add_child(v)
+		v.position = puestos[k]
+		v.rotation.y = PI + randf_range(-0.3, 0.3)
+	for i in BASURA.size():
+		if inter.has("basura_%d" % i):
+			inter["basura_%d" % i].queue_free()
+			inter.erase("basura_%d" % i)
+	basura_recogida = BASURA.size()
+	basura_botada = true
+	if inter.has("flyers"):
+		inter["flyers"].queue_free()
+		inter.erase("flyers")
+	for i in 5:
+		_flyer_pegado(i)
+	flyers_pegados = 5
+	chelas_compradas = true
+	cooler_listo = 2
+	chelas = 24
+	hielo = true
+	# Llegó la Jauría y se probó sonido.
+	_llega_jauria()
+	for n in main.get_children():
+		if n is StaticBody3D and n.has_node("Visual") and str(n.get("texto")).begins_with("Tomar"):
+			n.queue_free()
+	for tipo in ["bombo", "ampli", "estuche"]:
+		_entregar_equipo(tipo)
+	luz = true
+	enchufado = true
+	tablero.activo = false
+	zapatilla.activo = false
+	hud.limpiar_subtitulos()
+	fase = Fase.PRUEBA
+	hud.fundido(1.0, 0.0)
+	_empezar_cena()
+	jugador.global_position = INICIO_JUGADOR
+	jugador.rotation.y = atan2(INICIO_JUGADOR.x - ABUELA_SILLA.x, INICIO_JUGADOR.z - ABUELA_SILLA.z)
+	hud.fundido(0.0, 1.5)
