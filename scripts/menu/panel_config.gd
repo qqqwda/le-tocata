@@ -20,6 +20,7 @@ func _ready() -> void:
 	_primero = _opcion(caja, "Pantalla completa", ["No", "Sí"], 1 if c.pantalla_completa else 0,
 		func(i): c.pantalla_completa = i == 1)
 	_opcion(caja, "Tamaño de ventana", c.NOMBRES_TAMANO, c.tamano, func(i): c.tamano = i)
+	_opcion(caja, "Escalado", c.NOMBRES_ESCALA, c.escala, func(i): c.escala = i)
 	_opcion(caja, "Sincronización vertical", ["No", "Sí"], 1 if c.vsync else 0, func(i): c.vsync = i == 1)
 	_opcion(caja, "Límite de cuadros", c.NOMBRES_FPS, c.limite_fps, func(i): c.limite_fps = i)
 	_opcion(caja, "Sombras", c.NOMBRES_SOMBRAS, c.sombras, func(i): c.sombras = i)

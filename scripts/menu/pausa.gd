@@ -28,8 +28,10 @@ func _ready() -> void:
 	_raiz.add_child(fondo)
 	_caja = VBoxContainer.new()
 	_caja.position = Vector2(220, 150)
+	_caja.size = Vector2(200, 180)
 	_caja.add_theme_constant_override("separation", 6)
 	_raiz.add_child(_caja)
+	UI.anclar(_caja)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -77,6 +79,8 @@ func _config() -> void:
 	var p := PanelConfig.new()
 	p.position = Vector2(140, 50)
 	_raiz.add_child(p)
+	p.size = Vector2(360, 380)
+	UI.anclar(p)
 	p.cerrado.connect(_opciones)
 
 

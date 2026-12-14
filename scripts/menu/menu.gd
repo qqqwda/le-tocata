@@ -106,9 +106,9 @@ func _armar_ui() -> void:
 	# Franja oscura a la izquierda para que se lea el menú.
 	var franja := ColorRect.new()
 	franja.color = Color(0, 0, 0, 0.45)
-	franja.position = Vector2(0, 0)
-	franja.size = Vector2(250, 480)
 	_ui.add_child(franja)
+	franja.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	franja.offset_right = 250
 
 	_titulo = Control.new()
 	_ui.add_child(_titulo)
@@ -128,10 +128,13 @@ func _armar_ui() -> void:
 	_pulsa.size = Vector2(640, 20)
 	_pulsa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ui.add_child(_pulsa)
+	UI.anclar(_pulsa)
 
 	var version := UI.etiqueta("demo v0.3", 9, UI.GRIS)
 	version.position = Vector2(560, 460)
+	version.size = Vector2(70, 14)
 	_ui.add_child(version)
+	UI.anclar(version)
 
 	_menu = VBoxContainer.new()
 	_menu.position = Vector2(30, 200)

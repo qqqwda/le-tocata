@@ -10,6 +10,7 @@ const RUTA := "user://config.cfg"
 const SLOTS := 3
 const TAMANOS: Array[Vector2i] = [Vector2i(640, 480), Vector2i(1280, 960), Vector2i(1920, 1440)]
 const NOMBRES_TAMANO := ["640 x 480 (x1)", "1280 x 960 (x2)", "1920 x 1440 (x3)"]
+const NOMBRES_ESCALA := ["Llenar pantalla", "Píxeles exactos (con bordes)"]
 const FPS := [30, 60, 120, 0]
 const NOMBRES_FPS := ["30", "60", "120", "Sin límite"]
 const NOMBRES_SOMBRAS := ["Apagadas", "Bajas", "Altas"]
@@ -17,6 +18,7 @@ const NOMBRES_SOMBRAS := ["Apagadas", "Bajas", "Altas"]
 # ---------------------------------------------------------------- video y controles
 var pantalla_completa := false
 var tamano := 1
+var escala := 0
 var vsync := true
 var limite_fps := 1
 var sombras := 2
@@ -57,7 +59,7 @@ func guardar() -> void:
 
 
 func _claves() -> Array[String]:
-	return ["pantalla_completa", "tamano", "vsync", "limite_fps", "sombras", "niebla", "brillo", "grano",
+	return ["pantalla_completa", "tamano", "escala", "vsync", "limite_fps", "sombras", "niebla", "brillo", "grano",
 		"fov", "sensibilidad", "invertir_y"]
 
 
@@ -76,6 +78,13 @@ func aplicar() -> void:
 		if w.size != t:
 			w.size = t
 			w.move_to_center()
+	# Llenar: la imagen sigue siendo de 480 líneas, pero se ensancha a la forma de la pantalla.
+	if escala == 0:
+		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		w.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	else:
+		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		w.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = FPS[clampi(limite_fps, 0, FPS.size() - 1)]
 	var vp := get_viewport()

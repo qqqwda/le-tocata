@@ -11,6 +11,33 @@ static var _fuente: Font
 static var _tema: Theme
 
 
+## La interfaz se diseña en 640 x 480, pero la pantalla puede ser más ancha (se estira en
+## "expand"). Esto ancla el control al borde o al centro que le queda más cerca, según
+## dónde estaba en el diseño, para que el HUD quede pegado a los bordes reales.
+static func anclar(c: Control, base := Vector2(640, 480)) -> void:
+	var pos := c.position
+	var tam := c.size
+	var centro := pos + tam * 0.5
+	var ax := 0.0
+	if centro.x > base.x * 2.0 / 3.0:
+		ax = 1.0
+	elif centro.x > base.x / 3.0:
+		ax = 0.5
+	var ay := 0.0
+	if centro.y > base.y * 2.0 / 3.0:
+		ay = 1.0
+	elif centro.y > base.y / 3.0:
+		ay = 0.5
+	c.anchor_left = ax
+	c.anchor_right = ax
+	c.anchor_top = ay
+	c.anchor_bottom = ay
+	c.offset_left = pos.x - base.x * ax
+	c.offset_right = pos.x + tam.x - base.x * ax
+	c.offset_top = pos.y - base.y * ay
+	c.offset_bottom = pos.y + tam.y - base.y * ay
+
+
 static func fuente() -> Font:
 	if _fuente == null:
 		var sf := SystemFont.new()

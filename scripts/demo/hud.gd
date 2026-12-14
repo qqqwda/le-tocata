@@ -15,6 +15,8 @@ const VERDE_OSCURO := Color(0.2, 0.6, 0.22)
 const GRIS := Color(0.55, 0.58, 0.55)
 
 ## Multiplica la duración de las líneas (la prueba automática lo baja).
+const UI := preload("res://scripts/menu/estilo_ui.gd")
+
 var escala_tiempo := 1.0
 ## Si es >= 0, las elecciones se responden solas con esa opción (prueba automática).
 var auto_elegir := -1
@@ -77,6 +79,7 @@ func _ready() -> void:
 	mira.position = Vector2(319, 239)
 	mira.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(mira)
+	UI.anclar(mira)
 
 	_caja_objetivo = _panel(Vector2(6, 6), Vector2(300, 22), 0.6)
 	_objetivo = _label(Vector2(12, 9), Vector2(290, 18), HORIZONTAL_ALIGNMENT_LEFT, 10, VERDE)
@@ -99,6 +102,7 @@ func _ready() -> void:
 	_ruido.add_theme_stylebox_override("background", fondo)
 	_ruido.add_theme_stylebox_override("fill", relleno)
 	_raiz.add_child(_ruido)
+	UI.anclar(_ruido)
 	mostrar_stats(false)
 	_caja_stats.visible = false
 
@@ -143,6 +147,7 @@ func _panel(pos: Vector2, tam: Vector2, alfa: float) -> Panel:
 	sb.set_border_width_all(1)
 	p.add_theme_stylebox_override("panel", sb)
 	_raiz.add_child(p)
+	UI.anclar(p)
 	return p
 
 
@@ -158,6 +163,7 @@ func _label(pos: Vector2, tam: Vector2, alineado: HorizontalAlignment, tam_fuent
 	l.add_theme_constant_override("outline_size", 3)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_raiz.add_child(l)
+	UI.anclar(l)
 	return l
 
 
