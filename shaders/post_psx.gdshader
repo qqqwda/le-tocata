@@ -4,7 +4,7 @@ shader_type canvas_item;
 
 uniform sampler2D pantalla : hint_screen_texture, filter_nearest;
 uniform float niveles_color : hint_range(4.0, 256.0) = 32.0; // 32 = color de 15 bits de PS1
-uniform float fuerza_dither : hint_range(0.0, 2.0) = 1.0;
+uniform float fuerza_dither : hint_range(0.0, 2.0) = 0.7;
 uniform float grano : hint_range(0.0, 0.3) = 0.05;
 uniform float vinieta : hint_range(0.0, 2.0) = 0.7;
 uniform float contraste : hint_range(0.5, 2.0) = 1.08;

@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://escenas/props/detalles.tscn" id="10_detalles"]
 [ext_resource type="Script" path="res://scripts/barrio.gd" id="11_barrio"]
 [ext_resource type="Script" path="res://scripts/demo/juego.gd" id="12_juego"]
+[ext_resource type="Script" path="res://scripts/props/casa_chilena.gd" id="13_casa_chilena"]
 
 [node name="Main" type="Node3D"]
 
@@ -23,6 +24,9 @@
 
 [node name="Barrio" type="Node3D" parent="."]
 script = ExtResource("11_barrio")
+
+[node name="Detalles_Casa" type="Node3D" parent="."]
+script = ExtResource("13_casa_chilena")
 
 [node name="Props" type="Node3D" parent="."]
 

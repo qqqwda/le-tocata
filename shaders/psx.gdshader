@@ -8,6 +8,16 @@ uniform vec4 color_base : source_color = vec4(1.0);
 uniform sampler2D textura : source_color, filter_nearest, repeat_enable, hint_default_white;
 uniform vec2 escala_uv = vec2(1.0, 1.0);
 
+group_uniforms Textura_Mundo;
+// Textura pixel art proyectada por el eje dominante de la normal (sin depender de UVs):
+// así cualquier caja queda texturizada con el tamaño real (ladrillo, estuco, teja...).
+uniform bool usar_tri = false;
+uniform sampler2D textura_tri : source_color, filter_nearest_mipmap, repeat_enable, hint_default_white;
+uniform vec2 escala_tri = vec2(1.0, 1.0); // repeticiones por metro (horizontal, vertical)
+uniform vec2 desfase_tri = vec2(0.0, 0.0);
+// Rota 90° el mapeo en superficies horizontales (para que las tejas sigan la pendiente).
+uniform bool girar_tri_suelo = false;
+
 group_uniforms Suciedad;
 // Textura de ruido proyectada en espacio de mundo (no depende de las UV de los CSG).
 uniform sampler2D textura_mundo : filter_nearest_mipmap, repeat_enable, hint_default_white;
@@ -25,6 +35,8 @@ uniform float oscuridad_tablas : hint_range(0.0, 1.0) = 0.35;
 group_uniforms Emision;
 uniform vec4 color_emision : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float energia_emision : hint_range(0.0, 16.0) = 0.0;
+// Emite el propio albedo (ventanas iluminadas, letreros con luz, faros).
+uniform float emision_textura : hint_range(0.0, 16.0) = 0.0;
 
 group_uniforms PSX;
 // Líneas de la grilla de snapping en vertical (120 = un píxel a 240p).
@@ -70,6 +82,19 @@ void fragment() {
 	}
 	vec3 albedo = color_base.rgb * texture(textura, uv).rgb;
 	vec3 n = normalize(normal_mundo);
+	if (usar_tri) {
+		vec3 an = abs(n);
+		vec2 uvt;
+		if (an.y > an.x && an.y > an.z) {
+			uvt = girar_tri_suelo ? pos_mundo.zx : pos_mundo.xz;
+			uvt *= escala_tri.xx;
+		} else if (an.x > an.z) {
+			uvt = vec2(pos_mundo.z * sign(n.x), -pos_mundo.y) * escala_tri;
+		} else {
+			uvt = vec2(-pos_mundo.x * sign(n.z), -pos_mundo.y) * escala_tri;
+		}
+		albedo *= texture(textura_tri, uvt + desfase_tri).rgb;
+	}
 	float vertical = 1.0 - abs(n.y);
 
 	if (intensidad_mundo > 0.0) {
@@ -92,5 +117,5 @@ void fragment() {
 	}
 
 	ALBEDO = albedo;
-	EMISSION = color_emision.rgb * energia_emision;
+	EMISSION = color_emision.rgb * energia_emision + albedo * emision_textura;
 }

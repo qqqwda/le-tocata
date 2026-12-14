@@ -450,9 +450,7 @@ func _recuerdo() -> void:
 	await _linea("Nico", "Nunca terminamos el tema.", 3.5)
 	lluvia.sonando = false
 
-	post.set_shader_parameter("saturacion", 0.9)
-	post.set_shader_parameter("grano", 0.06)
-	post.set_shader_parameter("contraste", 1.08)
+	ambiente.restaurar_post()
 	fase = Fase.FINAL
 	_aplicar_luces(false, true)
 	banda.velocidad = 0.55

@@ -2,11 +2,14 @@
 
 [ext_resource type="Shader" path="res://shaders/psx.gdshader" id="1_psx"]
 [ext_resource type="Texture2D" path="res://texturas/ruido_suciedad.tres" id="2_ruido"]
+[ext_resource type="Texture2D" path="res://texturas/gen/tierra.png" id="3_tex"]
 
 [resource]
 shader = ExtResource("1_psx")
-shader_parameter/color_base = Color(0.2, 0.3, 0.14, 1)
+shader_parameter/color_base = Color(0.8, 0.8, 0.8, 1)
+shader_parameter/usar_tri = true
+shader_parameter/textura_tri = ExtResource("3_tex")
+shader_parameter/escala_tri = Vector2(1, 1)
 shader_parameter/textura_mundo = ExtResource("2_ruido")
-shader_parameter/intensidad_mundo = 0.65
-shader_parameter/escala_mundo = 0.4
-shader_parameter/usar_vertex_snap = false
+shader_parameter/intensidad_mundo = 0.2
+shader_parameter/escala_mundo = 0.3

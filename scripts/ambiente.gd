@@ -20,29 +20,35 @@ enum Hora { ATARDECER, NOCHE }
 
 const PRESETS := {
 	Hora.ATARDECER: {
-		"ambient_light_source": Environment.AMBIENT_SOURCE_SKY,
-		"ambient_light_color": Color(0.6, 0.45, 0.4),
-		"ambient_light_energy": 0.6,
-		"fog_light_color": Color(0.75, 0.5, 0.42),
-		"fog_density": 0.045,
-		"fog_sky_affect": 0.35,
+		"ambient_light_source": Environment.AMBIENT_SOURCE_COLOR,
+		"ambient_light_color": Color(0.62, 0.45, 0.5),
+		"ambient_light_energy": 0.75,
+		"fog_light_color": Color(0.7, 0.45, 0.42),
+		"fog_density": 0.012,
+		"fog_sky_affect": 0.1,
 		"volumetric_fog_enabled": false,
 		"volumetric_fog_density": 0.0,
-		"glow_intensity": 0.6,
+		"glow_intensity": 0.7,
 		"tonemap_exposure": 1.0,
 	},
 	Hora.NOCHE: {
 		"ambient_light_source": Environment.AMBIENT_SOURCE_COLOR,
-		"ambient_light_color": Color(0.16, 0.17, 0.3),
-		"ambient_light_energy": 0.35,
-		"fog_light_color": Color(0.03, 0.03, 0.06),
-		"fog_density": 0.05,
-		"fog_sky_affect": 0.6,
+		"ambient_light_color": Color(0.3, 0.24, 0.52),
+		"ambient_light_energy": 0.6,
+		"fog_light_color": Color(0.07, 0.045, 0.1),
+		"fog_density": 0.02,
+		"fog_sky_affect": 0.15,
 		"volumetric_fog_enabled": true,
-		"volumetric_fog_density": 0.03,
-		"glow_intensity": 1.0,
-		"tonemap_exposure": 1.15,
+		"volumetric_fog_density": 0.012,
+		"glow_intensity": 1.1,
+		"tonemap_exposure": 1.2,
 	},
+}
+
+## Valores base del post-proceso por hora (juego.gd los vuelve a pedir tras el recuerdo).
+const POST := {
+	Hora.ATARDECER: {"tinte": Color(1.04, 0.97, 0.95), "grano": 0.035, "saturacion": 1.1, "contraste": 1.1},
+	Hora.NOCHE: {"tinte": Color(0.96, 0.9, 1.1), "grano": 0.05, "saturacion": 1.18, "contraste": 1.12},
 }
 
 
@@ -69,7 +75,12 @@ func aplicar() -> void:
 		env.sky.sky_material = cielo
 	sol.visible = not noche
 	luna.visible = noche
+	restaurar_post()
+
+
+## Devuelve el post-proceso a los valores base de la hora actual.
+func restaurar_post() -> void:
 	if post and post.material:
 		var m := post.material as ShaderMaterial
-		m.set_shader_parameter("tinte", Color(0.92, 0.95, 1.08) if noche else Color(1.05, 0.98, 0.92))
-		m.set_shader_parameter("grano", 0.06 if noche else 0.035)
+		for clave in POST[hora]:
+			m.set_shader_parameter(clave, POST[hora][clave])

@@ -16,6 +16,8 @@ extends Node3D
 	set(v): material_foco = v; _pedir_reconstruir()
 @export var parpadea: bool = false:
 	set(v): parpadea = v; _pedir_reconstruir()
+@export var sombras: bool = true:
+	set(v): sombras = v; _pedir_reconstruir()
 
 const MAT_POSTE := preload("res://materiales/poste.tres")
 const PARPADEO := preload("res://scripts/parpadeo.gd")
@@ -81,7 +83,7 @@ func _reconstruir() -> void:
 	luz.spot_range = alcance
 	luz.spot_angle = 55.0
 	luz.spot_attenuation = 0.8
-	luz.shadow_enabled = true
+	luz.shadow_enabled = sombras
 	luz.light_volumetric_fog_energy = 2.0
 	if parpadea:
 		luz.set_script(PARPADEO)
