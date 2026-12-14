@@ -11,6 +11,7 @@
 [ext_resource type="Material" path="res://materiales/electrodomestico.tres" id="m_electro"]
 [ext_resource type="Material" path="res://materiales/tablero_electrico.tres" id="m_tablero"]
 [ext_resource type="Script" path="res://scripts/parpadeo.gd" id="s_parpadeo"]
+[ext_resource type="Material" path="res://materiales/papel_mural.tres" id="m_papel"]
 
 [node name="Casa" type="Node3D"]
 
@@ -39,6 +40,108 @@ operation = 2
 position = Vector3(3, 1.8, -0.1)
 size = Vector3(0.8, 0.8, 0.6)
 material = ExtResource("m_madera")
+
+[node name="Hueco_Living" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-1.45, 1.7, -7.5)
+size = Vector3(4.7, 2.6, 4.6)
+material = ExtResource("m_papel")
+
+[node name="Hueco_Pieza_Abuela" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(2.45, 1.7, -7.0)
+size = Vector3(2.7, 2.6, 5.6)
+material = ExtResource("m_papel")
+
+[node name="Hueco_Pasillo" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-0.6, 1.7, -2.6)
+size = Vector3(1.2, 2.6, 4.8)
+material = ExtResource("m_papel")
+
+[node name="Hueco_Bano" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-2.6, 1.7, -1.3)
+size = Vector3(2.4, 2.6, 2.2)
+material = ExtResource("m_muro")
+
+[node name="Hueco_Pieza_Fondo" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-2.6, 1.7, -3.8)
+size = Vector3(2.4, 2.6, 2.4)
+material = ExtResource("m_papel")
+
+[node name="Puerta_Calle" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(0, 1.45, -9.9)
+size = Vector3(0.95, 2.1, 0.6)
+material = ExtResource("m_papel")
+
+[node name="Puerta_Living_Pasillo" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-0.6, 1.45, -5.1)
+size = Vector3(0.9, 2.1, 0.5)
+material = ExtResource("m_papel")
+
+[node name="Puerta_Living_Abuela" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(1.0, 1.45, -7.5)
+size = Vector3(0.5, 2.1, 0.9)
+material = ExtResource("m_papel")
+
+[node name="Puerta_Pasillo_Cocina" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(0.1, 1.45, -1.8)
+size = Vector3(0.5, 2.1, 0.9)
+material = ExtResource("m_papel")
+
+[node name="Puerta_Pasillo_Bano" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-1.3, 1.45, -1.3)
+size = Vector3(0.5, 2.1, 0.8)
+material = ExtResource("m_papel")
+
+[node name="Puerta_Pasillo_Fondo" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-1.3, 1.45, -3.8)
+size = Vector3(0.5, 2.1, 0.8)
+material = ExtResource("m_papel")
+
+[node name="Hueco_Escalera_Muro" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-3.35, 1.7, -5.1)
+size = Vector3(0.9, 2.6, 0.5)
+material = ExtResource("m_papel")
+
+[node name="Hueco_Escalera_Losa" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-3.35, 3.1, -5.8)
+size = Vector3(0.9, 0.42, 3.6)
+material = ExtResource("m_papel")
+
+[node name="Hueco_Pieza_Pato" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-1.9, 4.5, -2.4)
+size = Vector3(3.8, 2.6, 4.4)
+material = ExtResource("m_papel")
+
+[node name="Hueco_Pieza_Nico" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-1.9, 4.5, -7.3)
+size = Vector3(3.8, 2.6, 5.0)
+material = ExtResource("m_papel")
+
+[node name="Puerta_Pato_Nico" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-1.0, 4.25, -4.7)
+size = Vector3(0.9, 2.1, 0.5)
+material = ExtResource("m_papel")
+
+[node name="Paso_Escalera_Arriba" type="CSGBox3D" parent="Estructura"]
+operation = 2
+position = Vector3(-3.35, 4.25, -4.7)
+size = Vector3(0.9, 2.1, 0.5)
+material = ExtResource("m_papel")
 
 [node name="Techo_Dos_Aguas" type="CSGPolygon3D" parent="."]
 position = Vector3(0, 6, 0.3)
@@ -115,11 +218,6 @@ position = Vector3(-4.02, 4.5, -5)
 size = Vector3(0.04, 1.3, 1)
 material = ExtResource("m_vidrio")
 
-[node name="Puerta_Principal" type="CSGBox3D" parent="."]
-position = Vector3(0, 1.2, -10.02)
-size = Vector3(1, 2.2, 0.04)
-material = ExtResource("m_puerta")
-
 [node name="Cocina" type="Node3D" parent="."]
 
 [node name="Piso_Cocina" type="CSGBox3D" parent="Cocina"]
@@ -138,12 +236,6 @@ position = Vector3(0.55, 1.3, -3.6)
 use_collision = true
 size = Vector3(0.7, 1.8, 0.7)
 material = ExtResource("m_electro")
-
-[node name="Puerta_Interior_Cerrada" type="CSGBox3D" parent="Cocina"]
-position = Vector3(0.22, 1.45, -1.8)
-use_collision = true
-size = Vector3(0.04, 2.1, 0.9)
-material = ExtResource("m_puerta")
 
 [node name="Caja_Tablero_Electrico" type="CSGBox3D" parent="Cocina"]
 position = Vector3(3.76, 1.7, -1.2)
