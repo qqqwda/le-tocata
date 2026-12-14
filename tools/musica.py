@@ -1662,6 +1662,141 @@ def cancion_cables_2():
 	return c
 
 
+# ---------------------------------------------------------------- Cables Pelaos: pop punk pegajoso
+# Plantilla de pop punk de los 2000: gancho de guitarra solista (que se queda
+# pegado), estrofa con palm mute que para y arranca, subida con la caja en
+# corcheas, coro gritado por todos en I-V-vi-IV, el gancho de vuelta, un
+# quiebre a medio tiempo con "¡hey!" y el coro casi a capela antes del final.
+# Cada tema es solo datos para `pop_punk()`.
+
+
+def pop_punk(nombre_c, bpm, gancho, verso, pre, coro, mute="mmmm mmxm"):
+	c = Cancion(nombre_c, bpm)
+
+	def riff(banda=True, vel=1.0):
+		for i, (acorde, linea) in enumerate(gancho):
+			c.lead(linea, vel=0.85)
+			if banda:
+				c.power(pw(acorde, "x--x --x-"), vel=0.9 * vel)
+				c.bajo(bj(acorde, "R--R --R-"), vel=vel)
+				c.bateria(groove("punk2", crash=(i == 0)), vel=vel)
+			elif i == len(gancho) - 1:
+				c.bateria(relleno("caja"), vel=0.8)
+			c.avanzar(16)
+
+	def estrofa():
+		for k in range(2):
+			for i, acorde in enumerate(verso):
+				c.power(pw(acorde, mute), vel=0.8)
+				c.bajo(bj(acorde, "RRRR RRRR"), vel=0.9)
+				c.bateria(relleno("toms") if (k == 1 and i == 3) else groove("punk2", crash=(k == 0 and i == 0)), vel=0.9)
+				c.avanzar(16)
+
+	def subida():
+		for i, acorde in enumerate(pre):
+			ultimo = i == len(pre) - 1
+			c.power(pw(acorde, "xxxx xxxx" if ultimo else "x-x- x-x-"), vel=0.85)
+			c.bajo(bj(acorde, "RRRR RRRR"))
+			c.bateria(relleno("redoble") if ultimo else {"k": "X... X... X... X...", "s": "..x. x... ..x. x...", "H": "x.x. x.x. x.x. x.x."}, vel=0.9)
+			c.avanzar(16)
+
+	def quiebre():
+		"""Medio tiempo: golpe, silencio y todos gritan ¡hey!"""
+		for i, acorde in enumerate(verso):
+			hey = "%s:e" % nombre(raiz(acorde, 57))
+			c.power(pw(acorde, "x--- x---"), vel=0.9)
+			c.bajo(bj(acorde, "R--- R---"))
+			c.voz([hey, "-", "-", "-", hey, "-", "-", "."], vel=0.8, grito=True)
+			c.bateria({"k": "X... .... .... ..x.", "s": ".... .... X... ....", "H": "x.x. x.x. x.x. x.x.", "c": "X..............."}, vel=0.85)
+			c.avanzar(16)
+
+	def a_capela():
+		for i, (acorde, mel) in enumerate(coro[:4]):
+			c.voz(mel.split(), vel=0.9, grito=True)
+			c.bajo(bj(acorde, "R--- ----"), vel=0.5)
+			c.bateria(relleno("redoble") if i == 3 else {"k": "X... .... X... ....", "s": ".... X... .... X..."}, vel=0.7)
+			c.avanzar(16)
+
+	c.seccion("intro: el gancho solo")
+	c.nivel(-4, 0.01)
+	riff(banda=False)
+	c.seccion("gancho con la banda")
+	c.nivel(0, 0.02)
+	riff()
+	for vuelta in range(2):
+		c.seccion("estrofa (palm mute)")
+		c.nivel(-2, 0.05)
+		estrofa()
+		c.seccion("subida")
+		c.nivel(0, len(pre) * 16 * c.s16)
+		subida()
+		c.seccion("coro")
+		cables_coro(c, coro)
+		if vuelta == 0:
+			c.seccion("gancho")
+			riff()
+	c.seccion("quiebre: ¡hey!")
+	c.nivel(-1, 0.05)
+	quiebre()
+	c.seccion("coro a capela")
+	c.nivel(-3, 0.05)
+	a_capela()
+	c.seccion("coro final x2")
+	c.nivel(0, 0.02)
+	cables_coro(c, coro)
+	cables_coro(c, coro)
+	c.seccion("final: gancho y golpe")
+	riff()
+	c.power(pw(gancho[0][0], "x-------"), extra=2.5)
+	c.bajo(bj(gancho[0][0], "R-------"), extra=2.5)
+	c.lead(gancho[0][1].split()[0], vel=0.8, extra=2.0)
+	c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+	c.avanzar(16)
+	return c
+
+
+# "Cabros chicos". Re mayor, 190 bpm.
+C3 = dict(bpm=190, gancho=[
+	("D", "A4 - F#4 A4 - D5 - pC#5"),
+	("A", "C#5 - A4 C#5 - E5 - pD5"),
+	("Bm", "D5 - B4 D5 - F#5 - pE5"),
+	("G", "B4 - G4 B4 - vA4 - -"),
+], verso=["D", "A", "Bm", "G"], pre=["G", "A", "G", "A"], coro=[
+	("D", "A4:o - - A4:o - - F#4:o -"), ("A", "E4:e - - - - - C#4:o -"),
+	("Bm", "D4:o - - F#4:o - - A4:a -"), ("G", "B4:a - - A4:a - G4:o -"),
+	("D", "A4:o - - A4:o - - F#4:o -"), ("A", "E4:e - - - - - C#4:o -"),
+	("Bm", "D4:o - - F#4:o - - B4:a -"), ("G", "A4:o - - - - - - -"),
+])
+
+# "Me borraste del Messenger". Do# menor / Mi, 182 bpm, estrofa que para y arranca.
+C4 = dict(bpm=182, gancho=[
+	("C#m", "G#4 - G#4 B4 - C#5 - B4"),
+	("A", "A4 - A4 C#5 - E5 - pC#5"),
+	("E", "B4 - B4 G#4 - E4 - sB4"),
+	("B", "F#4 - F#4 A4 - vB4 - -"),
+], verso=["C#m", "A", "E", "B"], pre=["A", "B", "A", "B"], mute="m.mm m.mx", coro=[
+	("E", "B4:o - - G#4:o - - E4:o -"), ("B", "F#4:o - - - D#4:e - F#4:o -"),
+	("C#m", "G#4:a - - B4:a - - C#5:a -"), ("A", "B4:o - - A4:o - - G#4:o -"),
+	("E", "B4:o - - G#4:o - - E4:o -"), ("B", "F#4:o - - - D#4:e - F#4:o -"),
+	("C#m", "G#4:a - - B4:a - - E5:a -"), ("A", "C#5:o - - B4:o - - - -"),
+])
+
+# "Vacaciones de invierno". Sol mayor, 196 bpm: el gancho sube por escalones.
+C5 = dict(bpm=196, gancho=[
+	("G", "D4 - B3 D4 - G4 - pF#4"),
+	("D", "F#4 - D4 F#4 - A4 - pG4"),
+	("Em", "G4 - E4 G4 - B4 - pA4"),
+	("C", "G4 - - E4 - sG4 - -"),
+], verso=["G", "D", "Em", "C"], pre=["C", "D", "C", "D"], coro=[
+	("G", "B4:o - - B4:o - - D5:a -"), ("D", "A4:o - - - F#4:o - - -"),
+	("Em", "G4:o - - G4:o - - B4:a -"), ("C", "A4:a - - G4:o - E4:o -"),
+	("G", "B4:o - - B4:o - - D5:a -"), ("D", "A4:o - - - F#4:o - D5:a -"),
+	("Em", "B4:a - - - A4:o - G4:o -"), ("C", "G4:o - - - - - - -"),
+])
+
+POP_PUNK = {"cables_3": C3, "cables_4": C4, "cables_5": C5}
+
+
 # ======================================================================
 # Ambientes (todo circular: loopean sin costura)
 # ======================================================================
@@ -1887,6 +2022,8 @@ for _n, _datos in BALADAS.items():
 	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: balada(n, **d), NIVELES_JAURIA))
 TRABAJOS["cables_1"] = lambda: hacer_cancion(cancion_cables_1, NIVELES_CABLES, drive_distor=7.0)
 TRABAJOS["cables_2"] = lambda: hacer_cancion(cancion_cables_2, NIVELES_CABLES, drive_distor=7.0)
+for _n, _datos in POP_PUNK.items():  # el gancho va con la guitarra solista: más adelante
+	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: pop_punk(n, **d), dict(NIVELES_CABLES, lead=-11), drive_distor=7.0))
 
 AMBIENTES = {
 	"radio_cocina": (radio_cocina, -20.0),

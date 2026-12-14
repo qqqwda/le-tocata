@@ -16,7 +16,7 @@ enum Modo { BANDA, LLUVIA }
 
 const CARPETA := "res://audio/canciones/"
 const REPERTORIOS := {
-	"cables": ["cables_1", "cables_2"],
+	"cables": ["cables_3", "cables_1", "cables_4", "cables_2", "cables_5"],
 	"jauria": ["jauria_1", "jauria_4", "jauria_2", "jauria_5", "jauria_3", "jauria_6"],
 	"patio_de_luz": ["patio_de_luz"],
 	"patio_de_luz_final": ["patio_de_luz_final"],
