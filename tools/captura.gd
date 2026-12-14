@@ -5,6 +5,15 @@ extends SceneTree
 ## Sin "vistas" saca todas. Escribe <salida>/<hora>_<vista>.png y termina.
 
 const VISTAS := {
+	"galeria": [Vector3(-0.4, 1.45, 9.6), Vector3(-0.4, 1.15, 6.0)],
+	"retrato": [Vector3(-1.1, 1.62, 7.05), Vector3(-1.1, 1.55, 6.0)],
+	"living": [Vector3(0.3, 2.1, -5.6), Vector3(-1.6, 1.0, -9.6)],
+	"pieza_abuela": [Vector3(1.4, 2.0, -5.0), Vector3(3.6, 1.0, -8.0)],
+	"escalera": [Vector3(-1.5, 2.0, -9.4), Vector3(-3.35, 2.6, -5.0)],
+	"pieza_nico": [Vector3(-3.3, 4.9, -5.2), Vector3(-1.0, 3.6, -9.6)],
+	"pieza_pato": [Vector3(-0.5, 4.9, -4.3), Vector3(-2.8, 3.4, -0.6)],
+	"bano": [Vector3(-1.5, 2.1, -2.2), Vector3(-3.4, 1.0, -0.6)],
+	"puerta_calle": [Vector3(0, 1.7, -13.0), Vector3(0, 1.3, -9.0)],
 	"calle": [Vector3(2, 1.6, -16.5), Vector3(1, 2.2, -8)],
 	"calle_este": [Vector3(6, 1.7, -13.8), Vector3(40, 2.0, -14.5)],
 	"calle_oeste": [Vector3(-3, 1.7, -15.2), Vector3(-40, 2.0, -14.5)],
@@ -84,6 +93,21 @@ func _poner_gente(main: Node) -> void:
 	seed(7)
 	var lugares := [Vector3(-1.5, 0, 5.0), Vector3(0.5, 0, 5.4), Vector3(-0.4, 0, 6.8), Vector3(1.4, 0, 8.0),
 		Vector3(-2.6, 0, 7.4), Vector3(-1.2, 0, 9.0), Vector3(0.8, 0, 9.8), Vector3(-3.0, 0, 10.6)]
+	if OS.get_cmdline_user_args().has("galeria"):
+		# Una fila con todos los tipos, mirando a la cámara (vistas galeria y retrato).
+		var estilos := [Asistente.Estilo.METALERO, Asistente.Estilo.PUNK, Asistente.Estilo.EMO, Asistente.Estilo.POLERON,
+			Asistente.Estilo.NORMAL, Asistente.Estilo.ABUELA, Asistente.Estilo.VECINA, Asistente.Estilo.VENDEDOR, Asistente.Estilo.CARABINERO]
+		for i in estilos.size():
+			var g := Asistente.new()
+			g.estilo = estilos[i]
+			g.position = Vector3(-4.0 + i * 0.9, 0, 6.0)
+			g.mirar_jugador = false
+			if i == 2:
+				g.mujer = true
+			if i == 4:
+				g.con_chela = true
+			main.add_child(g)
+		return
 	for p in lugares:
 		var a := Asistente.new()
 		a.position = p

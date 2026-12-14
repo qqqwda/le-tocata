@@ -1,6 +1,18 @@
 # Le Tocata
 
-Juego en primera persona hecho en **Godot 4.7.2** (GDScript, Forward+ con Vulkan) y con estética **PS1**. Transcurre en **Santiago de Chile, en 2006**. Nico organiza tocatas en el patio de la casa de su abuela, que se vende en un mes. Pato, su amigo, murió electrocutado en 2001 durante una tocata bajo la lluvia. El demo es la **Noche 1**: preparación (atardecer) → tocata (noche) → recuerdo (blanco y negro, con lluvia) → final.
+Juego en primera persona hecho en **Godot 4.7.2** (GDScript, Forward+ con Vulkan) y con estética **PS1**. Transcurre en **Santiago de Chile, en 2006**. Nico organiza tocatas en el patio de la casa de su abuela, que se vende en un mes. Pato, su amigo, murió electrocutado en 2001 durante una tocata bajo la lluvia. El demo es la **Noche 1** (cerca de una hora, a ritmo lento) y tiene estas fases (`Fase` en `juego.gd`):
+
+- **TARDE**: tareas en el barrio: pan para la abuela, sillas desde la bodega, basura, flyers en los postes y chelas en la botillería.
+- **BANDA**: llega la Jauría en el furgón y hay que entrar sus equipos al escenario.
+- **PRUEBA**: tablero, alargador y prueba de sonido.
+- **CENA**: once con la abuela, ya de noche.
+- **TOCATA**: primer set con los Cables Pelaos (fila, cobro, chelas, ruido, cortes de luz y la Rata).
+- **ENTRETIEMPO**: llega la Vale y se reponen chelas.
+- **TOCATA2**: segundo set con la Jauría (el perro, los carabineros y el cabro).
+- **RECUERDO** (2001, blanco y negro, con lluvia).
+- **FINAL**: el final cambia según el cuaderno del Pato y el alargador.
+
+Es **terror psicológico a fuego lento**: nada ataca, las cosas solo están donde no deberían.
 
 Todo el código, los comentarios, los nodos y los textos van **en español**. Mantener ese estilo.
 
@@ -10,20 +22,32 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
 - **Capturas** (desde Git Bash): `sh tools/captura.sh capturas/<carpeta> [horas=noche,atardecer] [vistas=calle,patio,...] [gente]`. Importa las texturas, carga `main.tscn` sin el director del demo y guarda un PNG por vista. Las vistas están en `tools/captura.gd` (calle, calle_este, calle_oeste, enfrente, portón, patio, aérea, cielo, escenario, público, fila). Con `gente` aparecen el público bailando, la fila y la banda tocando. **Mira los PNG después de cada cambio visual.**
 - **Prueba del demo completo**: `godot --path . --resolution 640x480 -s res://tools/prueba.gd -- salida=capturas/prueba`. Juega sola la Noche 1 a velocidad x3, saca capturas de cada momento e imprime `PRUEBA OK` o `PRUEBA FALLÓ: ...`. Córrela después de tocar `juego.gd`, `asistente.gd` o la escena.
 - **Rendimiento**: `godot --path . --resolution 640x480 --disable-vsync -s res://tools/rendimiento.gd`. Sin `--disable-vsync`, Windows limita la ventana a unos 13 fps y la medición no sirve. Referencia en una RTX 3060 Ti: patio con público a unos 3,7 ms por cuadro.
+- **Parpadeo del piso** (regresión): `godot --path . --resolution 640x480 -s res://tools/parpadeo.gd -- salida=capturas/parpadeo`. Mueve la cámara 2 cm por cuadro en tres rutas y mide cuánto cambia la imagen. Si una vista sale `ALERTA`, algo volvió a pelear con el piso (z-fighting) o a temblar. Revisa `<vista>_diferencia.png`.
 - **Detectar errores rápido**: `godot --headless --path . --quit-after 1200`. El aviso "ObjectDB instances leaked" es por los cachés estáticos y no importa.
-- **Texturas**: `python tools/texturas.py` regenera `texturas/gen/*.png` y sus `.import` (requiere PIL y numpy). Son deterministas. Para cambiar una textura se edita el generador; **no se editan los PNG a mano**.
+- **Texturas**: `python tools/texturas.py` (que también llama a `tools/texturas_personas.py`: caras, telas y el flyer de la oveja) regenera `texturas/gen/*.png` y sus `.import` (requiere PIL y numpy). Son deterministas. Para cambiar una textura se edita el generador; **no se editan los PNG a mano**.
 
 ## Arquitectura
 
 - `main.tscn` instancia: Ambiente, Casa, Patio, Barrio (`barrio.gd`), Detalles_Casa (`casa_chilena.gd`), Props, Iluminación, Jugador y Juego (`juego.gd`).
 - `scripts/demo/juego.gd` es el **director del demo**: fases, interactuables, fila, cobro, ruido, cortes de luz, la banda en el escenario, la vecina en la ventana, el recuerdo y los finales.
-- `scripts/demo/asistente.gd` define a las **personas**: cuerpo articulado, caras pixeladas, estilos (METALERO, PUNK, EMO, POLERON, NORMAL, VECINA) y animaciones (caminar, esperar, bailar, tocar, enojo). `juego.gd` depende de esta interfaz, así que no hay que romperla: la señal `llego`, `ir_a()`, `caminando()` y las propiedades `bailando`, `especial`, `paciencia`, `velocidad`, `altura`, `color_*`, `interactuable`, `mirar_a`, `instrumento`, `tocando`, `sin_interaccion`, `solo_busto` y `enojada`.
+- `scripts/demo/hud.gd` es la interfaz con estética de terminal verde. `hablar()` muestra una caja de diálogo y espera E o Espacio (en la prueba, `auto_avanzar`). `elegir()` ofrece opciones con las teclas 1 a 3. `decir()` pone subtítulos sueltos que no detienen el juego.
+- `scripts/demo/calle.gd` es la gente del pasaje con la que se puede conversar (sopaipillero, cuidador, señora del paradero, cabros, el curao, una niña y un predicador). Tiene frases de tarde y de noche.
+- La **casa se recorre entera**. Los huecos están en `casa.tscn` (CSG `Hueco_*`/`Puerta_*`) y los muebles en `casa_chilena.gd` (`_interior`):
+  - primer piso (piso a y=0,42): living-comedor, pieza de la abuela, pasillo, baño con calefón, pieza del fondo y cocina
+  - escalera junto al muro poniente
+  - segundo piso (piso a y=3,22): pieza de Nico, pieza del Pato y la puerta cerrada del Tata
+  - los objetos con lore están en `COSAS_CASA` (`juego.gd`)
+- `scripts/demo/asistente.gd` define a las **personas**: cuerpo articulado, caras pixeladas, estilos (METALERO, PUNK, EMO, POLERON, NORMAL, VECINA, ABUELA, VENDEDOR, CARABINERO), mitad mujeres, y animaciones (caminar, esperar, bailar, tocar, enojo). `juego.gd` depende de esta interfaz, así que no hay que romperla: la señal `llego`, `ir_a()`, `caminando()` y las propiedades `bailando`, `especial`, `paciencia`, `velocidad`, `altura`, `color_*`, `interactuable`, `mirar_a`, `instrumento`, `tocando`, `sin_interaccion`, `solo_busto`, `enojada`, `nombre`, `mujer`, `cara`, `sentado`, `hablando`, `con_chela`, `pose`, `mirar_jugador` y `marca()`.
 - `scripts/barrio.gd` (`@tool`) **genera la villa por código** a partir de una semilla: lotes (villa, continua, frente, botillería, almacén, sitio), calles, postes, cables, faroles, paradero, micro, quiltros y blocks. Los constructores (`_caja`, `_quad`, `_m_tri`, `_m_recorte`, `_ventana`, `_auto`, `_quiltro`...) se reutilizan.
 - `scripts/props/casa_chilena.gd` **hereda de `barrio.gd`** y agrega los detalles de nuestra casa: fachada con SE VENDE, pasillo, patio (parrón, tendedero, lavadero), casas vecinas, cocina y polillas.
 - `scripts/barrio/quiltro.gd` son los perros; `scripts/barrio/micro.gd` es la micro amarilla (AnimatableBody3D, frena si el jugador está delante); `scripts/props/lluvia.gd` es la lluvia del recuerdo.
 - `scripts/ambiente.gd` maneja las dos horas (ATARDECER y NOCHE): `PRESETS` del Environment y `POST` del post-proceso. `restaurar_post()` vuelve a los valores base, y `juego.gd` lo usa después del recuerdo.
 
 ## Shaders y materiales
+
+- **Estabilidad (importante)**: el mundo **no** usa vertex snapping ni mapeo afín. Están apagados por defecto en `psx.gdshader`, `psx_mancha`, `psx_papel` y `psx_recorte`, porque hacían que el piso cambiara de forma y de color al caminar. Solo las personas (`psx_persona.gdshader` y los materiales de `asistente.gd`) tiemblan un poco, con `resolucion_snap` 180.
+- Las calcomanías del suelo van 2 cm sobre la cara superior (`_suelo_y` en `barrio.gd`). Nunca hay que poner dos superficies a menos de 1 cm, porque pelean (z-fighting). El dither de `psx_mancha` va en espacio de textura, no de pantalla.
+- El atlas de sombras tiene subdivisiones uniformes (`project.godot`) para que las sombras no cambien de nitidez al acercarse.
 
 - `shaders/psx.gdshader` es el shader base: vertex snapping y mapeo afín. Con `usar_tri` proyecta la textura en espacio de mundo según el eje dominante, sin necesitar UVs, así que cualquier caja queda con ladrillo o estuco al tamaño real; `escala_tri` indica las repeticiones por metro. En techos, `girar_tri_suelo` hace que tejas y zinc sigan la pendiente. `emision_textura` hace brillar el albedo (ventanas, letreros). Tiene además suciedad triplanar y líneas de tablas.
 - `shaders/psx_recorte.gdshader` maneja el alfa recortado de doble cara: rejas y mallas en modo mundo (`tope` es la altura del borde superior), y protecciones, rayados, letreros y caras en modo UV.

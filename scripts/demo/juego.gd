@@ -1,50 +1,155 @@
 extends Node
-## Director del demo "Le Tocata — Noche 1".
-## Fases: INTRO → PREPARACION (atardecer) → TOCATA (noche) → RECUERDO (blanco y negro) → FINAL.
+## Director del demo "Le Tocata — Noche 1" (~1 hora).
+##
+## INTRO → TARDE (tareas libres por el barrio) → BANDA (llega la Jauría, se entran los equipos)
+## → PRUEBA (luz, alargador, prueba de sonido) → CENA (once con la abuela, cae la noche)
+## → TOCATA (Cables Pelaos) → ENTRETIEMPO → TOCATA2 (Jauría) → RECUERDO → FINAL.
+##
+## Las decisiones cambian la noche: el kuchen hace amiga a la vecina (más tolerancia y te
+## defiende ante los carabineros), el alargador nuevo evita los cortes de luz, y el cuaderno
+## del Pato cambia el final.
 
 const Interactuable := preload("res://scripts/demo/interactuable.gd")
 const Asistente := preload("res://scripts/demo/asistente.gd")
 const Sintetizador := preload("res://scripts/demo/sintetizador.gd")
 const Hud := preload("res://scripts/demo/hud.gd")
 const Lluvia := preload("res://scripts/props/lluvia.gd")
+const Calle := preload("res://scripts/demo/calle.gd")
+const AmbienteSonoro := preload("res://scripts/demo/ambiente_sonoro.gd")
+const Quiltro := preload("res://scripts/barrio/quiltro.gd")
+const SHADER_PSX := preload("res://shaders/psx.gdshader")
 const MAT_FLYER := preload("res://materiales/flyers/flyer_02_tocata_patio.tres")
 
-enum Fase { INTRO, PREPARACION, TOCATA, RECUERDO, FINAL, TERMINADO }
+enum Fase { INTRO, TARDE, BANDA, PRUEBA, CENA, TOCATA, ENTRETIEMPO, TOCATA2, RECUERDO, FINAL, TERMINADO }
 
 const PRECIO := 1000
+const PRECIO_CHELA := 1000
+const PLATA_INICIAL := 12000
+
+# ---------------------------------------------------------------- lugares
 const LLEGADA := Vector3(16.0, 0.0, -11.4)
 const FILA: Array[Vector3] = [Vector3(4.75, 0, -10.7), Vector3(4.75, 0, -11.5), Vector3(4.75, 0, -12.3)]
 const PASILLO: Array[Vector3] = [Vector3(4.75, 0, -9.0), Vector3(4.75, 0, 0.8)]
 const LUGARES: Array[Vector3] = [
 	Vector3(-1.5, 0, 5.0), Vector3(0.5, 0, 5.4), Vector3(-0.4, 0, 6.8), Vector3(1.4, 0, 8.0),
 	Vector3(-2.6, 0, 7.4), Vector3(-1.2, 0, 9.0), Vector3(0.8, 0, 9.8), Vector3(-3.0, 0, 10.6),
+	Vector3(-3.8, 0, 5.6), Vector3(1.9, 0, 4.6), Vector3(-0.2, 0, 11.6), Vector3(-4.2, 0, 8.8),
+	Vector3(2.6, 0, 10.4), Vector3(-1.9, 0, 12.4), Vector3(0.9, 0, 12.0), Vector3(-3.0, 0, 3.9),
 ]
 const FRENTE_ESCENARIO := Vector3(-0.2, 0, 3.6)
-## Segundos desde que abre el portón en que llega cada persona. La 6ª es "el cabro mojado".
-const LLEGADAS: Array[float] = [3.0, 15.0, 26.0, 44.0, 58.0, 82.0]
-const CORTE_PROGRAMADO := 38.0
+const ESCENARIO := Vector3(-0.2, 0.4, 1.4)
+const MIRAR_ESCENARIO := Vector3(0, 0, 1.6)
+const COOLER := Vector3(2.05, 0, 6.6)
+const ABUELA_SILLA := Vector3(1.05, 0.42, -2.95)
+const INICIO_JUGADOR := Vector3(2.75, 0.42, -1.4)
+const DON_TITO := Vector3(-28.0, 0, -19.85)
+const DON_LUCHO := Vector3(4.0, 0, -19.85)
+const CARMEN := Vector3(13.6, 0, -9.45)
+const TARRO := Vector3(-1.7, 0, -10.55)
+const FURGON := Vector3(9.0, 0, -16.1)
+const PILA_SILLAS := Vector3(-5.2, 0, 14.4)
+const CAJA_CABLES := Vector3(-5.85, 0.2, 13.4)
+const CAJA_PATO := Vector3(-5.9, 1.15, 14.3)
+const BASURA: Array[Vector3] = [
+	Vector3(-3.5, 0, 3.2), Vector3(2.8, 0, 4.2), Vector3(-0.8, 0, 11.5), Vector3(3.6, 0, 12.4),
+	Vector3(-4.8, 0, 9.6), Vector3(0.9, 0, 13.8), Vector3(-2.2, 0, 5.6), Vector3(4.9, 0, -5.0),
+]
+## Postes y paradero de la vereda de enfrente donde se pegan los flyers.
+const POSTES_FLYER: Array[Vector3] = [
+	Vector3(-44, 1.65, -18.52), Vector3(-22, 1.65, -18.52), Vector3(0.3, 1.65, -18.52),
+	Vector3(22, 1.65, -18.52), Vector3(44, 1.65, -18.52), Vector3(-9.6, 1.4, -18.2),
+]
+const BANDA_POS: Array = [
+	[Asistente.Instrumento.BATERIA, Vector3(-0.6, 0.4, 0.2), 0.0],
+	[Asistente.Instrumento.GUITARRA, Vector3(0.2, 0.4, 2.0), 0.0],
+	[Asistente.Instrumento.BAJO, Vector3(-1.75, 0.4, 1.65), 0.35],
+]
+
+# ---------------------------------------------------------------- tiempos (segundos reales)
+const DURACION_SET := 540.0
+const DURACION_ENTRETIEMPO := 300.0
+const LLEGADAS_1: Array[float] = [5.0, 22.0, 40.0, 60.0, 85.0, 110.0, 140.0, 175.0, 215.0, 260.0]
+const LLEGADAS_2: Array[float] = [20.0, 60.0, 105.0, 150.0, 190.0, 240.0]
+const CORTES_VIEJO_1: Array[float] = [130.0, 300.0, 450.0]
+const CORTES_NUEVO_1: Array[float] = [300.0]
+const CORTES_VIEJO_2: Array[float] = [140.0]
+const T_RATA := 330.0
+const T_PERRO := 90.0
+const T_PACOS := 200.0
+const T_CABRO := 330.0
 const SEG_BAJO_MAX := 15.0
 
-const FRASES_PUBLICO: Array[String] = [
+const FRASES_COBRO: Array[String] = [
 	"Wena, Nico. Toma, una luca justa.",
 	"¿Ya empezó la banda?",
-	"¿Queda chela en el cooler?",
+	"Vengo por la oveja del flyer, jaja.",
 	"Me dijeron que esta es la última vez que hacen tocatas aquí...",
 	"Hola. ¿Aquí es la tocata?",
+	"¿Tocan los Cables Pelaos? Los vi en el Galpón.",
+	"Toma. Pero sin vuelto, que es lo último que me queda.",
+	"¡Nico! Cuánto tiempo, hermano.",
 ]
-const COLORES_ROPA: Array[Color] = [
-	Color(0.12, 0.12, 0.14), Color(0.45, 0.1, 0.12), Color(0.2, 0.28, 0.45),
-	Color(0.35, 0.33, 0.3), Color(0.15, 0.3, 0.18),
+const CONVERSAS: Array[String] = [
+	"Buena la tocata, Nico. Esto no se encuentra en ningún lado.",
+	"¿Es verdad que venden la casa? Qué pena, loco.",
+	"Yo vine en el 2001. Esa noche llovía tanto...",
+	"¿Viste la oveja del flyer? Está pegada en todo el barrio.",
+	"El baño está ocupado hace rato. Creo que alguien se quedó dormido.",
+	"Dicen que el Pato todavía se aparece en las tocatas. Puras leseras.",
+	"Los Cables Pelaos suenan como una licuadora. Me encanta.",
+	"Mañana tengo prueba de cálculo. Da lo mismo.",
+	"¿A qué hora toca la Jauría?",
+	"Tu abuela es lo más. Me pasó un pan con palta por la ventana.",
 ]
 
 var fase := Fase.INTRO
-var plata := 0
+var plata := PLATA_INICIAL
+var recaudado_entradas := 0
+var recaudado_chelas := 0
 var ruido := 0.0
 var reclamos := 0
 var luz := false
 var enchufado := false
 var volumen_alto := true
-var t_tocata := 0.0
+var t_fase := 0.0
+var reloj := 17.0 * 60.0 + 30.0  # minutos
+
+# Decisiones e inventario.
+var bolsillo: Array[String] = []
+var tiene_pan := false
+var tiene_kuchen := false
+var pan_entregado := false
+var vecina_amiga := false
+var hablo_con_carmen := false
+var alargador_nuevo := false
+var cuaderno := false
+## Objetos de la casa ya revisados (lore).
+var recuerdos_casa: Dictionary = {}
+## Lo raro de la noche (ver _proceso_raro).
+var sonidos: Node
+var _sombra_ventana: Node3D
+var _sombra_pasaje: Node3D
+var _t_visto := 0.0
+var _momento_raro := false
+var _t_raro := 0.0
+var _puerta_abierta := false
+var vio_caja_pato := false
+var flyers_en_mano := 0
+var flyers_pegados := 0
+var sillas_puestas := 0
+var basura_recogida := 0
+var basura_botada := false
+var chelas_compradas := false
+var chelas := 0
+var hielo := false
+var cooler_listo := 0
+var equipos := 0
+var repuso_chelas := false
+var vio_oveja := false
+
+## Para la prueba automática: acorta todos los tiempos.
+var rapido := false
+var _k := 1.0
 
 var jugador: CharacterBody3D
 var ambiente: Node
@@ -52,7 +157,10 @@ var hud: CanvasLayer
 var banda: Node3D
 var lluvia: Node3D
 var post: ShaderMaterial
+var main: Node
+var casa: Node
 
+var inter := {}
 var tablero: StaticBody3D
 var zapatilla: StaticBody3D
 var ampli: StaticBody3D
@@ -61,16 +169,32 @@ var flyer: StaticBody3D
 
 var fila: Array = []
 var adentro: Array = []
+var pedidos: Array = []
 var _llegadas_hechas := 0
 var _lugar_libre := 0
 var _t_bajo := 0.0
-var _corte_hecho := false
+var _cortes_hechos := 0
 var _musica_bloqueada := false
-var _niño_listo := false
 var _figura: Node3D
 var _puede_reiniciar := false
+var _carga_tipo := ""
+var _en_dialogo := 0
+var _prox_pedido := 60.0
+var _evento_rata := false
+var _evento_perro := false
+var _evento_pacos := false
+var _cabro_llego := false
+var _volumen_forzado := 0.0
+var _tolerancia := 1.0
 
-var banda_npcs: Array = []
+var abuela: Node3D
+var don_tito: Node3D
+var don_lucho: Node3D
+var carmen: Node3D
+var jauria: Array = []
+var cables: Array = []
+var vale: Node3D
+var _perro: Node3D
 var _luces_guirnalda: Array[Light3D] = []
 var _luces_escenario: Array[Light3D] = []
 var _luces_casa: Array[Light3D] = []
@@ -79,18 +203,27 @@ var _mats_ampolletas: Array[Material] = []
 var _mat_apagada := StandardMaterial3D.new()
 var _led_tablero: OmniLight3D
 var _luz_vecina: OmniLight3D
-var _vecina: Node3D
+var _vecina_ventana: Node3D
 var _lluvia_visual: Node3D
+var _mats := {}
 
 
 func _ready() -> void:
-	var main := get_parent()
+	main = get_parent()
+	_k = 0.08 if rapido else 1.0
 	jugador = main.get_node("Jugador")
 	ambiente = main.get_node("Ambiente")
+	casa = main.get_node("Detalles_Casa")
 	post = (ambiente.get_node("Post_Proceso/Filtro") as ColorRect).material as ShaderMaterial
 
 	hud = Hud.new()
 	add_child(hud)
+	sonidos = AmbienteSonoro.new()
+	add_child(sonidos)
+	if rapido:
+		hud.escala_tiempo = 0.04
+		hud.auto_elegir = 0
+		hud.auto_avanzar = true
 
 	banda = Sintetizador.new()
 	banda.position = Vector3(0, 1.5, 2.0)
@@ -101,35 +234,109 @@ func _ready() -> void:
 	add_child(lluvia)
 
 	_mat_apagada.albedo_color = Color(0.12, 0.1, 0.08)
-	_crear_interactuables(main)
-	_crear_banda.call_deferred(main)
-	_recolectar_luces.call_deferred(main)
-	_intro.call_deferred()
+	jugador.accion_libre.connect(_on_accion_libre)
+	_armar.call_deferred()
 
 
-# ---------------------------------------------------------------- armado
+func _armar() -> void:
+	_crear_interactuables()
+	_crear_casa()
+	var calle := Calle.new()
+	calle.name = "Gente_Calle"
+	calle.juego = self
+	main.add_child.call_deferred(calle)
+	_crear_personajes()
+	_recolectar_luces()
+	_preparar_escenario()
+	_intro()
 
-func _crear_interactuables(main: Node) -> void:
-	tablero = _interactuable(main, Vector3(3.66, 1.7, -1.2), Vector3(0.25, 0.7, 0.5), "Subir el automático")
-	tablero.usado.connect(_on_tablero)
+
+# ================================================================ armado
+
+func _mat(c: Color, emision := 0.0) -> ShaderMaterial:
+	var clave := "%s%s" % [c, emision]
+	if not _mats.has(clave):
+		var m := ShaderMaterial.new()
+		m.shader = SHADER_PSX
+		m.set_shader_parameter("color_base", c)
+		if emision > 0.0:
+			m.set_shader_parameter("color_emision", c)
+			m.set_shader_parameter("energia_emision", emision)
+		_mats[clave] = m
+	return _mats[clave]
+
+
+func _malla(padre: Node3D, malla: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = malla
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	padre.add_child(mi)
+	return mi
+
+
+func _caja(padre: Node3D, pos: Vector3, tam: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
+	var b := BoxMesh.new()
+	b.size = tam
+	return _malla(padre, b, mat, pos, rot)
+
+
+func _cil(padre: Node3D, pos: Vector3, r: float, alto: float, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
+	var c := CylinderMesh.new()
+	c.top_radius = r
+	c.bottom_radius = r
+	c.height = alto
+	c.radial_segments = 8
+	c.rings = 1
+	return _malla(padre, c, mat, pos, rot)
+
+
+## Interactuable con nombre (queda en `inter`).
+func _inter(nombre: String, pos: Vector3, tam: Vector3, texto: String, accion: Callable, activo := true) -> StaticBody3D:
+	var i := Interactuable.new()
+	i.name = nombre
+	i.tam = tam
+	i.texto = texto
+	i.activo = activo
+	i.position = pos
+	i.usado.connect(accion)
+	main.add_child(i)
+	inter[nombre] = i
+	return i
+
+
+func _crear_interactuables() -> void:
+	tablero = _inter("tablero", Vector3(3.66, 1.7, -1.2), Vector3(0.25, 0.7, 0.5), "Subir el automático", _on_tablero, false)
 	_led_tablero = OmniLight3D.new()
 	_led_tablero.light_color = Color(1, 0.15, 0.1)
 	_led_tablero.light_energy = 1.5
 	_led_tablero.omni_range = 1.6
 	_led_tablero.position = Vector3(3.55, 1.95, -1.2)
-	main.add_child.call_deferred(_led_tablero)
+	main.add_child(_led_tablero)
+	zapatilla = _inter("zapatilla", Vector3(1.3, 0.47, 0.6), Vector3(0.6, 0.3, 0.4), "Enchufar el alargador", _on_zapatilla, false)
+	ampli = _inter("ampli", Vector3(2.0, 0.8, 1.2), Vector3(0.8, 0.9, 0.6), "Bajar el volumen", _on_ampli, false)
+	porton = _inter("porton", Vector3(4.8, 1.0, -10.0), Vector3(1.4, 2.0, 0.25), "Abrir la tocata", _on_porton, false)
 
-	zapatilla = _interactuable(main, Vector3(1.3, 0.47, 0.6), Vector3(0.6, 0.3, 0.4), "Enchufar el alargador")
-	zapatilla.activo = false
-	zapatilla.usado.connect(_on_zapatilla)
+	_inter("pila_sillas", PILA_SILLAS + Vector3(0, 0.5, 0), Vector3(0.6, 1.0, 0.6), "Sacar una silla", _on_pila_sillas)
+	_inter("caja_cables", CAJA_CABLES, Vector3(0.6, 0.5, 0.5), "Revisar la caja de cables", _on_caja_cables)
+	_inter("caja_pato", CAJA_PATO, Vector3(0.5, 0.4, 0.5), "Abrir la caja que dice PATO", _on_caja_pato)
+	_inter("cooler", COOLER + Vector3(0, 0.35, 0), Vector3(0.8, 0.7, 0.55), "Cooler (vacío)", _on_cooler)
+	_inter("tarro", TARRO + Vector3(0, 0.6, 0), Vector3(0.7, 1.2, 0.7), "Tarro de basura", _on_tarro)
 
-	ampli = _interactuable(main, Vector3(2.0, 0.8, 1.2), Vector3(0.8, 0.9, 0.6), "Bajar el volumen")
-	ampli.activo = false
-	ampli.usado.connect(_on_ampli)
+	# Los flyers, sobre la mesa plegable.
+	var f := _inter("flyers", Vector3(3.4, 0.82, 6.5), Vector3(0.4, 0.15, 0.4), "Tomar los flyers", _on_tomar_flyers)
+	for k in 3:
+		var hoja := _malla(f, _quad(Vector2(0.21, 0.3)), MAT_FLYER, Vector3(k * 0.02, -0.05 + k * 0.004, k * 0.015), Vector3(-PI * 0.5, 0.2 * k, 0))
+		hoja.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	porton = _interactuable(main, Vector3(4.8, 1.0, -10.0), Vector3(1.4, 2.0, 0.25), "Abrir el portón")
-	porton.activo = false
-	porton.usado.connect(_on_porton)
+	for i in POSTES_FLYER.size():
+		_inter("poste_%d" % i, POSTES_FLYER[i], Vector3(0.6, 1.0, 0.5), "Pegar un flyer", _on_poste.bind(i), false)
+
+	# Basura del patio.
+	for i in BASURA.size():
+		var b := _inter("basura_%d" % i, BASURA[i] + Vector3(0, 0.1, 0), Vector3(0.4, 0.3, 0.4), "Recoger la basura", _on_basura.bind(i))
+		_visual_basura(b, i)
 
 	_luz_vecina = OmniLight3D.new()
 	_luz_vecina.light_color = Color(1, 0.85, 0.6)
@@ -137,48 +344,151 @@ func _crear_interactuables(main: Node) -> void:
 	_luz_vecina.omni_range = 4.0
 	_luz_vecina.position = Vector3(7.9, 4.1, 6.8)
 	_luz_vecina.visible = false
-	main.add_child.call_deferred(_luz_vecina)
-
-	# La vecina se asoma por la ventana que da al patio (casa de la derecha, patio.tscn).
-	_vecina = Asistente.new()
-	_vecina.estilo = Asistente.Estilo.VECINA
-	_vecina.solo_busto = true
-	_vecina.sin_interaccion = true
-	_vecina.enojada = true
-	_vecina.position = Vector3(8.3, 2.35, 6.8)
-	_vecina.rotation.y = -PI * 0.5
-	_vecina.visible = false
-	main.add_child.call_deferred(_vecina)
+	main.add_child(_luz_vecina)
 
 
-## La banda en el escenario: baterista, vocalista con guitarra y bajista. Tocan cuando suena.
-func _crear_banda(main: Node) -> void:
-	var datos := [
-		[Asistente.Instrumento.BATERIA, Vector3(-0.6, 0.4, 0.2), Asistente.Estilo.POLERON, 0.0],
-		[Asistente.Instrumento.GUITARRA, Vector3(0.2, 0.4, 2.0), Asistente.Estilo.METALERO, 0.0],
-		[Asistente.Instrumento.BAJO, Vector3(-1.75, 0.4, 1.65), Asistente.Estilo.PUNK, 0.35],
-	]
-	for d in datos:
-		var b := Asistente.new()
-		b.instrumento = d[0]
-		b.estilo = d[2]
-		b.sin_interaccion = true
-		b.position = d[1]
-		b.rotation.y = d[3]
-		main.add_child(b)
-		banda_npcs.append(b)
+func _quad(tam: Vector2) -> QuadMesh:
+	var q := QuadMesh.new()
+	q.size = tam
+	return q
 
 
-func _interactuable(main: Node, pos: Vector3, tam: Vector3, texto: String) -> StaticBody3D:
+func _visual_basura(padre: Node3D, i: int) -> void:
+	var v := Node3D.new()
+	v.position.y = -0.1
+	padre.add_child(v)
+	match i % 4:
+		0:  # Lata aplastada.
+			_cil(v, Vector3(0, 0.03, 0), 0.033, 0.07, _mat(Color(0.7, 0.68, 0.6)), Vector3(PI * 0.5, 0.6, 0))
+		1:  # Botella.
+			_cil(v, Vector3(0, 0.04, 0), 0.035, 0.24, _mat(Color(0.2, 0.4, 0.2)), Vector3(PI * 0.5, -0.4, 0))
+		2:  # Bolsa de papas.
+			_caja(v, Vector3(0, 0.015, 0), Vector3(0.15, 0.03, 0.2), _mat(Color(0.85, 0.3, 0.1)), Vector3(0, 0.7, 0))
+		_:  # Cajetilla y colillas.
+			_caja(v, Vector3(0, 0.02, 0), Vector3(0.05, 0.03, 0.09), _mat(Color(0.85, 0.85, 0.8)), Vector3(0, 0.3, 0))
+			for k in 3:
+				_cil(v, Vector3(0.08 + k * 0.03, 0.005, 0.04 - k * 0.05), 0.006, 0.03, _mat(Color(0.9, 0.7, 0.4)), Vector3(PI * 0.5, k, 0))
+
+
+## Objeto que se puede tomar y llevar en las manos.
+func _cargable(tipo: String, pos: Vector3, rot_y := 0.0) -> StaticBody3D:
 	var i := Interactuable.new()
-	i.tam = tam
-	i.texto = texto
-	i.position = pos
-	main.add_child.call_deferred(i)
+	i.tam = Vector3(0.7, 0.8, 0.7)
+	i.position = pos + Vector3(0, 0.4, 0)
+	i.rotation.y = rot_y
+	var v := _visual_carga(tipo)
+	v.name = "Visual"
+	v.position.y = -0.4
+	i.add_child(v)
+	var textos := {"silla": "Tomar la silla", "pack": "Tomar las chelas", "hielo": "Tomar el hielo",
+		"basura": "Tomar la bolsa de basura", "bombo": "Tomar el bombo", "ampli": "Tomar el ampli del bajo",
+		"estuche": "Tomar el estuche de la guitarra"}
+	i.texto = textos.get(tipo, "Tomar")
+	i.usado.connect(_tomar.bind(i, tipo))
+	main.add_child(i)
 	return i
 
 
-func _recolectar_luces(main: Node) -> void:
+func _visual_carga(tipo: String) -> Node3D:
+	var v := Node3D.new()
+	match tipo:
+		"silla":
+			var s: Node3D = casa._silla_plastica(Color(0.92, 0.92, 0.9))
+			v.add_child(s)
+		"pack":
+			for k in 2:
+				_caja(v, Vector3(0, 0.13 + k * 0.26, 0), Vector3(0.42, 0.25, 0.28), _mat(Color(0.75, 0.55, 0.3)))
+				_caja(v, Vector3(0, 0.13 + k * 0.26, 0.142), Vector3(0.3, 0.12, 0.005), _mat(Color(0.7, 0.12, 0.1)))
+		"hielo":
+			_caja(v, Vector3(0, 0.15, 0), Vector3(0.38, 0.3, 0.22), _mat(Color(0.78, 0.88, 0.95)))
+			_caja(v, Vector3(0, 0.18, 0.112), Vector3(0.2, 0.1, 0.005), _mat(Color(0.2, 0.4, 0.8)))
+		"basura":
+			var e := SphereMesh.new()
+			e.radius = 0.25
+			e.height = 0.5
+			e.radial_segments = 8
+			e.rings = 4
+			_malla(v, e, _mat(Color(0.06, 0.06, 0.07)), Vector3(0, 0.25, 0)).scale = Vector3(1, 1.25, 1)
+			_cil(v, Vector3(0, 0.58, 0), 0.04, 0.12, _mat(Color(0.06, 0.06, 0.07)))
+		"bombo":
+			_cil(v, Vector3(0, 0.28, 0), 0.28, 0.4, _mat(Color(0.6, 0.08, 0.1)), Vector3(PI * 0.5, 0, 0))
+			_cil(v, Vector3(0, 0.28, 0.205), 0.26, 0.01, _mat(Color(0.92, 0.9, 0.85)), Vector3(PI * 0.5, 0, 0))
+		"ampli":
+			_caja(v, Vector3(0, 0.3, 0), Vector3(0.55, 0.6, 0.32), _mat(Color(0.08, 0.08, 0.09)))
+			_caja(v, Vector3(0, 0.36, 0.162), Vector3(0.45, 0.4, 0.005), _mat(Color(0.2, 0.2, 0.22)))
+		"estuche":
+			_caja(v, Vector3(0, 0.08, 0), Vector3(0.38, 0.12, 1.05), _mat(Color(0.1, 0.09, 0.08)))
+		"lata":
+			_cil(v, Vector3(0, 0.0, 0), 0.033, 0.12, _mat(Color(0.75, 0.65, 0.25)))
+			_cil(v, Vector3(0, 0.01, 0), 0.034, 0.05, _mat(Color(0.65, 0.1, 0.1)))
+	return v
+
+
+func _persona(estilo: int, nombre: String, pos: Vector3, rot_y := 0.0, mujer = null) -> Node3D:
+	var a := Asistente.new()
+	a.estilo = estilo
+	a.nombre = nombre
+	a.position = pos
+	a.rotation.y = rot_y
+	a.paciencia = 9999.0
+	if mujer != null:
+		a.mujer = mujer
+	main.add_child(a)
+	return a
+
+
+func _crear_personajes() -> void:
+	abuela = _persona(Asistente.Estilo.ABUELA, "Abuela", ABUELA_SILLA, PI * 0.5)
+	abuela.sentado = true
+	abuela.interactuable.activo = true
+	abuela.interactuable.texto = "Hablar con la abuela"
+	abuela.interactuable.usado.connect(_on_abuela)
+
+	don_tito = _persona(Asistente.Estilo.VENDEDOR, "Don Tito", DON_TITO, 0.0)
+	don_tito.interactuable.activo = true
+	don_tito.interactuable.texto = "Hablar con Don Tito (almacén)"
+	don_tito.interactuable.usado.connect(_on_don_tito)
+
+	don_lucho = _persona(Asistente.Estilo.VENDEDOR, "Don Lucho", DON_LUCHO, 0.0)
+	don_lucho.cara = 11
+	don_lucho.interactuable.activo = true
+	don_lucho.interactuable.texto = "Hablar con Don Lucho (botillería)"
+	don_lucho.interactuable.usado.connect(_on_don_lucho)
+
+	carmen = _persona(Asistente.Estilo.VECINA, "Señora Carmen", CARMEN, PI)
+	carmen.interactuable.activo = true
+	carmen.interactuable.texto = "Hablar con la señora Carmen"
+	carmen.interactuable.usado.connect(_on_carmen)
+
+	# La vecina asomada por la ventana del patio cuando reclama.
+	_vecina_ventana = Asistente.new()
+	_vecina_ventana.estilo = Asistente.Estilo.VECINA
+	_vecina_ventana.solo_busto = true
+	_vecina_ventana.sin_interaccion = true
+	_vecina_ventana.enojada = true
+	_vecina_ventana.mirar_jugador = false
+	_vecina_ventana.position = Vector3(8.3, 2.3, 6.8)
+	_vecina_ventana.rotation.y = -PI * 0.5
+	_vecina_ventana.visible = false
+	main.add_child(_vecina_ventana)
+
+
+## Esconde los equipos de la Jauría (llegan en el furgón) y mueve la basura que tapa la bodega.
+func _preparar_escenario() -> void:
+	for n in ["Bateria", "Amplificador_1", "Guitarra"]:
+		var nodo := main.get_node_or_null("Props/Escenario_Banda/" + n)
+		if nodo:
+			nodo.visible = false
+	var bolsas := main.get_node_or_null("Props/Detalles/Bolsas_Basura")
+	if bolsas:
+		bolsas.position = Vector3(4.6, 0, 14.3)
+	# Las sillas se sacan de la bodega.
+	var sillas := main.get_node_or_null("Props/Detalles/Sillas")
+	if sillas:
+		sillas.visible = false
+
+
+func _recolectar_luces() -> void:
 	for n in main.get_node("Props/Guirnaldas").find_children("*", "Light3D", true, false):
 		_luces_guirnalda.append(n)
 	for n in main.get_node("Props/Guirnaldas").find_children("_gen_ampolleta*", "MeshInstance3D", true, false):
@@ -201,98 +511,880 @@ func _aplicar_luces(guirnaldas: bool, escenario: bool) -> void:
 	for l in _luces_escenario:
 		l.visible = escenario
 	for l in _luces_casa:
-		l.visible = guirnaldas
-	_led_tablero.visible = not guirnaldas and fase != Fase.FINAL
+		l.visible = guirnaldas or fase <= Fase.TARDE
+	_led_tablero.visible = not guirnaldas and fase >= Fase.PRUEBA and fase != Fase.FINAL
 
 
-# ---------------------------------------------------------------- intro / preparación
+# ================================================================ diálogo
+
+func _empezar_dialogo(npc: Node3D = null) -> void:
+	_en_dialogo += 1
+	jugador.bloqueado = true
+	if npc:
+		npc.mirar_hacia(jugador.global_position)
+
+
+func _terminar_dialogo() -> void:
+	_en_dialogo = maxi(0, _en_dialogo - 1)
+	if _en_dialogo == 0 and fase not in [Fase.RECUERDO, Fase.TERMINADO, Fase.INTRO]:
+		jugador.bloqueado = false
+
+
+func _linea(quien: String, texto: String, npc: Node3D = null, dur := -1.0) -> void:
+	if npc and is_instance_valid(npc):
+		npc.hablando = true
+	await hud.hablar(quien, texto, dur)
+	if npc and is_instance_valid(npc):
+		npc.hablando = false
+
+
+func _elegir(opciones: Array) -> int:
+	return await hud.elegir(opciones)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interactuar"):
+		if _puede_reiniciar:
+			get_tree().reload_current_scene()
+		elif hud.en_dialogo():
+			hud.saltar()
+
+
+# ================================================================ intro
 
 func _intro() -> void:
 	jugador.bloqueado = true
 	ambiente.hora = 0  # ATARDECER
+	jugador.global_position = INICIO_JUGADOR
+	jugador.rotation.y = atan2(INICIO_JUGADOR.x - ABUELA_SILLA.x, INICIO_JUGADOR.z - ABUELA_SILLA.z)
 	hud.fundido(1.0, 0.0)
-	hud.cartel("Santiago, 2006.\n\nLa casa de la abuela se vende en un mes.\nQuedan cinco tocatas.")
+	hud.cartel("Santiago, julio de 2006.\n\nLa casa de la abuela se vende en un mes.\nQuedan cinco tocatas.")
 	await _esperar(5.0)
-	hud.cartel("NOCHE 1")
-	await _esperar(2.0)
+	hud.cartel("NOCHE 1\nsábado")
+	await _esperar(2.5)
 	hud.cartel("")
-	await hud.fundido(0.0, 2.0)
-	fase = Fase.PREPARACION
-	jugador.bloqueado = false
-	hud.decir("Nico", "Ya. A armar antes que llegue la gente. Primero, la luz.", 3.5)
+	hud.fundido(0.0, 2.0)
+	await _esperar(1.0)
+	_luces_casa_encendidas(true)
+	_empezar_dialogo(abuela)
+	await _linea("Abuela", "Nicolás. ¿Recién te levantaste? Son las cinco y media de la tarde, mijo.", abuela)
+	await _linea("Nico", "Anoche me quedé fotocopiando los flyers, abuela.")
+	await _linea("Abuela", "Hoy es la primera, ¿cierto? La primera de las últimas.", abuela)
+	await _linea("Nico", "Sí. Toca la Jauría. Primera vez que tocan aquí desde... bueno.")
+	await _linea("Abuela", "Desde el Pato. Puedes decir su nombre, mijo. No se va a romper nada.", abuela)
+	var e := await _elegir(["Desde el Pato.", "Prefiero no hablar de eso, abuela."])
+	if e == 0:
+		await _linea("Nico", "Desde el Pato.")
+		await _linea("Abuela", "Así me gusta. Ese cabro comía más pan que tú y yo juntos.", abuela)
+	else:
+		await _linea("Abuela", "Ya. Pero algún día vas a tener que hablarlo. Antes que entreguemos la casa.", abuela)
+	await _linea("Abuela", "Antes que llegue tu gente, anda donde el Tito y tráeme pan. Media docena de marraquetas.", abuela)
+	await _linea("Abuela", "Y saca las sillas de la bodega. La puerta está abierta, como siempre.", abuela)
+	await _linea("Abuela", "Ahí están las cosas del Pato también... por si las quieres ver.", abuela)
+	await _linea("Nico", "Ya, abuela. Queda todo listo antes que llegue la banda.")
+	fase = Fase.TARDE
+	t_fase = 0.0
+	_terminar_dialogo()
+	hud.aviso("WASD caminar · Shift correr · E usar · 1-2-3 elegir", 6.0)
 
+
+func _luces_casa_encendidas(si: bool) -> void:
+	for l in _luces_casa:
+		l.visible = si
+
+
+# ================================================================ tarde: tareas
+
+func _tareas_tarde() -> Array:
+	var lista := [
+		["Comprarle pan a la abuela (almacén de Don Tito)", tiene_pan or pan_entregado],
+		["Llevarle el pan a la abuela (cocina)", pan_entregado],
+		["Sacar las sillas de la bodega (%d/6)" % sillas_puestas, sillas_puestas >= 6],
+		["Recoger la basura del patio (%d/%d)" % [basura_recogida, BASURA.size()], basura_recogida >= BASURA.size()],
+		["Botar la bolsa en el tarro de la calle", basura_botada],
+		["Pegar flyers en los postes de enfrente (%d/5)" % flyers_pegados, flyers_pegados >= 5],
+		["Comprar chelas y hielo (botillería)", chelas_compradas],
+		["Echar las chelas y el hielo al cooler (%d/2)" % cooler_listo, cooler_listo >= 2],
+	]
+	if not hablo_con_carmen:
+		lista.append(["(Opcional) Hablar con la señora Carmen, la vecina", false])
+	if not vio_caja_pato or not alargador_nuevo:
+		lista.append(["(Opcional) Revisar la bodega", false])
+	return lista
+
+
+func _tarde_completa() -> bool:
+	return pan_entregado and sillas_puestas >= 6 and basura_botada and flyers_pegados >= 5 and cooler_listo >= 2
+
+
+func _revisar_tarde() -> void:
+	if fase == Fase.TARDE and _tarde_completa():
+		fase = Fase.BANDA
+		t_fase = 0.0
+		_llega_jauria()
+
+
+func _texto_objetivo() -> String:
+	match fase:
+		Fase.TARDE:
+			if not tiene_pan and not pan_entregado:
+				return "Compra pan donde Don Tito (almacén, cruzando la calle a la izquierda)"
+			if tiene_pan and not pan_entregado:
+				return "Llévale el pan a la abuela (cocina)"
+			if flyers_en_mano > 0 and flyers_pegados < 5:
+				return "Pega los flyers en los postes de la vereda de enfrente"
+			if basura_recogida >= BASURA.size() and not basura_botada:
+				return "Bota la bolsa en el tarro de la calle"
+			if chelas_compradas and cooler_listo < 2:
+				return "Lleva las chelas y el hielo al cooler del patio"
+			return "Deja todo listo antes que llegue la banda"
+		Fase.BANDA:
+			if equipos < 3:
+				return "Ayuda a la Jauría a entrar los equipos al escenario (%d/3)" % equipos
+			return "Habla con el Feña"
+		Fase.PRUEBA:
+			if not luz:
+				return "Sube el automático (tablero de la cocina)"
+			if not enchufado:
+				return "Enchufa el alargador en el escenario"
+			return "Prueba de sonido"
+		Fase.CENA:
+			if porton and not porton.activo:
+				return "Toma once con la abuela (cocina)"
+			return "Abre la tocata (portón del pasillo)"
+		Fase.TOCATA, Fase.TOCATA2:
+			if not luz:
+				return "¡Se cortó la luz! Sube el automático en la cocina"
+			if flyer and is_instance_valid(flyer):
+				return "Hay un papel en el escenario..."
+			if not fila.is_empty():
+				return "Hay gente en el portón: cóbrales la entrada"
+			if ruido > 70.0:
+				return "¡Mucho ruido! Baja el volumen del amplificador"
+			if not pedidos.is_empty():
+				return "Alguien pide una chela (saca una del cooler)"
+			return "Cuida la tocata: cobra, vende chelas y controla el ruido"
+		Fase.ENTRETIEMPO:
+			if chelas < 8 and not repuso_chelas:
+				return "Quedan pocas chelas: compra más en la botillería antes que cierre"
+			return "Entretiempo: conversa con la gente. Avísale al Feña cuando partan"
+		Fase.FINAL:
+			return "Sube al escenario"
+	return ""
+
+
+# ---------------------------------------------------------------- abuela
+
+func _on_abuela() -> void:
+	if fase == Fase.TARDE and tiene_pan and not pan_entregado:
+		await _entregar_pan()
+	elif fase == Fase.CENA:
+		await _once()
+	elif fase > Fase.CENA:
+		# En su pieza, a oscuras. No se da vuelta.
+		_empezar_dialogo()
+		var vez: int = recuerdos_casa.get("abuela_noche", 0)
+		recuerdos_casa["abuela_noche"] = vez + 1
+		if vez == 0:
+			await _linea("Abuela", "...¿Pato? ¿Eres tú, mijito? Cierra la puerta, que entra el frío.", abuela)
+			await _linea("Nico", "Soy yo, abuela. El Nico.")
+			await _linea("Abuela", "Ah. Claro. El Nico. Anda, anda, que te están esperando.", abuela)
+		elif vez == 1:
+			await _linea("Abuela", "Hace rato que alguien camina en el segundo piso. Pensé que eras tú.", abuela)
+		else:
+			await _linea("Abuela", "Duérmete temprano, mijo.", abuela)
+		_terminar_dialogo()
+	else:
+		_empezar_dialogo(abuela)
+		var frases := ["¿Ya sacaste las sillas, mijo?", "Ponte un chaleco, que en la noche hiela.",
+			"No dejes que se metan a la cocina con las botellas.", "Anda, anda. Yo estoy bien aquí con mi tecito."]
+		await _linea("Abuela", frases[randi() % frases.size()], abuela)
+		_terminar_dialogo()
+
+
+func _entregar_pan() -> void:
+	_empezar_dialogo(abuela)
+	tiene_pan = false
+	pan_entregado = true
+	bolsillo.erase("pan")
+	await _linea("Nico", "Llegó el pan, abuela. Calientito.")
+	await _linea("Abuela", "Gracias, mijo. Siéntate un ratito, aunque sea.", abuela)
+	await _linea("Abuela", "¿Sabes por qué la vendo? No es por la plata. Es que esta casa ya no me cabe.", abuela)
+	await _linea("Abuela", "Tu abuelo levantó la pieza del fondo con sus manos. Y el pasto del patio lo pusieron ustedes, con el Pato.", abuela)
+	await _linea("Nico", "Pa que no se embarrara en las tocatas.")
+	await _linea("Abuela", "Y se embarró igual. Anda, termina lo tuyo.", abuela)
+	_terminar_dialogo()
+	_revisar_tarde()
+
+
+# ---------------------------------------------------------------- almacén
+
+func _on_don_tito() -> void:
+	_empezar_dialogo(don_tito)
+	if fase != Fase.TARDE or tiene_pan or pan_entregado:
+		var frases := ["¿Se le quedó algo, mijo?", "Dígale a la señora Elena que el lunes llega la leche.",
+			"Esos flyers con la oveja... ¿son suyos? Me tienen la vitrina llena.",
+			"Ya compraron la casa del lado de la botillería. Van a hacer departamentos."]
+		await _linea("Don Tito", frases[randi() % frases.size()], don_tito)
+		_terminar_dialogo()
+		return
+	await _linea("Don Tito", "¡Nicolás! ¿Lo de siempre pa la señora Elena?", don_tito)
+	await _linea("Nico", "Media docena de marraquetas, don Tito.")
+	await _linea("Don Tito", "Calientitas, recién salidas. Oiga... ¿es cierto que venden la casa?", don_tito)
+	var e := await _elegir(["Sí. En un mes.", "¿Quién le contó?"])
+	if e == 0:
+		await _linea("Don Tito", "Pucha. Ya compraron la de la esquina. Dicen que es pa unos edificios.", don_tito)
+	else:
+		await _linea("Don Tito", "Aquí se sabe todo, mijo. La inmobiliaria anda preguntando casa por casa.", don_tito)
+	await _linea("Don Tito", "¿Algo más? Tengo kuchen de manzana, llegó hoy.", don_tito)
+	e = await _elegir(["Llevo un kuchen también. ($2.500)", "Solo el pan. ($800)"])
+	plata -= 800
+	tiene_pan = true
+	bolsillo.append("pan")
+	if e == 0:
+		plata -= 2500
+		tiene_kuchen = true
+		bolsillo.append("kuchen")
+		await _linea("Nico", "Es pa la señora Carmen. Pa que no reclame tanto esta noche.")
+		await _linea("Don Tito", "Jaja. Buena estrategia. La Carmen es dulce por dentro... bien por dentro.", don_tito)
+	await _linea("Don Tito", "Ahí tiene. Salúdeme a la señora Elena.", don_tito)
+	_terminar_dialogo()
+
+
+# ---------------------------------------------------------------- botillería
+
+func _on_don_lucho() -> void:
+	_empezar_dialogo(don_lucho)
+	if fase == Fase.TARDE and not chelas_compradas:
+		await _linea("Don Lucho", "Wena, Nico. ¿Pa la tocata?", don_lucho)
+		await _linea("Nico", "Dos packs y una bolsa de hielo, don Lucho.")
+		await _linea("Don Lucho", "Siete lucas. ¿Así que vuelve a tocar la Jauría? No los veo desde...", don_lucho)
+		await _linea("Don Lucho", "Esa noche, la del 2001, se cortó la luz en toda la cuadra. Yo estaba cerrando por la lluvia.", don_lucho)
+		await _linea("Don Lucho", "Después pasó la ambulancia. Nunca se me va a olvidar esa sirena.", don_lucho)
+		var e := await _elegir(["A mí tampoco.", "Hoy va a ser distinto."])
+		if e == 0:
+			await _linea("Don Lucho", "Ya, ya. No te quiero amargar la noche.", don_lucho)
+		else:
+			await _linea("Don Lucho", "Ojalá, mijo. Ojalá.", don_lucho)
+		plata -= 7000
+		chelas_compradas = true
+		await _linea("Don Lucho", "Te dejo las cosas en la vereda. Las chelas pesan, ojo con la espalda.", don_lucho)
+		_cargable("pack", Vector3(3.3, 0, -18.3), 0.2)
+		_cargable("hielo", Vector3(4.9, 0, -18.3), -0.3)
+	elif fase == Fase.ENTRETIEMPO and not repuso_chelas:
+		await _linea("Don Lucho", "¿Más? Ya iba a cerrar. Te queda un pack, nada más.", don_lucho)
+		var e := await _elegir(["Lo llevo. ($4.000)", "No, gracias."])
+		if e == 0:
+			plata -= 4000
+			repuso_chelas = true
+			_cargable("pack", Vector3(3.3, 0, -18.3), 0.2)
+			await _linea("Don Lucho", "Ahí en la vereda. Y que no se pase el ruido, que la Carmen ya me llamó a mí también.", don_lucho)
+	else:
+		var frases := ["Cerramos a las doce y media, mijo.", "¿Y la oveja esa? Alguien la pegó en mi reja.",
+			"La Jauría... el Pato me compraba cigarros sueltos. Se los fiaba."]
+		if fase >= Fase.TOCATA2:
+			frases = ["Ya cerré, Nico. Mañana."]
+		await _linea("Don Lucho", frases[randi() % frases.size()], don_lucho)
+	_terminar_dialogo()
+
+
+# ---------------------------------------------------------------- vecina
+
+func _on_carmen() -> void:
+	_empezar_dialogo(carmen)
+	if hablo_con_carmen:
+		if tiene_kuchen:
+			await _darle_kuchen()
+		else:
+			var frases := ["Ya te dije lo que pienso, Nicolás.", "Hasta las doce. Ni un minuto más.", "Saluda a tu abuela."]
+			if vecina_amiga:
+				frases = ["Gracias por el kuchen. Estaba rico.", "Bajen la batería después de las doce, ¿ya?"]
+			await _linea("Señora Carmen", frases[randi() % frases.size()], carmen)
+		_terminar_dialogo()
+		return
+	hablo_con_carmen = true
+	await _linea("Señora Carmen", "Ya sé a qué vienes. A avisarme que hoy hay ruido.", carmen)
+	await _linea("Nico", "Solo hasta las dos, señora Carmen. Es la primera de las últimas.")
+	await _linea("Señora Carmen", "Las últimas. Eso dijeron en el 2001 también.", carmen)
+	await _linea("Señora Carmen", "Yo llamé a la ambulancia esa noche, ¿sabías? Era la única con teléfono en el pasaje.", carmen)
+	var e := await _elegir(["No sabía. Gracias.", "Esta vez vamos a tener cuidado."])
+	if e == 0:
+		await _linea("Señora Carmen", "No me des las gracias. Llegaron tarde igual.", carmen)
+	else:
+		await _linea("Señora Carmen", "Cuidado. Eso dicen siempre los cabros.", carmen)
+	if tiene_kuchen:
+		await _darle_kuchen()
+	else:
+		await _linea("Señora Carmen", "Si pasa de la medianoche y me retumba la ventana, llamo a los carabineros.", carmen)
+	_terminar_dialogo()
+
+
+func _darle_kuchen() -> void:
+	tiene_kuchen = false
+	bolsillo.erase("kuchen")
+	vecina_amiga = true
+	await _linea("Nico", "Le traje un kuchen, señora Carmen. De manzana.")
+	await _linea("Señora Carmen", "...¿Me estás sobornando, Nicolás?", carmen)
+	await _linea("Nico", "Un poquito.")
+	await _linea("Señora Carmen", "Igualito a tu abuelo. Ya. Pero bajen la batería después de las doce.", carmen)
+	hud.aviso("La señora Carmen va a tener más paciencia esta noche.", 4.0)
+
+
+# ---------------------------------------------------------------- bodega
+
+func _on_pila_sillas() -> void:
+	if sillas_puestas + _sillas_en_mano() >= 6:
+		hud.aviso("Ya no quedan sillas en la bodega.")
+		return
+	if jugador.cargado:
+		hud.aviso("Tienes las manos ocupadas.")
+		return
+	var pila := casa.get_node_or_null("_gen_casa/Bodega/Pila_Sillas")
+	if pila:
+		var queda: Node3D = pila.get_node_or_null("Silla_%d" % (5 - sillas_puestas))
+		if queda:
+			queda.visible = false
+	var v := _visual_carga("silla")
+	main.add_child(v)
+	jugador.tomar(v, true)
+	_carga_tipo = "silla"
+	hud.aviso("Déjala en el patio con E")
+
+
+func _sillas_en_mano() -> int:
+	return 1 if _carga_tipo == "silla" and jugador.cargado else 0
+
+
+func _on_caja_cables() -> void:
+	_empezar_dialogo()
+	if alargador_nuevo:
+		await _linea("", "Alargadores enredados, enchufes, un ventilador sin aspas.")
+	else:
+		await _linea("", "Alargadores enredados, enchufes, un ventilador sin aspas...")
+		await _linea("", "Abajo hay un alargador nuevo, todavía en su bolsa. Con tierra y todo.")
+		await _linea("Nico", "Lo compró la abuela después de esa noche. Nunca lo usamos.")
+		alargador_nuevo = true
+		bolsillo.append("alargador nuevo")
+		inter["caja_cables"].texto = "Caja de cables"
+	_terminar_dialogo()
+
+
+func _on_caja_pato() -> void:
+	_empezar_dialogo()
+	if not vio_caja_pato:
+		vio_caja_pato = true
+		await _linea("", "Una caja de cartón. Dice PATO con plumón, con la letra de la abuela.")
+		await _linea("", "Adentro hay púas, un cable de guitarra y una polera de la Jauría que le quedaba chica.")
+		await _linea("", "Y un cuaderno con la tapa mojada y seca muchas veces.")
+	if cuaderno:
+		await _linea("", "La caja está casi vacía. El cuaderno lo tienes tú.")
+		_terminar_dialogo()
+		return
+	await _linea("", "\"PATIO DE LUZ\". Tema nuevo. La letra está a medias.")
+	await _linea("", "\"Si se corta la luz, que no se corte el patio. / Si se moja el cable, que no se moje el canto.\"")
+	await _linea("", "La última línea está en blanco. Nunca la escribió.")
+	var e := await _elegir(["Llevarme el cuaderno.", "Dejarlo en la caja."])
+	if e == 0:
+		cuaderno = true
+		bolsillo.append("cuaderno del Pato")
+		await _linea("Nico", "...Ya, Pato. Lo terminamos hoy.")
+		inter["caja_pato"].texto = "Caja del Pato"
+	else:
+		await _linea("", "Lo dejas donde estaba. Todavía no.")
+	_terminar_dialogo()
+
+
+# ---------------------------------------------------------------- basura y tarro
+
+func _on_basura(i: int) -> void:
+	var b: StaticBody3D = inter.get("basura_%d" % i)
+	if b == null:
+		return
+	b.queue_free()
+	inter.erase("basura_%d" % i)
+	basura_recogida += 1
+	hud.aviso("Basura recogida (%d/%d)" % [basura_recogida, BASURA.size()])
+	if basura_recogida >= BASURA.size():
+		hud.decir("Nico", "Listo. Ahora la bolsa al tarro de la calle.")
+		_cargable("basura", jugador.punto_al_frente(0.8))
+
+
+func _on_tarro() -> void:
+	if _carga_tipo == "basura" and jugador.cargado:
+		var v: Node3D = jugador.soltar(main, TARRO + Vector3(0, 1.0, 0))
+		v.queue_free()
+		_carga_tipo = ""
+		basura_botada = true
+		hud.aviso("Bolsa botada.")
+		_revisar_tarde()
+	else:
+		hud.aviso("Un tarro de basura. Huele a tarro de basura.")
+
+
+# ---------------------------------------------------------------- flyers
+
+func _on_tomar_flyers() -> void:
+	inter["flyers"].queue_free()
+	inter.erase("flyers")
+	flyers_en_mano = 6
+	bolsillo.append("flyers")
+	for i in POSTES_FLYER.size():
+		inter["poste_%d" % i].activo = true
+	hud.decir("", "Seis flyers fotocopiados: TOCATA EN EL PATIO · JAURÍA + CABLES PELAOS · SÁBADO · $1.000.")
+	hud.decir("Nico", "Hay que pegarlos en los postes de enfrente. Con cinco basta.")
+
+
+func _on_poste(i: int) -> void:
+	if flyers_en_mano <= 0:
+		hud.aviso("No te quedan flyers.")
+		return
+	var p: StaticBody3D = inter["poste_%d" % i]
+	p.activo = false
+	if i == 2 and not vio_oveja:
+		vio_oveja = true
+		_empezar_dialogo()
+		await _linea("", "Alguien ya pegó otro flyer en este poste. Es... una oveja.")
+		await _linea("", "\"hi... im new\"")
+		await _linea("Nico", "¿Quién chucha hace estos flyers? ...Y dice que es en nuestro patio.")
+		_terminar_dialogo()
+	flyers_en_mano -= 1
+	flyers_pegados += 1
+	var hoja := MeshInstance3D.new()
+	hoja.mesh = _quad(Vector2(0.3, 0.42))
+	hoja.material_override = MAT_FLYER
+	hoja.position = POSTES_FLYER[i] + Vector3(-0.32 if i == 2 else 0.0, 0.05, 0.0)
+	hoja.rotation.z = randf_range(-0.1, 0.1)
+	main.add_child(hoja)
+	hud.aviso("Flyer pegado (%d/5)" % mini(flyers_pegados, 5))
+	if flyers_pegados >= 5:
+		for k in POSTES_FLYER.size():
+			inter["poste_%d" % k].activo = false
+		bolsillo.erase("flyers")
+		_revisar_tarde()
+
+
+# ---------------------------------------------------------------- cooler y chelas
+
+func _on_cooler() -> void:
+	if jugador.cargado and _carga_tipo in ["pack", "hielo"]:
+		var v: Node3D = jugador.soltar(main, COOLER + Vector3(0, 0.5, 0))
+		v.queue_free()
+		if _carga_tipo == "pack":
+			chelas += 24 if cooler_listo < 2 or not repuso_chelas else 12
+			if fase == Fase.ENTRETIEMPO:
+				chelas += 0
+		else:
+			hielo = true
+		_carga_tipo = ""
+		if fase == Fase.TARDE:
+			cooler_listo += 1
+			hud.aviso("Al cooler (%d/2)" % cooler_listo)
+			_revisar_tarde()
+		else:
+			hud.aviso("Cooler repuesto: %d chelas" % chelas)
+		return
+	if jugador.cargado and _carga_tipo == "lata":
+		var v: Node3D = jugador.soltar(main, COOLER + Vector3(0, 0.5, 0))
+		v.queue_free()
+		_carga_tipo = ""
+		chelas += 1
+		return
+	if fase in [Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2] and chelas > 0 and not jugador.cargado:
+		chelas -= 1
+		var lata := _visual_carga("lata")
+		main.add_child(lata)
+		jugador.tomar(lata)
+		_carga_tipo = "lata"
+		return
+	if chelas <= 0 and fase >= Fase.TOCATA:
+		hud.aviso("El cooler está vacío.")
+	elif fase < Fase.TOCATA:
+		hud.aviso("Las chelas son pa la tocata, Nico.")
+
+
+# ---------------------------------------------------------------- llevar y soltar
+
+func _tomar(i: StaticBody3D, tipo: String) -> void:
+	if jugador.cargado:
+		hud.aviso("Tienes las manos ocupadas.")
+		return
+	var v: Node3D = i.get_node("Visual")
+	i.remove_child(v)
+	main.add_child(v)
+	i.queue_free()
+	jugador.tomar(v, tipo in ["pack", "bombo", "ampli", "basura", "silla"])
+	_carga_tipo = tipo
+
+
+func _en_patio(p: Vector3) -> bool:
+	var en_bodega := p.x < -4.3 and p.z > 12.8
+	return p.x > -6.4 and p.x < 5.4 and p.z > 0.6 and p.z < 14.8 and not en_bodega
+
+
+func _on_accion_libre() -> void:
+	if not jugador.cargado or _en_dialogo > 0:
+		return
+	var p: Vector3 = jugador.punto_al_frente(0.9)
+	match _carga_tipo:
+		"silla":
+			if not _en_patio(p):
+				hud.aviso("Déjala en el patio.")
+				return
+			jugador.soltar(main, Vector3(p.x, 0.0, p.z), jugador.rotation.y + PI)
+			_carga_tipo = ""
+			sillas_puestas += 1
+			hud.aviso("Silla puesta (%d/6)" % sillas_puestas)
+			_revisar_tarde()
+		"bombo", "ampli", "estuche":
+			if Vector2(p.x, p.z).distance_to(Vector2(ESCENARIO.x, ESCENARIO.z)) > 3.4:
+				hud.aviso("Llévalo al escenario.")
+				return
+			var v: Node3D = jugador.soltar(main, p)
+			v.queue_free()
+			_entregar_equipo(_carga_tipo)
+			_carga_tipo = ""
+		"pack", "hielo":
+			hud.aviso("Échalo al cooler (junto a la mesa del patio).")
+		"basura":
+			hud.aviso("Bótala en el tarro de la calle.")
+		"lata":
+			hud.aviso("Pásasela a quien te la pidió (o devuélvela al cooler).")
+
+
+# ================================================================ llega la banda
+
+func _llega_jauria() -> void:
+	reloj = maxf(reloj, 19.0 * 60.0)
+	hud.decir("", "Se escucha un bocinazo largo en el pasaje.")
+	var furgon := casa.get_node_or_null("_gen_casa/Furgon_Banda")
+	if furgon:
+		furgon.visible = true
+	var datos := [
+		[Asistente.Estilo.POLERON, "Feña", Vector3(7.4, 0, -17.5), false],
+		[Asistente.Estilo.METALERO, "Mono", Vector3(8.6, 0, -17.9), false],
+		[Asistente.Estilo.PUNK, "Coca", Vector3(10.2, 0, -17.6), true],
+	]
+	for d in datos:
+		var b := _persona(d[0], d[1], d[2], PI * 0.15, d[3])
+		b.sin_interaccion = false
+		jauria.append(b)
+	var fena: Node3D = jauria[0]
+	fena.interactuable.activo = true
+	fena.interactuable.texto = "Hablar con el Feña"
+	fena.interactuable.usado.connect(_on_fena)
+	jauria[1].interactuable.activo = true
+	jauria[1].interactuable.texto = "Hablar con el Mono"
+	jauria[1].interactuable.usado.connect(_on_mono)
+	jauria[2].interactuable.activo = true
+	jauria[2].interactuable.texto = "Hablar con la Coca"
+	jauria[2].interactuable.usado.connect(_on_coca)
+	_cargable("bombo", Vector3(7.2, 0, -18.4), 0.3)
+	_cargable("ampli", Vector3(8.4, 0, -18.5), -0.2)
+	_cargable("estuche", Vector3(9.6, 0, -18.4), 0.1)
+	hud.decir("Feña", "¡NICOOOO! ¡Llegó la Jauría, hermano!")
+	hud.decir("Nico", "Están en el furgón. Hay que ayudarlos a entrar las cosas.")
+
+
+func _entregar_equipo(tipo: String) -> void:
+	var nodos := {"bombo": "Bateria", "ampli": "Amplificador_1", "estuche": "Guitarra"}
+	var n := main.get_node_or_null("Props/Escenario_Banda/" + str(nodos.get(tipo, "")))
+	if n:
+		n.visible = true
+	equipos += 1
+	hud.aviso("Equipo en el escenario (%d/3)" % equipos)
+	if equipos == 1:
+		# La banda entra al patio y espera junto al escenario.
+		var esperas := [Vector3(-2.6, 0, 4.2), Vector3(-1.4, 0, 4.6), Vector3(0.3, 0, 4.3)]
+		for k in jauria.size():
+			var ruta := [Vector3(7.0 + k, 0, -14.5), Vector3(4.75 + k * 0.2, 0, -11.6)]
+			ruta.append_array(PASILLO)
+			ruta.append(esperas[k])
+			jauria[k].ir_a(ruta)
+			jauria[k].mirar_a = MIRAR_ESCENARIO
+	if equipos >= 3:
+		hud.decir("Feña", "¡Eso! Ahora danos luz y corriente, Nico.")
+		fase = Fase.PRUEBA
+		t_fase = 0.0
+		tablero.activo = true
+		_aplicar_luces(false, false)
+
+
+func _on_fena() -> void:
+	var fena: Node3D = jauria[0]
+	_empezar_dialogo(fena)
+	match fase:
+		Fase.BANDA:
+			await _linea("Feña", "Ayúdanos con las cosas, que el bombo pesa más que el Mono.", fena)
+			await _linea("Mono", "Oye.", jauria[1])
+		Fase.ENTRETIEMPO:
+			await _linea("Feña", "¿Y? ¿Partimos? La gente está prendida.", fena)
+			var e := await _elegir(["¡Dale, que suene la Jauría!", "Espera un poco más."])
+			if e == 0:
+				_terminar_dialogo()
+				_empezar_set_2()
+				return
+			await _linea("Feña", "Ya, pero no mucho, que el Mono se pone a tomar.", fena)
+		Fase.TOCATA:
+			await _linea("Feña", "Los Cables tocan rápido, pero nosotros tocamos fuerte. Ya vas a ver.", fena)
+		_:
+			var frases := ["Hace cinco años que no tocábamos aquí. Me tiemblan las manos.",
+				"El Pato siempre decía que este patio sonaba mejor que cualquier sala.",
+				"¿Viste la oveja de los flyers? La pegó la Coca. Es nuestra mascota ahora."]
+			await _linea("Feña", frases[randi() % frases.size()], fena)
+	_terminar_dialogo()
+
+
+func _on_mono() -> void:
+	var mono: Node3D = jauria[1]
+	_empezar_dialogo(mono)
+	var frases := ["Yo canto, pero las letras las escribía el Pato. Ahora las robo de los libros del colegio.",
+		"¿Tú tienes el cuaderno del Pato? ...No, nada. Pregunto no más.",
+		"Esta noche tocamos el repertorio viejo. Todo menos el tema nuevo. Ese no."]
+	if cuaderno:
+		frases = ["¿Ese es el cuaderno del Pato? \"Patio de luz\"... nunca nos dejó leerlo entero.",
+			"Si terminas la letra, la tocamos. Te lo juro por mi guitarra."]
+	await _linea("Mono", frases[randi() % frases.size()], mono)
+	_terminar_dialogo()
+
+
+func _on_coca() -> void:
+	var coca: Node3D = jauria[2]
+	_empezar_dialogo(coca)
+	var frases := ["La oveja es mía. Hi, I'm new. Es un estado de ánimo.",
+		"Entré a la Jauría después que el Pato... bueno. Nunca lo conocí. Siento que sí.",
+		"Tu abuela me ofreció once. Creo que me voy a quedar a vivir aquí."]
+	await _linea("Coca", frases[randi() % frases.size()], coca)
+	_terminar_dialogo()
+
+
+# ================================================================ prueba de sonido
 
 func _on_tablero() -> void:
 	luz = true
 	tablero.activo = false
-	_aplicar_luces(true, enchufado or fase == Fase.TOCATA)
-	if fase == Fase.PREPARACION:
-		hud.decir("Nico", "Listo. Ahora el alargador del escenario.", 3.0)
-		zapatilla.activo = true
-	elif fase == Fase.TOCATA:
-		if _musica_bloqueada:
-			_aparece_flyer()
-		else:
-			hud.decir("Público", "¡Eeeeh! ¡Volvió la luz!", 2.5)
-			_actualizar_musica()
+	_aplicar_luces(true, enchufado)
+	match fase:
+		Fase.PRUEBA:
+			hud.decir("Nico", "Luz. Ahora el alargador del escenario.")
+			zapatilla.activo = true
+			zapatilla.texto = "Enchufar el alargador nuevo" if alargador_nuevo else "Enchufar el alargador viejo"
+		Fase.TOCATA, Fase.TOCATA2:
+			if _musica_bloqueada:
+				_aparece_flyer()
+			else:
+				hud.decir("Público", "¡Eeeeh! ¡Volvió la luz!")
+				_actualizar_musica()
 
 
 func _on_zapatilla() -> void:
+	if not alargador_nuevo:
+		_empezar_dialogo()
+		await _linea("", "El alargador naranjo. La cinta aislante. El mismo de esa noche.")
+		var e := await _elegir(["Enchufarlo igual.", "Buscar otro en la bodega."])
+		_terminar_dialogo()
+		if e == 1:
+			hud.decir("Nico", "Tiene que haber otro en la caja de cables.")
+			return
+	else:
+		_empezar_dialogo()
+		await _linea("Nico", "El viejo no. Hoy uso el nuevo.")
+		await _linea("Feña", "¿Y el naranjo?", jauria[0])
+		await _linea("Nico", "Mañana lo boto.")
+		_terminar_dialogo()
 	enchufado = true
 	zapatilla.activo = false
 	_aplicar_luces(true, true)
-	banda.sonando = true
-	hud.decir("Baterista", "¡Probando, probando! Uno, dos... ¡Suena!", 3.0)
-	hud.decir("Nico", "Falta abrir el portón de la entrada.", 3.0)
-	porton.activo = true
+	# La banda sube al escenario a probar.
+	for k in jauria.size():
+		var b: Node3D = jauria[k]
+		b.ir_a([BANDA_POS[k][1]])
+		b.llego.connect(_subir_a_tocar.bind(b, k), CONNECT_ONE_SHOT)
+	_prueba_de_sonido()
 
+
+func _subir_a_tocar(b: Node3D, k: int) -> void:
+	b.rotation.y = BANDA_POS[k][2]
+	b.instrumento = BANDA_POS[k][0]
+	b.mirar_a = null
+	b.sentado = b.instrumento == Asistente.Instrumento.BATERIA
+
+
+func _prueba_de_sonido() -> void:
+	await _esperar(4.0)
+	banda.bpm = 150.0
+	banda.repertorio = "jauria"
+	banda.sonando = true
+	hud.decir("Mono", "¡Probando, probando! Uno, dos... ¡Suena!")
+	hud.decir("Feña", "¡Más bombo en el monitor!")
+	await _esperar(18.0)
+	banda.sonando = false
+	hud.decir("Feña", "Suena filete. Vamos a comer algo y volvemos a las diez.")
+	await _esperar(3.0)
+	for k in jauria.size():
+		var b: Node3D = jauria[k]
+		b.instrumento = Asistente.Instrumento.NINGUNO
+		b.sentado = false
+		b.tocando = false
+	await hud.fundido(1.0, 1.5)
+	_empezar_cena()
+	await hud.fundido(0.0, 2.0)
+
+
+# ================================================================ once con la abuela
+
+func _empezar_cena() -> void:
+	fase = Fase.CENA
+	t_fase = 0.0
+	reloj = 21.0 * 60.0
+	ambiente.hora = 1  # NOCHE
+	_aplicar_luces(true, false)
+	_luces_casa_encendidas(true)
+	# La banda se fue a comer: vuelven para tocar.
+	for b in jauria:
+		b.visible = false
+		b.interactuable.activo = false
+	abuela.interactuable.texto = "Tomar once con la abuela"
+	hud.decir("", "Más tarde. Cayó la noche.")
+	_crear_sombras()
+	sonidos.reproducir("amb_noche", -12.0, true, 3.0)
+	# La radio de la pieza del fondo toca, muy bajito, el tema del Pato. Nadie la prendió.
+	sonidos.reproducir_en("radio_cocina", Vector3(-1.75, 0.9, -3.2), -8.0, true, 2.0, 2.0)
+	if not alargador_nuevo:
+		sonidos.reproducir_en("amb_zumbido", Vector3(1.3, 0.47, 0.6), -6.0, true, 2.0, 2.0)
+
+
+func _once() -> void:
+	_empezar_dialogo(abuela)
+	await _linea("Abuela", "Te guardé un pan con palta. Siéntate.", abuela)
+	await _linea("Abuela", "Mijo... esa noche yo estaba durmiendo. Desperté con la sirena.", abuela)
+	await _linea("Abuela", "Por años pensé que ibas a odiar esta casa. Y mírate: aquí sigues.", abuela)
+	var e := await _elegir(["Fue mi culpa, abuela.", "No quiero que se venda."])
+	if e == 0:
+		await _linea("Nico", "Fue mi culpa. Yo enchufé todo a ese alargador.")
+		await _linea("Abuela", "Fue la lluvia, fue un alargador viejo, fue mala suerte. Y él te dijo que sí.", abuela)
+		await _linea("Abuela", "Eran dos cabros chicos, Nico. Dos cabros chicos.", abuela)
+	else:
+		await _linea("Abuela", "Yo tampoco. Pero las casas no son pa siempre. Las tocatas sí, un poquito.", abuela)
+	if cuaderno:
+		await _linea("Abuela", "¿Ese es el cuaderno del Pato? Escribía aquí, en esta mesa, mientras yo cocinaba.", abuela)
+		await _linea("Abuela", "Siempre me leía las letras. Esa última nunca me la quiso leer.", abuela)
+	if alargador_nuevo:
+		await _linea("Abuela", "Y usa el alargador nuevo, ¿ya? Pa eso lo compré.", abuela)
+	await _linea("Abuela", "Me voy a acostar. Si llegan los carabineros, despiértame. A mí me tienen miedo.", abuela)
+	# Se va a su pieza. Queda sentada en la cama, a oscuras, mirando el ropero.
+	abuela.position = Vector3(2.3, 0.47, -6.45)
+	abuela.rotation.y = 0.0
+	abuela.mirar_jugador = false
+	abuela.interactuable.texto = "Abuela"
+	reloj = 21.0 * 60.0 + 50.0
+	porton.activo = true
+	_terminar_dialogo()
+	hud.decir("", "Afuera ya se escuchan voces. Llegó la gente.")
+
+
+# ================================================================ la tocata
 
 func _on_porton() -> void:
 	porton.queue_free()
 	porton = null
 	fase = Fase.TOCATA
-	ambiente.hora = 1  # NOCHE
+	t_fase = 0.0
+	reloj = 22.0 * 60.0
+	_llegadas_hechas = 0
+	_cortes_hechos = 0
+	_prox_pedido = 60.0
 	ampli.activo = true
 	hud.mostrar_stats(true)
-	hud.decir("Nico", "Se abrió la tocata. Una luca la entrada. Que no se pase el ruido... la vecina llama a los pacos.", 5.0)
+	_tolerancia = 0.65 if vecina_amiga else 1.0
+	# Los Cables Pelaos tocan primero; la Jauría mira desde el patio.
+	var estilos := [Asistente.Estilo.PUNK, Asistente.Estilo.PUNK, Asistente.Estilo.EMO]
+	var nombres := ["Toño", "Jota", "Seba"]
+	for k in 3:
+		var c := _persona(estilos[k], nombres[k], BANDA_POS[k][1], BANDA_POS[k][2], false)
+		c.instrumento = BANDA_POS[k][0]
+		c.sentado = c.instrumento == Asistente.Instrumento.BATERIA
+		c.sin_interaccion = true
+		cables.append(c)
+	var mirando := [Vector3(2.9, 0, 7.4), Vector3(3.3, 0, 8.1), Vector3(2.4, 0, 8.4)]
+	for k in jauria.size():
+		var b: Node3D = jauria[k]
+		b.visible = true
+		b.position = mirando[k]
+		b.mirar_a = MIRAR_ESCENARIO
+		b.interactuable.activo = true
+		b.pose = 3
+	banda.bpm = 178.0
+	banda.repertorio = "cables"
+	_set_volumen(true)
+	luz = true
+	_actualizar_musica()
+	hud.decir("Nico", "Se abrió la tocata. Una luca la entrada. Que no se pase el ruido...")
+	hud.decir("Jota", "¡Buenas noches, patio! ¡Somos los Cables Pelaos y esto es ruido!")
 
-
-# ---------------------------------------------------------------- tocata
 
 func _process(delta: float) -> void:
 	_actualizar_prompt()
 	var suena: bool = banda.sonando
-	for b in banda_npcs:
-		b.tocando = suena
+	for b in jauria + cables:
+		if is_instance_valid(b) and b.instrumento != Asistente.Instrumento.NINGUNO:
+			b.tocando = suena
 	if _figura and is_instance_valid(_figura):
 		_figura.tocando = suena
+	t_fase += delta
 	match fase:
-		Fase.TOCATA:
+		Fase.TARDE, Fase.BANDA, Fase.PRUEBA:
+			reloj += delta / 12.0
+		Fase.CENA:
+			reloj += delta / 20.0
+		Fase.TOCATA, Fase.TOCATA2:
+			reloj += delta / 6.0 / _k
 			_proceso_tocata(delta)
+			_proceso_raro(delta)
+		Fase.ENTRETIEMPO:
+			reloj += delta / 6.0 / _k
+			_proceso_entretiempo(delta)
 		Fase.FINAL:
 			if _figura and jugador.global_position.distance_to(_figura.global_position) < 2.6:
 				_final()
+	_actualizar_hud()
+
+
+func _actualizar_hud() -> void:
 	hud.objetivo(_texto_objetivo())
+	var cosas := bolsillo.duplicate()
+	if flyers_en_mano > 0:
+		cosas.erase("flyers")
+		cosas.append("%d flyers" % flyers_en_mano)
+	hud.bolsillo(cosas)
+	var hora := "%02d:%02d" % [(int(reloj) / 60) % 24, int(reloj) % 60]
+	if fase in [Fase.TARDE, Fase.BANDA, Fase.PRUEBA, Fase.CENA]:
+		hud.tareas(_tareas_tarde() if fase == Fase.TARDE else [])
+		hud.mostrar_plata("$%s" % _miles(plata), hora)
+	elif fase in [Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2]:
+		hud.tareas([])
+		hud.stats("$%s" % _miles(plata), hora, ruido, "chelas %d" % chelas)
+	else:
+		hud.tareas([])
+	inter["cooler"].texto = ("Echar al cooler" if _carga_tipo in ["pack", "hielo"] and jugador.cargado
+		else ("Sacar una chela (%d)" % chelas if fase in [Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2] and chelas > 0 else "Cooler"))
+	inter["tarro"].texto = "Botar la bolsa" if _carga_tipo == "basura" and jugador.cargado else "Tarro de basura"
 
 
 func _actualizar_prompt() -> void:
 	var a = jugador.apuntado
-	hud.prompt(("[E] " + a.texto) if a != null and is_instance_valid(a) else "")
+	hud.prompt(("[E] " + a.texto) if a != null and is_instance_valid(a) and _en_dialogo == 0 else "")
 
 
 func _proceso_tocata(delta: float) -> void:
-	t_tocata += delta
-	var hora := 22 * 60 + int(t_tocata * 0.6)
-	hud.stats("$%s" % _miles(plata), "%02d:%02d" % [(hora / 60) % 24, hora % 60], ruido)
-
-	# Llegadas
-	if _llegadas_hechas < LLEGADAS.size() and t_tocata >= LLEGADAS[_llegadas_hechas] and fila.size() < FILA.size():
-		_llega_persona(_llegadas_hechas == LLEGADAS.size() - 1)
+	var t := t_fase
+	var llegadas := LLEGADAS_1 if fase == Fase.TOCATA else LLEGADAS_2
+	if _llegadas_hechas < llegadas.size() and t >= llegadas[_llegadas_hechas] * _k and fila.size() < FILA.size():
+		_llega_persona()
 		_llegadas_hechas += 1
 
-	# Paciencia de la fila
+	# Paciencia de la fila.
 	for a in fila.duplicate():
-		if a.especial:
+		if a.especial or a.estilo == Asistente.Estilo.CARABINERO:
 			continue
 		a.paciencia -= delta
 		if a.paciencia <= 0.0:
@@ -300,37 +1392,103 @@ func _proceso_tocata(delta: float) -> void:
 			a.interactuable.activo = false
 			a.ir_a([LLEGADA])
 			a.llego.connect(a.queue_free, CONNECT_ONE_SHOT)
-			hud.decir("", "Alguien se aburrió de esperar en el portón y se fue.", 3.0)
+			hud.decir("", "Alguien se aburrió de esperar en el portón y se fue.")
 			_reordenar_fila()
 
-	# Corte de luz programado
-	if not _corte_hecho and t_tocata >= CORTE_PROGRAMADO and luz:
-		_corte_hecho = true
+	# Cortes de luz.
+	var cortes: Array[float] = []
+	if fase == Fase.TOCATA:
+		cortes = CORTES_NUEVO_1 if alargador_nuevo else CORTES_VIEJO_1
+	elif not alargador_nuevo:
+		cortes = CORTES_VIEJO_2
+	if _cortes_hechos < cortes.size() and t >= cortes[_cortes_hechos] * _k and luz and not _musica_bloqueada:
+		_cortes_hechos += 1
 		_cortar_luz()
-		hud.decir("Público", "¡Uuuuuh! ¡Se cortó la luz!", 2.5)
-		hud.decir("Nico", "Saltó el automático. Mucha carga pal alargador...", 3.0)
+		hud.decir("Público", "¡Uuuuuh! ¡Se cortó la luz!")
+		if alargador_nuevo:
+			hud.decir("Nico", "Saltó el automático. La abuela debe haber prendido el hervidor...")
+		else:
+			hud.decir("Nico", "Saltó el automático. El alargador viejo no da más...")
 
-	# Ruido y volumen
+	# Pedidos de chela.
+	_proceso_pedidos(delta)
+
+	# Eventos.
+	if fase == Fase.TOCATA and not _evento_rata and t >= T_RATA * _k:
+		_evento_rata = true
+		_rata()
+	if fase == Fase.TOCATA2:
+		if not _evento_perro and t >= T_PERRO * _k:
+			_evento_perro = true
+			_perro_al_escenario()
+		if not _cabro_llego and t >= T_CABRO * _k and fila.size() < FILA.size():
+			_cabro_llego = true
+			_llega_persona(true)
+
+	# Ruido y volumen.
+	_volumen_forzado = maxf(0.0, _volumen_forzado - delta)
 	var musica: bool = banda.sonando
 	if musica and volumen_alto:
-		ruido += 2.4 * delta
+		ruido += 2.4 * _tolerancia * delta / _k
 	elif musica:
-		ruido -= 7.0 * delta
+		ruido -= 7.0 * delta / _k
 		_t_bajo += delta
-		if _t_bajo >= SEG_BAJO_MAX:
-			hud.decir("Guitarrista", "¡Nico, súbele, hueón! ¡No se escucha nada!", 3.0)
+		if _t_bajo >= SEG_BAJO_MAX * _k and _volumen_forzado <= 0.0:
+			hud.decir("Guitarrista", "¡Nico, súbele, hueón! ¡No se escucha nada!")
 			_set_volumen(true)
 	else:
-		ruido -= 5.0 * delta
+		ruido -= 5.0 * delta / _k
 	ruido = clampf(ruido, 0.0, 100.0)
 	if ruido >= 100.0:
 		_reclamo()
 
 	for a in adentro:
-		a.bailando = musica and not a.caminando()
+		if is_instance_valid(a) and not a in pedidos:
+			a.bailando = musica and not a.caminando() and not a.hablando
+	for b in jauria + cables:
+		if is_instance_valid(b) and b.instrumento == Asistente.Instrumento.NINGUNO:
+			b.bailando = musica and not b.hablando and not b.caminando()
+
+	# Fin del set.
+	if fase == Fase.TOCATA and t >= DURACION_SET * _k and luz:
+		_fin_set_1()
 
 
-func _llega_persona(especial: bool) -> void:
+func _proceso_pedidos(delta: float) -> void:
+	_prox_pedido -= delta
+	if _prox_pedido <= 0.0:
+		_prox_pedido = randf_range(40.0, 70.0) * _k
+		var candidatos := adentro.filter(func(a): return is_instance_valid(a) and not a.caminando() and not a in pedidos and not a.con_chela)
+		if not candidatos.is_empty() and pedidos.size() < 2:
+			var a: Node3D = candidatos[randi() % candidatos.size()]
+			pedidos.append(a)
+			a.marca(true)
+			a.bailando = false
+			a.interactuable.texto = "Pasarle una chela ($1.000)"
+			hud.decir("Público", ["¡Nico! ¿Me traí una chela?", "¡Oye! ¡Una chela acá!", "¿Quedan chelas? Te pago altiro."][randi() % 3])
+			get_tree().create_timer(70.0 * maxf(_k, 0.3)).timeout.connect(_pedido_vencido.bind(a))
+
+
+func _pedido_vencido(a) -> void:
+	if is_instance_valid(a) and a in pedidos:
+		pedidos.erase(a)
+		a.marca(false)
+		a.interactuable.texto = "Conversar"
+		hud.decir("Público", "Ya fue, voy a comprar a la botillería.")
+
+
+func _proceso_entretiempo(delta: float) -> void:
+	_proceso_pedidos(delta)
+	ruido = maxf(0.0, ruido - 6.0 * delta / _k)
+	for a in adentro:
+		if is_instance_valid(a):
+			a.bailando = false
+	if t_fase >= DURACION_ENTRETIEMPO * _k:
+		hud.decir("Feña", "¡Ya, Nico, partimos! ¡La gente se está yendo!")
+		_empezar_set_2()
+
+
+func _llega_persona(especial := false) -> void:
 	var a := Asistente.new()
 	if especial:
 		a.especial = true
@@ -340,11 +1498,12 @@ func _llega_persona(especial: bool) -> void:
 		a.color_piel = Color(0.62, 0.64, 0.68)
 		a.velocidad = 1.1
 	else:
-		a.color_ropa = COLORES_ROPA[randi() % COLORES_ROPA.size()]
-		a.altura = randf_range(0.95, 1.08)
+		a.altura = randf_range(0.95, 1.06)
+		a.paciencia = 45.0 if not rapido else 9999.0
 	a.position = LLEGADA
-	get_parent().add_child(a)
-	a.interactuable.usado.connect(_cobrar.bind(a))
+	main.add_child(a)
+	a.interactuable.texto = "Cobrar entrada ($1.000)"
+	a.interactuable.usado.connect(_usar_persona.bind(a))
 	fila.append(a)
 	_reordenar_fila()
 
@@ -355,32 +1514,71 @@ func _reordenar_fila() -> void:
 		fila[i].interactuable.activo = i == 0
 
 
-func _cobrar(a) -> void:
+func _usar_persona(a: Node3D) -> void:
+	if a in fila:
+		_cobrar(a)
+	elif a in pedidos:
+		_entregar_chela(a)
+	elif a == vale:
+		await _hablar_vale()
+	else:
+		_empezar_dialogo(a)
+		await _linea("Público", CONVERSAS[randi() % CONVERSAS.size()], a)
+		_terminar_dialogo()
+
+
+func _cobrar(a: Node3D) -> void:
 	if fila.is_empty() or fila[0] != a:
 		return
 	fila.pop_front()
-	a.interactuable.activo = false
 	if a.especial:
-		hud.decir("Cabro", "No ando con plata... pero el Pato dijo que yo podía entrar.", 4.0)
-		hud.decir("Nico", "...¿El Pato?", 2.0)
-		hud.decir("Cabro", "Dijo que hoy sí terminaban el tema.", 3.5)
+		a.interactuable.activo = false
+		hud.decir("Cabro", "No ando con plata... pero el Pato dijo que yo podía entrar.")
+		hud.decir("Nico", "...¿El Pato?")
+		hud.decir("Cabro", "Dijo que hoy sí terminaban el tema.")
 		var ruta: Array = PASILLO.duplicate()
 		ruta.append(FRENTE_ESCENARIO)
 		a.ir_a(ruta)
 		a.llego.connect(_niño_en_escenario.bind(a), CONNECT_ONE_SHOT)
 	else:
 		plata += PRECIO
-		hud.decir("Asistente", FRASES_PUBLICO[randi() % FRASES_PUBLICO.size()], 3.0)
+		recaudado_entradas += PRECIO
+		if a == vale:
+			hud.decir("Vale", "Hola, Nico. Después hablamos, ¿ya?")
+		else:
+			hud.decir("Asistente", FRASES_COBRO[randi() % FRASES_COBRO.size()])
 		var ruta: Array = PASILLO.duplicate()
-		ruta.append(LUGARES[_lugar_libre % LUGARES.size()])
-		a.mirar_a = Vector3(0, 0, 1.6)
+		ruta.append(LUGARES[_lugar_libre % LUGARES.size()] + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2)))
+		a.mirar_a = MIRAR_ESCENARIO
 		_lugar_libre += 1
 		a.ir_a(ruta)
+		a.interactuable.texto = "Conversar" if a != vale else "Hablar con la Vale"
+		a.interactuable.activo = true
 		adentro.append(a)
 	_reordenar_fila()
 
 
+func _entregar_chela(a: Node3D) -> void:
+	if not (jugador.cargado and _carga_tipo == "lata"):
+		hud.aviso("Primero saca una chela del cooler.")
+		return
+	var v: Node3D = jugador.soltar(main, a.global_position)
+	v.queue_free()
+	_carga_tipo = ""
+	pedidos.erase(a)
+	a.marca(false)
+	a.con_chela = true
+	a.interactuable.texto = "Conversar"
+	plata += PRECIO_CHELA
+	recaudado_chelas += PRECIO_CHELA
+	hud.aviso("+$1.000 (chela)")
+	hud.decir("Público", ["¡Grande, Nico!", "Heladita. Gracias.", "Salud por la casa de la abuela."][randi() % 3])
+
+
 func _on_ampli() -> void:
+	if _volumen_forzado > 0.0 and not volumen_alto:
+		hud.aviso("Le prometiste a los carabineros. Un rato más bajito.")
+		return
 	_set_volumen(not volumen_alto)
 
 
@@ -395,15 +1593,21 @@ func _reclamo() -> void:
 	reclamos += 1
 	ruido = 35.0
 	_luz_vecina.visible = true
-	_vecina.visible = true
+	_vecina_ventana.visible = true
 	get_tree().create_timer(6.0).timeout.connect(func():
 		_luz_vecina.visible = false
-		_vecina.visible = false)
+		_vecina_ventana.visible = false)
+	var hora := "%d" % ((int(reloj) / 60) % 24)
 	match reclamos:
 		1:
-			hud.decir("Vecina", "¡Bajen esa música, cabros de porquería! ¡Son las once de la noche!", 4.0)
+			hud.decir("Señora Carmen", "¡Bajen esa música, cabros! ¡Son más de las %s!" % hora)
+			if vecina_amiga:
+				hud.decir("Señora Carmen", "¡Que les traje paciencia, no sordera!")
 		2:
-			hud.decir("Vecina", "¡Última vez que les digo! ¡Voy a llamar a los carabineros!", 4.0)
+			hud.decir("Señora Carmen", "¡Última vez que les digo! ¡Voy a llamar a los carabineros!")
+			if not _evento_pacos:
+				_evento_pacos = true
+				get_tree().create_timer(25.0 * maxf(_k, 0.2)).timeout.connect(_llegan_pacos)
 		_:
 			_perder()
 
@@ -416,22 +1620,211 @@ func _cortar_luz() -> void:
 
 
 func _actualizar_musica() -> void:
-	banda.sonando = luz and enchufado and not _musica_bloqueada
+	banda.sonando = luz and enchufado and not _musica_bloqueada and fase in [Fase.TOCATA, Fase.TOCATA2, Fase.RECUERDO]
 
 
-# ---------------------------------------------------------------- lo raro
+# ---------------------------------------------------------------- eventos
 
-func _niño_en_escenario(a) -> void:
+func _rata() -> void:
+	var r := _persona(Asistente.Estilo.POLERON, "Rata", Vector3(-1.5, 0, 14.6), PI, false)
+	r.marca(true)
+	r.interactuable.activo = true
+	r.interactuable.texto = "Encarar al que se coló"
+	r.interactuable.usado.connect(_on_rata.bind(r))
+	hud.decir("Coca", "¡Nico! ¡Alguien se saltó la pandereta del fondo!")
+
+
+func _on_rata(r: Node3D) -> void:
+	r.marca(false)
+	r.interactuable.activo = false
+	_empezar_dialogo(r)
+	await _linea("Rata", "¡Wena, Nico! No me mirís así, hermano. No ando con ni una.", r)
+	await _linea("Rata", "Yo era amigo del Pato, ¿te acordai? El Rata. Le prestaba la guitarra.", r)
+	var e := await _elegir(["Pásame la luca igual.", "Quédate. Pero por el portón la próxima.", "Fuera de aquí."])
+	match e:
+		0:
+			await _linea("Rata", "Ya, ya... toma. Rata la wea, Nico.", r)
+			plata += PRECIO
+			recaudado_entradas += PRECIO
+			_rata_adentro(r)
+		1:
+			await _linea("Rata", "Gracias, loco. ¿Sabías que esa noche el Pato quería desenchufar?", r)
+			await _linea("Rata", "Me lo dijo a mí. 'Una más y desenchufamos'. Siempre era una más.", r)
+			_rata_adentro(r)
+		_:
+			await _linea("Rata", "Ya, ya. Me voy. Igual se escucha desde el callejón.", r)
+			r.ir_a([Vector3(-1.5, 0, 14.6)])
+			r.llego.connect(r.queue_free, CONNECT_ONE_SHOT)
+	_terminar_dialogo()
+
+
+func _rata_adentro(r: Node3D) -> void:
+	r.ir_a([Vector3(-3.6, 0, 9.4)])
+	r.mirar_a = MIRAR_ESCENARIO
+	r.interactuable.texto = "Conversar"
+	r.interactuable.activo = true
+	for c in r.interactuable.usado.get_connections():
+		r.interactuable.usado.disconnect(c["callable"])
+	r.interactuable.usado.connect(_usar_persona.bind(r))
+	adentro.append(r)
+
+
+func _fin_set_1() -> void:
+	fase = Fase.ENTRETIEMPO
+	t_fase = 0.0
+	banda.sonando = false
+	hud.decir("Jota", "¡Gracias, patio! ¡Ahora viene la Jauría! ¡Diez minutos!")
+	hud.decir("", "Entretiempo.")
+	# Cambio de banda.
+	var abajo := [Vector3(3.1, 0, 9.2), Vector3(2.5, 0, 9.8), Vector3(3.6, 0, 10.0)]
+	for k in cables.size():
+		var c: Node3D = cables[k]
+		c.instrumento = Asistente.Instrumento.NINGUNO
+		c.sentado = false
+		c.tocando = false
+		c.ir_a([FRENTE_ESCENARIO + Vector3(k * 0.5, 0, 0), abajo[k]])
+		c.mirar_a = MIRAR_ESCENARIO
+		c.pose = 3
+	var mono: Node3D = jauria[1]
+	mono.ir_a([Vector3(1.6, 0, 3.2)])
+	# Llega la Vale.
+	vale = Asistente.new()
+	vale.estilo = Asistente.Estilo.EMO
+	vale.mujer = true
+	vale.nombre = "Vale"
+	vale.paciencia = 9999.0
+	vale.position = LLEGADA
+	main.add_child(vale)
+	vale.interactuable.texto = "Cobrar entrada ($1.000)"
+	vale.interactuable.usado.connect(_usar_persona.bind(vale))
+	fila.append(vale)
+	_reordenar_fila()
+
+
+func _hablar_vale() -> void:
+	_empezar_dialogo(vale)
+	if vale.get_meta("hablo", false):
+		await _linea("Vale", "Ve a escuchar a la Jauría, Nico. Yo me quedo aquí atrás.", vale)
+		_terminar_dialogo()
+		return
+	vale.set_meta("hablo", true)
+	await _linea("Vale", "Hace cinco años que no venía. El patio está igual. Más chico, pero igual.", vale)
+	await _linea("Vale", "El Pato me escribió una carta esa semana. Decía que el tema nuevo no era pa mí.", vale)
+	await _linea("Vale", "Era pa ti. \"Patio de luz\". Por las tocatas. Por esta casa.", vale)
+	var opciones := ["Nunca lo terminó."]
+	if cuaderno:
+		opciones.push_front("Encontré su cuaderno. La última línea está en blanco.")
+	var e := await _elegir(opciones)
+	if cuaderno and e == 0:
+		await _linea("Vale", "Entonces termínala tú. Él no sabía terminar nada. Tú sí.", vale)
+	else:
+		await _linea("Vale", "Él dejaba todo a medias. Menos a sus amigos.", vale)
+	_terminar_dialogo()
+
+
+func _empezar_set_2() -> void:
+	if fase != Fase.ENTRETIEMPO:
+		return
+	fase = Fase.TOCATA2
+	t_fase = 0.0
+	_llegadas_hechas = 0
+	_cortes_hechos = 0
+	for k in jauria.size():
+		var b: Node3D = jauria[k]
+		b.ir_a([FRENTE_ESCENARIO + Vector3(k * 0.4 - 0.4, 0, 0), BANDA_POS[k][1]])
+		b.llego.connect(_subir_a_tocar.bind(b, k), CONNECT_ONE_SHOT)
+		b.pose = 0
+	await _esperar(5.0)
+	banda.bpm = 150.0
+	banda.repertorio = "jauria"
+	_set_volumen(true)
+	_actualizar_musica()
+	hud.decir("Mono", "Buenas noches. Somos la Jauría. Hace cinco años que no tocábamos aquí.")
+	hud.decir("Mono", "Este va pal Pato.")
+
+
+func _perro_al_escenario() -> void:
+	_perro = Quiltro.new()
+	_perro.pose = Quiltro.Pose.PARADO
+	_perro.color_pelo = Color(0.55, 0.38, 0.2)
+	_perro.position = Vector3(4.75, 0, -6.0)
+	main.add_child(_perro)
+	var tw := create_tween()
+	tw.tween_property(_perro, "position", Vector3(4.75, 0, 1.5), 4.0 * maxf(_k, 0.2))
+	tw.tween_property(_perro, "position", Vector3(1.2, 0.4, 2.6), 2.5 * maxf(_k, 0.2))
+	_perro.look_at_from_position(_perro.position, Vector3(4.75, 0, 1.5))
+	hud.decir("Público", "¡Jajaja! ¡Se subió un perro al escenario!")
+	_inter("perro", Vector3(1.2, 0.8, 2.6), Vector3(0.8, 0.8, 0.9), "Sacar al perro", _on_perro)
+
+
+func _on_perro() -> void:
+	inter["perro"].queue_free()
+	inter.erase("perro")
+	hud.decir("Nico", "¡Fuera, Canelo! ¡Pa la casa!")
+	hud.decir("Público", "¡Nooo, déjalo! ¡Canelo, Canelo!")
+	var tw := create_tween()
+	tw.tween_property(_perro, "position", Vector3(4.75, 0, 1.0), 1.5)
+	tw.tween_property(_perro, "position", Vector3(4.75, 0, -12.0), 4.0)
+	tw.tween_callback(_perro.queue_free)
+
+
+func _llegan_pacos() -> void:
+	if fase not in [Fase.TOCATA, Fase.TOCATA2, Fase.ENTRETIEMPO]:
+		return
+	var p := _persona(Asistente.Estilo.CARABINERO, "Carabinero", LLEGADA, 0.0, false)
+	p.interactuable.texto = "Hablar con el carabinero"
+	p.interactuable.usado.connect(_on_pacos.bind(p))
+	p.ir_a([Vector3(4.75, 0, -11.0)])
+	p.marca(true)
+	hud.decir("Público", "Oye... llegaron los pacos.")
+	p.llego.connect(func(): p.interactuable.activo = true, CONNECT_ONE_SHOT)
+
+
+func _on_pacos(p: Node3D) -> void:
+	p.marca(false)
+	p.interactuable.activo = false
+	_empezar_dialogo(p)
+	var antes: bool = banda.sonando
+	banda.volumen_db = -18.0
+	await _linea("Carabinero", "Buenas noches. Tenemos una denuncia por ruidos molestos. ¿Usted es el dueño de casa?", p)
+	await _linea("Nico", "Es de mi abuela. Yo organizo.")
+	var e := await _elegir(["Bajamos altiro, mi cabo.", "Es la última tocata de la casa, mi cabo. Se vende."])
+	if e == 0:
+		await _linea("Carabinero", "Bien. Volumen bajo hasta el final. Si volvemos, se acaba la fiesta.", p)
+		_set_volumen(false)
+		_volumen_forzado = 90.0 * _k
+		ruido = 0.0
+	else:
+		if vecina_amiga:
+			await _linea("Señora Carmen", "¡Déjelos, mi cabo! ¡Yo les di permiso! ¡Son buenos cabros!")
+			await _linea("Carabinero", "...¿Usted hizo la denuncia, señora?", p)
+			await _linea("Señora Carmen", "¡Me equivoqué de casa!")
+			await _linea("Carabinero", "Ya. Que no se repita.", p)
+			reclamos = 0
+			ruido = 10.0
+		else:
+			await _linea("Carabinero", "No me interesa si se vende o no. La próxima denuncia, se acaba.", p)
+			ruido = 20.0
+	banda.volumen_db = 0.0 if volumen_alto else -14.0
+	banda.sonando = antes
+	p.ir_a([LLEGADA])
+	p.llego.connect(p.queue_free, CONNECT_ONE_SHOT)
+	_terminar_dialogo()
+
+
+# ================================================================ lo raro
+
+func _niño_en_escenario(a: Node3D) -> void:
 	await _esperar(2.5)
-	if fase != Fase.TOCATA:
+	if fase != Fase.TOCATA2:
 		return
 	_musica_bloqueada = true
 	_cortar_luz()
 	a.queue_free()
 	hud.limpiar_subtitulos()
 	await _esperar(1.5)
-	hud.decir("???", "...aquí siempre tocaba él.", 3.0)
-	hud.decir("Nico", "¿Cabro? ...¿Dónde te metiste?", 3.0)
+	hud.decir("???", "...aquí siempre tocaba él.")
+	hud.decir("Nico", "¿Cabro? ...¿Dónde te metiste?")
 
 
 func _aparece_flyer() -> void:
@@ -440,51 +1833,58 @@ func _aparece_flyer() -> void:
 	flyer.texto = "Recoger el papel"
 	flyer.position = Vector3(1.0, 0.43, 0.95)
 	var hoja := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.3, 0.42)
-	hoja.mesh = q
+	hoja.mesh = _quad(Vector2(0.3, 0.42))
 	hoja.material_override = MAT_FLYER
 	hoja.rotation = Vector3(-PI * 0.5, 0.4, 0)
 	flyer.add_child(hoja)
 	flyer.usado.connect(_recuerdo)
-	get_parent().add_child(flyer)
-	hud.decir("Baterista", "Oye, Nico... ¿quién dejó eso en el escenario?", 3.5)
-	hud.decir("Baterista", "Nadie se ha subido. Te lo juro.", 3.0)
+	main.add_child(flyer)
+	hud.decir("Feña", "Oye, Nico... ¿quién dejó eso en el escenario?")
+	hud.decir("Feña", "Nadie se ha subido. Te lo juro.")
 
 
 func _recuerdo() -> void:
 	fase = Fase.RECUERDO
 	flyer.queue_free()
+	if jugador.cargado:
+		jugador.soltar(main, jugador.punto_al_frente()).queue_free()
+		_carga_tipo = ""
 	jugador.bloqueado = true
 	ampli.activo = false
 	hud.mostrar_stats(false)
 	hud.limpiar_subtitulos()
-	hud.decir("", "Tocata en el patio. 14 de julio, 2001. Entrada liberada.", 3.0)
-	await _esperar(3.0)
+	sonidos.reproducir("amb_sirena_lejana", -6.0, false)
+	await _linea("", "TOCATA EN EL PATIO. 14 de julio, 2001. Entrada liberada.")
 	await hud.fundido(1.0, 0.8)
 
-	for a in fila + adentro:
+	for a in fila + adentro + pedidos:
 		if is_instance_valid(a):
 			a.queue_free()
-	for b in banda_npcs:
-		b.visible = false
+	for b in jauria + cables:
+		if is_instance_valid(b):
+			b.visible = false
+	if vale and is_instance_valid(vale):
+		vale.visible = false
 	fila.clear()
 	adentro.clear()
+	pedidos.clear()
 	post.set_shader_parameter("saturacion", 0.0)
 	post.set_shader_parameter("grano", 0.18)
 	post.set_shader_parameter("contraste", 1.35)
 	_aplicar_luces(true, true)
 	lluvia.sonando = true
 	_lluvia_visual = Lluvia.new()
-	get_parent().add_child(_lluvia_visual)
+	main.add_child(_lluvia_visual)
 	_figura = _crear_figura()
 
 	await hud.fundido(0.0, 1.5)
-	await _linea("", "Llovía.", 2.5)
-	await _linea("Pato", "Nico, está entrando agua al escenario. ¿Desenchufamos?", 4.0)
-	await _linea("Nico", "Tranqui, es un alargador no más. Aguanta.", 3.5)
-	await _linea("Pato", "...Ya po. Una más y nos vamos. El tema nuevo.", 3.5)
+	await _linea("", "Llovía.")
+	await _linea("Pato", "Nico, está entrando agua al escenario. ¿Desenchufamos?", _figura)
+	await _linea("Nico", "Tranqui, es un alargador no más. Aguanta.")
+	await _linea("Pato", "...Ya po. Una más y nos vamos. El tema nuevo.", _figura)
+	await _linea("Pato", "Todavía no tiene final. Lo inventamos tocando.", _figura)
 	_musica_bloqueada = false
+	banda.repertorio = "patio_de_luz"
 	banda.sonando = true
 	banda.volumen_db = 0.0
 	await _esperar(4.0)
@@ -494,8 +1894,8 @@ func _recuerdo() -> void:
 	_aplicar_luces(false, false)
 	await hud.fundido(1.0, 0.05)
 	lluvia.volumen_db = 6.0
-	await _linea("Nico", "Yo enchufé todo a ese alargador.", 4.0)
-	await _linea("Nico", "Nunca terminamos el tema.", 3.5)
+	await _linea("Nico", "Yo enchufé todo a ese alargador.")
+	await _linea("Nico", "Nunca terminamos el tema.")
 	lluvia.sonando = false
 	if _lluvia_visual:
 		_lluvia_visual.queue_free()
@@ -504,11 +1904,13 @@ func _recuerdo() -> void:
 	ambiente.restaurar_post()
 	fase = Fase.FINAL
 	_aplicar_luces(false, true)
-	banda.velocidad = 0.55
+	# Final: el tema del Pato. Con el cuaderno, completo; sin él, lento y sin final.
+	banda.repertorio = "patio_de_luz_final" if cuaderno else "patio_de_luz"
+	banda.velocidad = 1.0 if cuaderno else 0.55
 	banda.sonando = true
 	jugador.bloqueado = false
 	await hud.fundido(0.0, 2.5)
-	hud.decir("", "No queda nadie en el patio. La banda sigue sonando.", 4.0)
+	hud.decir("", "No queda nadie en el patio. La banda sigue sonando.")
 
 
 func _crear_figura() -> Node3D:
@@ -517,15 +1919,17 @@ func _crear_figura() -> Node3D:
 	f.color_piel = Color(0.55, 0.55, 0.57)
 	f.altura = 1.05
 	f.estilo = Asistente.Estilo.METALERO
+	f.cara = 0
+	f.mujer = false
 	f.instrumento = Asistente.Instrumento.GUITARRA
 	f.sin_interaccion = true
 	f.position = Vector3(0.2, 0.4, 2.0)
-	f.rotation.y = 0.0  # mirando al patio (+z)
-	get_parent().add_child(f)
+	f.rotation.y = 0.0
+	main.add_child(f)
 	return f
 
 
-# ---------------------------------------------------------------- finales
+# ================================================================ finales
 
 func _final() -> void:
 	fase = Fase.TERMINADO
@@ -535,9 +1939,23 @@ func _final() -> void:
 	await hud.fundido(1.0, 0.05)
 	hud.limpiar_subtitulos()
 	await _esperar(2.0)
-	hud.decir("Pato", "Te estaba esperando pa terminar el tema.", 4.0)
-	await _esperar(4.5)
-	hud.cartel("LE TOCATA\n\nNoche 1 de 5\nRecaudado: $%s\n\nFIN DEL DEMO" % _miles(plata))
+	await _linea("Pato", "Te estaba esperando pa terminar el tema.")
+	if cuaderno:
+		await _linea("Nico", "Traje tu cuaderno. La última línea la escribí yo.")
+		await _linea("Pato", "...¿Y cómo termina?")
+		await _linea("Nico", "\"Que no se apague el patio.\"")
+		await _linea("Pato", "Filete.")
+	else:
+		await _linea("Nico", "No sé cómo termina, Pato.")
+		await _linea("Pato", "Yo tampoco. Por eso te esperaba.")
+	await _esperar(1.5)
+	var lineas := PackedStringArray(["LE TOCATA", "", "Noche 1 de 5", "",
+		"Entradas: $%s   ·   Chelas: $%s" % [_miles(recaudado_entradas), _miles(recaudado_chelas)],
+		"La señora Carmen: %s" % ("amiga" if vecina_amiga else "enojada"),
+		"Alargador: %s" % ("nuevo" if alargador_nuevo else "el de esa noche"),
+		"El cuaderno del Pato: %s" % ("terminado" if cuaderno else "en la caja"),
+		"", "FIN DEL DEMO"])
+	hud.cartel("\n".join(lineas))
 	await _esperar(3.0)
 	_puede_reiniciar = true
 	hud.prompt("[E] Jugar de nuevo")
@@ -548,57 +1966,211 @@ func _perder() -> void:
 	banda.sonando = false
 	jugador.bloqueado = true
 	hud.mostrar_stats(false)
-	hud.decir("", "Se escuchan sirenas en la esquina.", 3.0)
+	hud.decir("", "Se escuchan sirenas en la esquina. Esta vez no se van.")
 	await hud.fundido(1.0, 2.5)
-	hud.cartel("Llegaron los carabineros.\nSe acabó la tocata.\n\nRecaudado: $%s" % _miles(plata))
+	hud.cartel("Volvieron los carabineros.\nSe acabó la tocata.\n\nRecaudado: $%s" % _miles(recaudado_entradas + recaudado_chelas))
 	await _esperar(3.0)
 	_puede_reiniciar = true
 	hud.prompt("[E] Intentar de nuevo")
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _puede_reiniciar and event.is_action_pressed("interactuar"):
-		get_tree().reload_current_scene()
-
-
-# ---------------------------------------------------------------- utilidades
-
-func _texto_objetivo() -> String:
-	match fase:
-		Fase.PREPARACION:
-			if not luz:
-				return "Sube el automático (tablero de la cocina)"
-			if not enchufado:
-				return "Enchufa el alargador en el escenario"
-			return "Abre el portón de la entrada (pasillo del costado)"
-		Fase.TOCATA:
-			if not luz:
-				return "¡Se cortó la luz! Sube el automático en la cocina"
-			if flyer and is_instance_valid(flyer):
-				return "Hay un papel en el escenario..."
-			if not fila.is_empty():
-				return "Hay gente en el portón: cóbrales la entrada"
-			if ruido > 70.0:
-				return "¡Mucho ruido! Baja el volumen del amplificador"
-			return "Cuida la tocata: cobra la entrada y controla el ruido"
-		Fase.FINAL:
-			return "Sube al escenario"
-	return ""
-
-
-func _linea(quien: String, texto: String, dur: float) -> void:
-	hud.decir(quien, texto, dur)
-	await _esperar(dur)
-
+# ================================================================ utilidades
 
 func _esperar(seg: float) -> void:
-	await get_tree().create_timer(seg).timeout
+	await get_tree().create_timer(seg * _k).timeout
 
 
 func _miles(n: int) -> String:
-	var s := str(n)
+	var s := str(absi(n))
 	var out := ""
 	while s.length() > 3:
 		out = "." + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
-	return s + out
+	return ("-" if n < 0 else "") + s + out
+
+
+
+# ================================================================ la casa (lore)
+## Cosas de la casa que cuentan la historia. Ninguna es obligatoria: el demo se puede terminar
+## sin entrar, pero el que recorre la casa entiende mejor a la abuela, al Pato y la venta.
+
+const COSAS_CASA := {
+	"fotos_abuela": [Vector3(2.6, 1.45, -9.55), "Mirar las fotos"],
+	"contrato": [Vector3(2.9, 1.35, -9.4), "Leer el papel"],
+	"tele": [Vector3(-1.4, 1.25, -9.25), "Tele"],
+	"telefono": [Vector3(-0.17, 1.33, -3.0), "Teléfono"],
+	"colchon_pato": [Vector3(-1.2, 3.5, -1.0), "Colchón"],
+	"ampli_pato": [Vector3(-0.3, 3.75, -3.8), "Ampli viejo"],
+	"puerta_abuelo": [Vector3(-0.1, 4.3, -2.0), "Puerta cerrada"],
+	"compu_nico": [Vector3(-2.2, 4.2, -9.45), "Computador"],
+	"guitarra_nico": [Vector3(-0.2, 3.6, -6.2), "Guitarra"],
+	"radio_fondo": [Vector3(-1.75, 1.0, -3.2), "Radio"],
+	"calefon": [Vector3(-3.6, 2.3, -1.0), "Calefón"],
+	"vitrina": [Vector3(0.45, 1.8, -9.0), "Vitrina"],
+}
+
+
+func _crear_casa() -> void:
+	_inter("puerta_calle", Vector3(0, 1.45, -10.12), Vector3(1.0, 2.1, 0.3), "Abrir la puerta", _on_puerta_calle)
+	for clave in COSAS_CASA:
+		var d: Array = COSAS_CASA[clave]
+		_inter("casa_" + clave, d[0], Vector3(0.5, 0.5, 0.5), d[1], _on_cosa_casa.bind(clave))
+
+
+func _on_puerta_calle() -> void:
+	var puerta := main.find_child("Puerta_Calle", true, false) as Node3D
+	if puerta == null:
+		return
+	_puerta_abierta = not _puerta_abierta
+	inter["puerta_calle"].texto = "Cerrar la puerta" if _puerta_abierta else "Abrir la puerta"
+	var tw := create_tween()
+	tw.tween_property(puerta, "rotation:y", -1.6 if _puerta_abierta else 0.0, 0.6).set_trans(Tween.TRANS_SINE)
+
+
+func _es_de_noche() -> bool:
+	return fase >= Fase.CENA
+
+
+func _on_cosa_casa(clave: String) -> void:
+	if _en_dialogo > 0:
+		return
+	var vez: int = recuerdos_casa.get(clave, 0)
+	recuerdos_casa[clave] = vez + 1
+	var noche := _es_de_noche()
+	_empezar_dialogo()
+	match clave:
+		"fotos_abuela":
+			await _linea("Nico", "La abuela con el Tata en Cartagena, el 71. Ella con el mismo peinado que tiene ahora.")
+			await _linea("Nico", "Y esta es del cumpleaños del Pato, en el patio. Los dos con la cara llena de torta.")
+			if noche:
+				await _linea("", "En la foto del cumpleaños, alguien está parado detrás del parrón. No lo habías visto nunca.")
+		"contrato":
+			await _linea("Nico", "\"Promesa de compraventa\". Entrega del inmueble: 30 de agosto. Firmado por ella.")
+			await _linea("Nico", "Hay una lista escrita a mano: \"llevar: loza, máquina, fotos, caja del Pato\".")
+		"tele":
+			if noche:
+				await _linea("", "La tele está prendida en un canal sin señal. Entre la estática se arma, un segundo, la silueta del patio.")
+				await _linea("Nico", "...La abuela la deja prendida pa no sentirse sola. Eso es.")
+			else:
+				await _linea("Nico", "Las noticias. Lluvia pal fin de semana. Ojalá que no.")
+		"telefono":
+			if noche and vez == 0:
+				await _linea("", "El teléfono suena una vez. Contestas. Del otro lado se escucha una batería, lejos, como bajo el agua.")
+				await _linea("Nico", "¿Aló? ...¿Aló?")
+				await _linea("", "Cortan.")
+			else:
+				await _linea("Nico", "El teléfono de disco. La abuela se sabe todos los números de memoria.")
+		"colchon_pato":
+			await _linea("Nico", "El Pato se quedaba aquí cuando peleaba con su viejo. O sea, casi todos los fines de semana.")
+			await _linea("Nico", "La abuela nunca quiso sacar el colchón.")
+			if noche:
+				await _linea("", "El colchón está hundido, como si alguien se acabara de levantar.")
+		"ampli_pato":
+			await _linea("Nico", "El ampli del Pato. Diez watts y un zumbido que no se le quitaba nunca.")
+			if noche:
+				await _linea("", "Está desenchufado. Igual zumba.")
+		"puerta_abuelo":
+			await _linea("", "Está con llave. Era la pieza del Tata. Nadie entra desde el 98.")
+			if noche and vez > 0:
+				await _linea("", "Por debajo de la puerta sale luz. Y se apaga cuando te acercas.")
+		"compu_nico":
+			await _linea("Nico", "El chat abierto. La Vale está conectada: \"ya voy, guárdame una chela\".")
+			await _linea("Nico", "En el escritorio hay una carpeta que se llama \"patio de luz - maquetas\". No la abro hace cinco años.")
+		"guitarra_nico":
+			await _linea("Nico", "La primera guitarra. La compramos con el Pato en el persa, a medias. Él la afinaba, yo la rompía.")
+		"radio_fondo":
+			if noche:
+				await _linea("", "La radio a pilas se prende sola. Un locutor dice la hora: \"once y cuarto\". Después, solo lluvia.")
+			else:
+				await _linea("Nico", "La radio del Tata. Todavía tiene puesta la radio de las noticias, la de siempre.")
+		"calefon":
+			await _linea("Nico", "El calefón con su llamita azul. La abuela le dice \"el Lucho\". No sé por qué.")
+		"vitrina":
+			await _linea("Nico", "La loza buena. Se usó dos veces: el matrimonio de mi mamá y el funeral del Pato.")
+	_terminar_dialogo()
+
+
+
+# ================================================================ lo raro de la noche
+## Terror psicológico a fuego lento. Nada ataca: las cosas solo están donde no deberían.
+## - Una silueta en la ventana de la pieza de Nico, que se ve desde la calle y desaparece si la
+##   miras mucho rato o si subes.
+## - Alguien parado al fondo del pasaje, bajo el farol, que no está cuando te acercas.
+## - En el segundo set, la música se corta tres segundos y todo el público te mira.
+
+func _sombra(pos: Vector3, rot_y: float) -> Node3D:
+	var f := Asistente.new()
+	f.estilo = Asistente.Estilo.POLERON
+	f.mujer = false
+	f.color_ropa = Color(0.04, 0.04, 0.05)
+	f.color_piel = Color(0.1, 0.1, 0.11)
+	f.color_pelo = Color(0.02, 0.02, 0.02)
+	f.sin_interaccion = true
+	f.mirar_jugador = false
+	f.position = pos
+	f.rotation.y = rot_y
+	f.pose = 0
+	main.add_child(f)
+	return f
+
+
+func _crear_sombras() -> void:
+	# En la pieza de Nico, de pie frente a la ventana de la fachada (mira a la calle, -z).
+	_sombra_ventana = _sombra(Vector3(-2.0, 3.22, -9.45), PI)
+	_sombra_ventana.visible = false
+	# Al fondo del pasaje, junto al último farol.
+	_sombra_pasaje = _sombra(Vector3(-46.0, 0.04, -18.2), PI * 0.5)
+	_sombra_pasaje.visible = false
+
+
+func _proceso_raro(delta: float) -> void:
+	var pj := jugador.global_position
+	# Silueta en la ventana: aparece cuando estás en la calle, de espaldas a la casa o lejos.
+	if _sombra_ventana and is_instance_valid(_sombra_ventana):
+		var en_calle := pj.z < -12.5
+		if not _sombra_ventana.visible and en_calle and t_fase > 60.0 * _k:
+			_sombra_ventana.visible = true
+		if _sombra_ventana.visible:
+			var hacia := (_sombra_ventana.global_position + Vector3(0, 1.5, 0)) - (pj + Vector3(0, 1.6, 0))
+			var cam := jugador.get_viewport().get_camera_3d()
+			var mirando := cam != null and (-cam.global_transform.basis.z).dot(hacia.normalized()) > 0.95
+			if mirando:
+				_t_visto += delta
+			if _t_visto > 1.8 or pj.y > 2.5 or not en_calle and pj.z > -9.0:
+				_sombra_ventana.queue_free()
+				_sombra_ventana = null
+				if _t_visto > 1.8:
+					hud.decir("", "La luz de la pieza de arriba parpadea. Ya no hay nadie en la ventana.")
+	# El del fondo del pasaje: se va si te acercas a menos de 18 m.
+	if _sombra_pasaje and is_instance_valid(_sombra_pasaje):
+		if not _sombra_pasaje.visible and fase == Fase.TOCATA2:
+			_sombra_pasaje.visible = true
+		if _sombra_pasaje.visible and pj.distance_to(_sombra_pasaje.global_position) < 18.0:
+			_sombra_pasaje.queue_free()
+			_sombra_pasaje = null
+	# El público te mira.
+	if fase == Fase.TOCATA2 and not _momento_raro and t_fase > 150.0 * _k and banda.sonando and luz:
+		_momento_raro = true
+		_todos_miran()
+
+
+func _todos_miran() -> void:
+	banda.sonando = false
+	_musica_bloqueada = true
+	var antes := {}
+	for a in adentro:
+		if is_instance_valid(a):
+			antes[a] = a.mirar_a
+			a.bailando = false
+			a.mirar_a = jugador.global_position
+			a.mirar_jugador = true
+	await _esperar(3.5)
+	for a in antes:
+		if is_instance_valid(a):
+			a.mirar_a = antes[a]
+	# Si mientras tanto llegó el cabro y cortó la luz, eso manda.
+	if luz and fase == Fase.TOCATA2:
+		_musica_bloqueada = false
+		banda.sonando = true
+	hud.decir("Público", "¡Eeeeh! ¡Otra, otra!")
+	hud.decir("Nico", "...¿Nadie más vio eso?")

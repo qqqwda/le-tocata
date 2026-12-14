@@ -1,116 +1,340 @@
 extends CanvasLayer
-## Interfaz del demo: objetivo, indicador de interacción, subtítulos, plata/hora/ruido y fundidos.
+## Interfaz del demo, con estética de terminal verde (fuente pixelada, cajas oscuras):
+## - Diálogos en una caja centrada abajo: nombre arriba, texto que aparece letra a letra, y
+##   "E / ESPACIO para continuar". hablar() espera a que el jugador avance.
+## - Elecciones (teclas 1-3) dentro de la misma caja.
+## - Subtítulos sueltos (decir) para lo que pasa alrededor sin detener el juego.
+## - Objetivo y tareas arriba a la izquierda, plata/hora/ruido arriba a la derecha, bolsillo,
+##   avisos, carteles y fundidos.
 
+signal linea_terminada
+signal eligio(indice: int)
+
+const VERDE := Color(0.35, 1.0, 0.35)
+const VERDE_OSCURO := Color(0.2, 0.6, 0.22)
+const GRIS := Color(0.55, 0.58, 0.55)
+
+## Multiplica la duración de las líneas (la prueba automática lo baja).
+var escala_tiempo := 1.0
+## Si es >= 0, las elecciones se responden solas con esa opción (prueba automática).
+var auto_elegir := -1
+## Si es true, los diálogos avanzan solos (prueba automática).
+var auto_avanzar := false
+
+var _raiz: Control
+var _fuente: Font
 var _objetivo: Label
+var _caja_objetivo: Panel
+var _tareas: Label
+var _bolsillo: Label
 var _prompt: Label
 var _subtitulo: Label
 var _stats: Label
+var _caja_stats: Panel
 var _ruido: ProgressBar
 var _ruido_txt: Label
 var _negro: ColorRect
 var _blanco: ColorRect
 var _cartel: Label
+var _aviso: Label
+
+var _caja: Panel
+var _caja_quien: Label
+var _caja_texto: Label
+var _caja_pista: Label
+var _caja_opciones: Label
 
 var _cola: Array = []
 var _sub_t := 0.0
+var _aviso_t := 0.0
+var _eligiendo := 0
+var _en_linea := false
+var _escribiendo := false
+var _t_linea := 0.0
+var _dur_linea := 0.0
 
 
 func _ready() -> void:
 	layer = 5
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var sf := SystemFont.new()
+	sf.font_names = PackedStringArray(["Lucida Console", "Consolas", "Courier New", "monospace"])
+	sf.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	sf.hinting = TextServer.HINTING_NONE
+	sf.font_weight = 700
+	_fuente = sf
+	_raiz = Control.new()
+	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tema := Theme.new()
+	tema.default_font = _fuente
+	_raiz.theme = tema
+	add_child(_raiz)
 
 	var mira := ColorRect.new()
-	mira.color = Color(1, 1, 1, 0.6)
+	mira.color = Color(1, 1, 1, 0.55)
 	mira.size = Vector2(2, 2)
 	mira.position = Vector2(319, 239)
 	mira.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(mira)
+	_raiz.add_child(mira)
 
-	_objetivo = _label(Vector2(8, 6), Vector2(400, 40), HORIZONTAL_ALIGNMENT_LEFT, 11)
-	_objetivo.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	_stats = _label(Vector2(430, 6), Vector2(202, 20), HORIZONTAL_ALIGNMENT_RIGHT, 11)
+	_caja_objetivo = _panel(Vector2(6, 6), Vector2(300, 22), 0.6)
+	_objetivo = _label(Vector2(12, 9), Vector2(290, 18), HORIZONTAL_ALIGNMENT_LEFT, 10, VERDE)
+	_tareas = _label(Vector2(10, 32), Vector2(300, 150), HORIZONTAL_ALIGNMENT_LEFT, 9, Color(0.85, 0.9, 0.85))
+	_bolsillo = _label(Vector2(10, 458), Vector2(400, 16), HORIZONTAL_ALIGNMENT_LEFT, 9, Color(0.7, 0.85, 1.0))
 
-	_ruido_txt = _label(Vector2(430, 24), Vector2(80, 14), HORIZONTAL_ALIGNMENT_RIGHT, 9)
+	_caja_stats = _panel(Vector2(424, 6), Vector2(210, 34), 0.6)
+	_stats = _label(Vector2(428, 9), Vector2(202, 14), HORIZONTAL_ALIGNMENT_RIGHT, 10, VERDE)
+	_ruido_txt = _label(Vector2(430, 24), Vector2(80, 12), HORIZONTAL_ALIGNMENT_RIGHT, 9, GRIS)
 	_ruido_txt.text = "RUIDO"
 	_ruido = ProgressBar.new()
 	_ruido.position = Vector2(516, 27)
-	_ruido.size = Vector2(116, 8)
+	_ruido.size = Vector2(112, 7)
 	_ruido.show_percentage = false
 	_ruido.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fondo := StyleBoxFlat.new()
-	fondo.bg_color = Color(0, 0, 0, 0.6)
+	fondo.bg_color = Color(0, 0, 0, 0.7)
 	var relleno := StyleBoxFlat.new()
 	relleno.bg_color = Color(0.9, 0.25, 0.2)
 	_ruido.add_theme_stylebox_override("background", fondo)
 	_ruido.add_theme_stylebox_override("fill", relleno)
-	add_child(_ruido)
+	_raiz.add_child(_ruido)
 	mostrar_stats(false)
+	_caja_stats.visible = false
 
-	_subtitulo = _label(Vector2(20, 380), Vector2(600, 50), HORIZONTAL_ALIGNMENT_CENTER, 12)
+	_subtitulo = _label(Vector2(40, 412), Vector2(560, 40), HORIZONTAL_ALIGNMENT_CENTER, 10, Color(0.92, 0.92, 0.88))
 	_subtitulo.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_prompt = _label(Vector2(120, 260), Vector2(400, 20), HORIZONTAL_ALIGNMENT_CENTER, 11)
+	_prompt = _label(Vector2(120, 252), Vector2(400, 16), HORIZONTAL_ALIGNMENT_CENTER, 10, Color(0.95, 0.95, 0.9))
+	_aviso = _label(Vector2(120, 290), Vector2(400, 16), HORIZONTAL_ALIGNMENT_CENTER, 10, Color(0.6, 1.0, 0.6))
+
+	# Caja de diálogo (como una terminal vieja).
+	_caja = _panel(Vector2(150, 318), Vector2(340, 132), 0.82)
+	_caja_quien = _label(Vector2(160, 328), Vector2(320, 16), HORIZONTAL_ALIGNMENT_CENTER, 12, VERDE)
+	_caja_texto = _label(Vector2(162, 352), Vector2(316, 60), HORIZONTAL_ALIGNMENT_CENTER, 11, VERDE)
+	_caja_opciones = _label(Vector2(170, 350), Vector2(300, 70), HORIZONTAL_ALIGNMENT_LEFT, 11, VERDE)
+	_caja_pista = _label(Vector2(160, 430), Vector2(320, 14), HORIZONTAL_ALIGNMENT_CENTER, 9, GRIS)
+	_mostrar_caja(false)
 
 	_negro = ColorRect.new()
 	_negro.color = Color(0, 0, 0, 0)
 	_negro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_negro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_negro)
+	_raiz.add_child(_negro)
 	_blanco = ColorRect.new()
 	_blanco.color = Color(1, 1, 1, 0)
 	_blanco.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_blanco.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_blanco)
-
-	_cartel = _label(Vector2(40, 120), Vector2(560, 240), HORIZONTAL_ALIGNMENT_CENTER, 14)
+	_raiz.add_child(_blanco)
+	_cartel = _label(Vector2(40, 110), Vector2(560, 260), HORIZONTAL_ALIGNMENT_CENTER, 13, VERDE)
 	_cartel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	# El subtítulo debe verse también sobre el negro.
-	move_child(_subtitulo, get_child_count() - 1)
+	# Diálogo y subtítulos también sobre el negro.
+	for n in [_caja, _caja_quien, _caja_texto, _caja_opciones, _caja_pista, _subtitulo]:
+		_raiz.move_child(n, _raiz.get_child_count() - 1)
 
 
-func _label(pos: Vector2, tam: Vector2, alineado: HorizontalAlignment, fuente: int) -> Label:
+func _panel(pos: Vector2, tam: Vector2, alfa: float) -> Panel:
+	var p := Panel.new()
+	p.position = pos
+	p.size = tam
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.03, 0.02, alfa)
+	sb.border_color = Color(0.25, 0.3, 0.25, alfa)
+	sb.set_border_width_all(1)
+	p.add_theme_stylebox_override("panel", sb)
+	_raiz.add_child(p)
+	return p
+
+
+func _label(pos: Vector2, tam: Vector2, alineado: HorizontalAlignment, tam_fuente: int, col: Color) -> Label:
 	var l := Label.new()
 	l.position = pos
 	l.size = tam
 	l.horizontal_alignment = alineado
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override("font_size", fuente)
-	l.add_theme_constant_override("outline_size", 4)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	add_child(l)
+	l.add_theme_font_size_override("font_size", tam_fuente)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_constant_override("outline_size", 3)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_raiz.add_child(l)
 	return l
 
 
+# ---------------------------------------------------------------- arriba
+
 func objetivo(t: String) -> void:
-	_objetivo.text = ("> " + t) if t != "" else ""
+	_objetivo.text = t
+	_caja_objetivo.visible = t != ""
+	if t != "":
+		var ancho := _fuente.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		_caja_objetivo.size.x = clampf(ancho + 14.0, 60.0, 400.0)
+		_objetivo.size.x = _caja_objetivo.size.x - 8.0
+
+
+## Lista de tareas: [[texto, hecha], ...]
+func tareas(lista: Array) -> void:
+	var lineas: PackedStringArray = []
+	for t in lista:
+		lineas.append(("[x] " if t[1] else "[ ] ") + t[0])
+	_tareas.text = "\n".join(lineas)
+
+
+func bolsillo(cosas: Array) -> void:
+	_bolsillo.text = ("LLEVAS: " + ", ".join(cosas)) if not cosas.is_empty() else ""
 
 
 func prompt(t: String) -> void:
-	_prompt.text = t
+	_prompt.text = t if not en_dialogo() else ""
 
 
 func mostrar_stats(si: bool) -> void:
 	_stats.visible = si
 	_ruido.visible = si
 	_ruido_txt.visible = si
+	_caja_stats.visible = si
+	_caja_stats.size.y = 34
 
 
-func stats(plata: String, hora: String, ruido: float) -> void:
+func mostrar_plata(plata: String, hora: String) -> void:
+	_stats.visible = true
+	_caja_stats.visible = true
+	_caja_stats.size.y = 20
+	_ruido.visible = false
+	_ruido_txt.visible = false
 	_stats.text = "%s   %s" % [plata, hora]
+
+
+func stats(plata: String, hora: String, ruido: float, extra := "") -> void:
+	_stats.text = ("%s  %s  %s" % [extra, plata, hora]) if extra != "" else ("%s   %s" % [plata, hora])
 	_ruido.value = ruido
 
 
-## Agrega una línea de diálogo a la cola. quien = "" para texto narrativo.
-func decir(quien: String, texto: String, duracion := 3.5) -> void:
-	_cola.append([quien, texto, duracion])
+func aviso(t: String, dur := 2.5) -> void:
+	_aviso.text = t
+	_aviso_t = dur
+
+
+# ---------------------------------------------------------------- diálogos
+
+## Subtítulo suelto, no detiene el juego. quien = "" para texto narrativo.
+func decir(quien: String, texto: String, duracion := -1.0) -> void:
+	_cola.append([quien, texto, duracion if duracion > 0.0 else _duracion(texto)])
+
+
+func _duracion(texto: String) -> float:
+	return 1.6 + texto.length() * 0.055
+
+
+## Muestra una línea en la caja y espera a que el jugador avance (E o Espacio).
+func hablar(quien: String, texto: String, _duracion_ignorada := -1.0) -> void:
+	_mostrar_caja(true)
+	_caja_opciones.text = ""
+	_caja_quien.text = quien if quien != "" else ""
+	_caja_texto.text = texto
+	_caja_texto.visible_ratio = 0.0
+	_caja_texto.position.y = 352 if quien != "" else 340
+	_caja_pista.text = "E / ESPACIO para continuar"
+	_escribiendo = true
+	_en_linea = true
+	_t_linea = 0.0
+	_dur_linea = maxf(0.4, texto.length() / 45.0)
+	if auto_avanzar:
+		get_tree().create_timer(maxf(0.05, _duracion(texto) * escala_tiempo)).timeout.connect(_terminar_linea, CONNECT_ONE_SHOT)
+	await linea_terminada
+
+
+## E o Espacio: primero completa el texto; si ya está completo, avanza.
+func saltar() -> void:
+	if not _en_linea:
+		return
+	if _escribiendo:
+		_escribiendo = false
+		_caja_texto.visible_ratio = 1.0
+	else:
+		_terminar_linea()
+
+
+func _terminar_linea() -> void:
+	if not _en_linea:
+		return
+	_en_linea = false
+	_escribiendo = false
+	if _eligiendo == 0:
+		_mostrar_caja(false)
+	linea_terminada.emit()
+
+
+func en_dialogo() -> bool:
+	return _en_linea or _eligiendo > 0
+
+
+func _mostrar_caja(si: bool) -> void:
+	for n in [_caja, _caja_quien, _caja_texto, _caja_pista, _caja_opciones]:
+		n.visible = si
+
+
+## Muestra opciones en la caja y espera la elección (teclas 1, 2, 3).
+func elegir(opciones: Array) -> int:
+	var lineas: PackedStringArray = []
+	for i in opciones.size():
+		lineas.append("%d. %s" % [i + 1, opciones[i]])
+	_mostrar_caja(true)
+	_caja_quien.text = ""
+	_caja_texto.text = ""
+	_caja_opciones.text = "\n".join(lineas)
+	_caja_pista.text = "Elige con 1, 2 o 3"
+	_eligiendo = opciones.size()
+	if auto_elegir >= 0:
+		_elegido.call_deferred(mini(auto_elegir, opciones.size() - 1))
+	var i: int = await eligio
+	return i
+
+
+func _elegido(i: int) -> void:
+	_eligiendo = 0
+	_caja_opciones.text = ""
+	_mostrar_caja(false)
+	eligio.emit(i)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var k: int = event.physical_keycode
+	if _eligiendo > 0:
+		var i := -1
+		if k >= KEY_1 and k <= KEY_9:
+			i = k - KEY_1
+		elif k >= KEY_KP_1 and k <= KEY_KP_9:
+			i = k - KEY_KP_1
+		if i >= 0 and i < _eligiendo:
+			_elegido(i)
+			get_viewport().set_input_as_handled()
+	elif k == KEY_SPACE and _en_linea:
+		saltar()
+		get_viewport().set_input_as_handled()
 
 
 func limpiar_subtitulos() -> void:
 	_cola.clear()
 	_sub_t = 0.0
 	_subtitulo.text = ""
+	_terminar_linea()
 
 
 func _process(delta: float) -> void:
+	if _aviso_t > 0.0:
+		_aviso_t -= delta
+		if _aviso_t <= 0.0:
+			_aviso.text = ""
+	if _escribiendo:
+		_t_linea += delta
+		_caja_texto.visible_ratio = minf(1.0, _t_linea / _dur_linea)
+		if _caja_texto.visible_ratio >= 1.0:
+			_escribiendo = false
+	# Subtítulos sueltos (se esconden mientras hay caja de diálogo).
+	_subtitulo.visible = not _caja.visible
 	if _sub_t > 0.0:
 		_sub_t -= delta
 		if _sub_t <= 0.0:
@@ -118,12 +342,12 @@ func _process(delta: float) -> void:
 	if _sub_t <= 0.0 and not _cola.is_empty():
 		var l: Array = _cola.pop_front()
 		_subtitulo.text = ("%s: %s" % [l[0], l[1]]) if l[0] != "" else ("[ %s ]" % l[1])
-		_sub_t = l[2]
+		_sub_t = l[2] * escala_tiempo
 
 
 func fundido(alfa: float, tiempo: float) -> void:
 	var tw := create_tween()
-	tw.tween_property(_negro, "color:a", alfa, maxf(tiempo, 0.01))
+	tw.tween_property(_negro, "color:a", alfa, maxf(tiempo * escala_tiempo, 0.01))
 	await tw.finished
 
 
@@ -135,3 +359,5 @@ func destello() -> void:
 
 func cartel(t: String) -> void:
 	_cartel.text = t
+	if t != "":
+		_negro.color.a = maxf(_negro.color.a, 0.85)
