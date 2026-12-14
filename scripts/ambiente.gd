@@ -24,7 +24,7 @@ const PRESETS := {
 		"ambient_light_color": Color(0.62, 0.45, 0.5),
 		"ambient_light_energy": 0.75,
 		"fog_light_color": Color(0.7, 0.45, 0.42),
-		"fog_density": 0.012,
+		"fog_density": 0.007,
 		"fog_sky_affect": 0.1,
 		"volumetric_fog_enabled": false,
 		"volumetric_fog_density": 0.0,

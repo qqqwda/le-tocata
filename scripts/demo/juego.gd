@@ -69,6 +69,7 @@ var _niño_listo := false
 var _figura: Node3D
 var _puede_reiniciar := false
 
+var banda_npcs: Array = []
 var _luces_guirnalda: Array[Light3D] = []
 var _luces_escenario: Array[Light3D] = []
 var _luces_casa: Array[Light3D] = []
@@ -98,6 +99,7 @@ func _ready() -> void:
 
 	_mat_apagada.albedo_color = Color(0.12, 0.1, 0.08)
 	_crear_interactuables(main)
+	_crear_banda.call_deferred(main)
 	_recolectar_luces.call_deferred(main)
 	_intro.call_deferred()
 
@@ -133,6 +135,24 @@ func _crear_interactuables(main: Node) -> void:
 	_luz_vecina.position = Vector3(10.2, 3.8, 1.0)
 	_luz_vecina.visible = false
 	main.add_child.call_deferred(_luz_vecina)
+
+
+## La banda en el escenario: baterista, vocalista con guitarra y bajista. Tocan cuando suena.
+func _crear_banda(main: Node) -> void:
+	var datos := [
+		[Asistente.Instrumento.BATERIA, Vector3(-0.6, 0.4, 0.2), Asistente.Estilo.POLERON, 0.0],
+		[Asistente.Instrumento.GUITARRA, Vector3(0.2, 0.4, 2.0), Asistente.Estilo.METALERO, 0.0],
+		[Asistente.Instrumento.BAJO, Vector3(-1.75, 0.4, 1.65), Asistente.Estilo.PUNK, 0.35],
+	]
+	for d in datos:
+		var b := Asistente.new()
+		b.instrumento = d[0]
+		b.estilo = d[2]
+		b.sin_interaccion = true
+		b.position = d[1]
+		b.rotation.y = d[3]
+		main.add_child(b)
+		banda_npcs.append(b)
 
 
 func _interactuable(main: Node, pos: Vector3, tam: Vector3, texto: String) -> StaticBody3D:
@@ -227,6 +247,11 @@ func _on_porton() -> void:
 
 func _process(delta: float) -> void:
 	_actualizar_prompt()
+	var suena: bool = banda.sonando
+	for b in banda_npcs:
+		b.tocando = suena
+	if _figura and is_instance_valid(_figura):
+		_figura.tocando = suena
 	match fase:
 		Fase.TOCATA:
 			_proceso_tocata(delta)
@@ -295,6 +320,7 @@ func _llega_persona(especial: bool) -> void:
 	var a := Asistente.new()
 	if especial:
 		a.especial = true
+		a.estilo = Asistente.Estilo.POLERON
 		a.altura = 0.85
 		a.color_ropa = Color(0.16, 0.2, 0.28)
 		a.color_piel = Color(0.62, 0.64, 0.68)
@@ -333,6 +359,7 @@ func _cobrar(a) -> void:
 		hud.decir("Asistente", FRASES_PUBLICO[randi() % FRASES_PUBLICO.size()], 3.0)
 		var ruta: Array = PASILLO.duplicate()
 		ruta.append(LUGARES[_lugar_libre % LUGARES.size()])
+		a.mirar_a = Vector3(0, 0, 1.6)
 		_lugar_libre += 1
 		a.ir_a(ruta)
 		adentro.append(a)
@@ -422,6 +449,8 @@ func _recuerdo() -> void:
 	for a in fila + adentro:
 		if is_instance_valid(a):
 			a.queue_free()
+	for b in banda_npcs:
+		b.visible = false
 	fila.clear()
 	adentro.clear()
 	post.set_shader_parameter("saturacion", 0.0)
@@ -465,6 +494,9 @@ func _crear_figura() -> Node3D:
 	f.color_ropa = Color(0.1, 0.1, 0.11)
 	f.color_piel = Color(0.55, 0.55, 0.57)
 	f.altura = 1.05
+	f.estilo = Asistente.Estilo.METALERO
+	f.instrumento = Asistente.Instrumento.GUITARRA
+	f.sin_interaccion = true
 	f.position = Vector3(0.2, 0.4, 2.0)
 	f.rotation.y = 0.0  # mirando al patio (+z)
 	get_parent().add_child(f)

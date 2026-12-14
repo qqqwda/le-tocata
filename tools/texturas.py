@@ -141,20 +141,17 @@ def guardar_pil(nombre, im, suciedad=0.25, semilla=1):
 # ------------------------------------------------------------------ superficies tileables
 
 def estuco():
+    # Tile = 1 m. Sutil: se repite en todas las paredes, nada que llame la atención.
     w = h = 64
-    n = ruido(w, h, 6, 4, 11)
+    n = ruido(w, h, 4, 4, 11)
     f = ruido(w, h, 32, 1, 12)
-    v = 0.8 + n * 0.14 + (f - 0.5) * 0.06
+    v = 0.82 + n * 0.12 + (f - 0.5) * 0.05
     img = gris(v)
-    # Chorreado de humedad vertical.
-    chorro = ruido(w, 4, 10, 2, 13)[0]
-    for x in range(w):
-        if chorro[x] > 0.62:
-            largo = int((chorro[x] - 0.62) * 120)
-            img[:largo, x] *= 0.9
-    # Parches descascarados que dejan ver el ladrillo.
-    mancha(img, 2, 5, (0.62, 0.42, 0.36), 0.6, 14)
-    grieta(img, 3, 22, (0.55, 0.54, 0.52), 15)
+    r = np.random.default_rng(16)
+    p = r.random((h, w))
+    img[p < 0.03] *= 0.93
+    mancha(img, 1, 4, (0.66, 0.5, 0.44), 0.35, 14)
+    grieta(img, 1, 10, (0.66, 0.65, 0.63), 15)
     guardar("estuco", img)
 
 
@@ -678,8 +675,129 @@ def micro():
     guardar_pil("micro_frente", im, 0.3, 402)
 
 
+# ------------------------------------------------------------------ personajes
+
+def caras():
+    """Caras de 16x16 con alfa (se pegan sobre la cabeza del color de la piel)."""
+    N = (25, 18, 16, 255); B = (235, 235, 230, 255); M = (120, 45, 45, 255); S = (10, 10, 12, 255)
+    for i, tipo in enumerate(["normal", "sonrisa", "aburrido", "lentes", "cerrados", "grito"]):
+        im, d = lienzo(16, 16)
+        if tipo == "lentes":
+            d.rectangle([2, 5, 13, 7], fill=S)
+            d.line([7, 6, 8, 6], fill=S)
+        elif tipo == "cerrados":
+            d.line([3, 7, 5, 7], fill=N); d.line([10, 7, 12, 7], fill=N)
+        else:
+            for x in (3, 10):
+                d.rectangle([x, 5, x + 2, 7], fill=B)
+                d.rectangle([x + 1, 6, x + 2, 7], fill=N)
+        if tipo == "aburrido":
+            d.line([3, 5, 5, 5], fill=N); d.line([10, 5, 12, 5], fill=N)
+        else:
+            d.line([3, 3, 5, 3], fill=N); d.line([10, 3, 12, 3], fill=N)
+        if tipo == "sonrisa":
+            d.line([5, 11, 10, 11], fill=M); d.point((4, 10), fill=M); d.point((11, 10), fill=M)
+        elif tipo == "grito":
+            d.rectangle([6, 10, 9, 13], fill=(60, 15, 15, 255))
+        elif tipo == "aburrido":
+            d.line([6, 12, 9, 12], fill=M)
+        else:
+            d.line([6, 11, 9, 11], fill=M)
+        d.point((7, 9), fill=(0, 0, 0, 90))
+        guardar_pil("cara_%d" % i, im, 0.0, 500 + i)
+
+
+def estampados():
+    """Estampados de polera: bandas inventadas (las mismas de los flyers)."""
+    disenos = [("JAURÍA", (230, 230, 225)), ("CABLES\nPELAOS", (250, 210, 40)), ("RUIDO", (220, 40, 40)),
+               ("Ⓐ", (230, 230, 225)), ("PATIO", (90, 200, 230)), ("☠", (230, 230, 225))]
+    for i, (txt, col) in enumerate(disenos):
+        im, d = lienzo(32, 32)
+        f = fuente("impact.ttf", 10 if "\n" in txt else (11 if len(txt) > 4 else 13))
+        if txt in ("Ⓐ", "☠"):
+            f = fuente("seguisym.ttf", 24) if os.path.exists(FUENTES + "seguisym.ttf") else fuente("arialbd.ttf", 22)
+        bb = d.multiline_textbbox((0, 0), txt, font=f, align="center", spacing=0)
+        w, h = bb[2] - bb[0], bb[3] - bb[1]
+        d.multiline_text(((32 - w) // 2 - bb[0], (32 - h) // 2 - bb[1]), txt, font=f, fill=col + (255,), align="center", spacing=0)
+        guardar_pil("estampado_%d" % i, im, 0.25, 520 + i)
+
+
+# ------------------------------------------------------------------ interior
+
+def azulejo():
+    # Tile = 1 m: 6 azulejos de ~16 cm, crema con uno decorado de vez en cuando.
+    w = h = 60
+    img = color((0.6, 0.6, 0.57), h, w)
+    r = np.random.default_rng(601)
+    for ty in range(6):
+        for tx in range(6):
+            base = np.array([0.93, 0.9, 0.8]) * (0.95 + r.random() * 0.06)
+            y0, x0 = ty * 10, tx * 10
+            img[y0:y0 + 9, x0:x0 + 9] = base
+            img[y0, x0:x0 + 9] *= 1.05
+            if r.random() < 0.05:
+                img[y0 + 3:y0 + 6, x0 + 3:x0 + 6] = (0.3, 0.45, 0.65)
+                img[y0 + 4, x0 + 1:x0 + 8] = (0.3, 0.45, 0.65)
+                img[y0 + 1:y0 + 8, x0 + 4] = (0.3, 0.45, 0.65)
+            if r.random() < 0.06:
+                grieta(img[y0:y0 + 9, x0:x0 + 9], 1, 6, base * 0.6, int(r.integers(1000)))
+    guardar("azulejo", img)
+
+
+def hule():
+    # Mantel de hule a cuadros con florcitas. Tile = 0.5 m.
+    w = h = 32
+    img = color((0.95, 0.94, 0.9), h, w)
+    for y in range(h):
+        for x in range(w):
+            if (x // 8 + y // 8) % 2 == 0:
+                img[y, x] = (0.78, 0.16, 0.16)
+    r = np.random.default_rng(611)
+    for _ in range(6):
+        x, y = r.integers(1, w - 2), r.integers(1, h - 2)
+        img[y, x] = (0.95, 0.8, 0.2)
+        img[y - 1, x] = img[y + 1, x] = img[y, x - 1] = img[y, x + 1] = (0.3, 0.55, 0.3)
+    guardar("hule", img)
+
+
+def cuadros():
+    # Calendario de la botillería (año 2006) y un cuadro religioso de la abuela.
+    im, d = lienzo(32, 48, (245, 242, 230, 255))
+    d.rectangle([0, 0, 31, 20], fill=(70, 110, 160, 255))
+    d.polygon([(0, 20), (10, 8), (16, 14), (24, 6), (31, 18), (31, 20)], fill=(120, 100, 140, 255))
+    d.polygon([(8, 10), (10, 8), (12, 10)], fill=(250, 250, 250, 255))
+    texto_centrado(d, (0, 21, 32, 29), "JULIO 2006", fuente("arialbd.ttf", 6), (180, 20, 20, 255))
+    for fila in range(4):
+        for col in range(7):
+            c = (40, 40, 40, 255) if col < 6 else (190, 30, 30, 255)
+            d.point((2 + col * 4, 31 + fila * 4), fill=c)
+            d.point((3 + col * 4, 31 + fila * 4), fill=c)
+    d.ellipse([13, 34, 18, 39], outline=(200, 30, 30, 255))  # un día marcado
+    guardar_pil("calendario", im, 0.25, 621)
+
+    im, d = lienzo(32, 40, (90, 60, 30, 255))
+    d.rectangle([3, 3, 28, 36], fill=(40, 70, 130, 255))
+    d.ellipse([10, 5, 21, 16], fill=(230, 200, 80, 255))  # aureola
+    d.ellipse([12, 7, 19, 14], fill=(220, 180, 150, 255))
+    d.polygon([(9, 34), (15, 15), (16, 15), (22, 34)], fill=(70, 110, 190, 255))
+    d.polygon([(12, 34), (15, 20), (16, 20), (19, 34)], fill=(235, 235, 240, 255))
+    d.rectangle([0, 0, 31, 39], outline=(200, 160, 60, 255), width=2)
+    guardar_pil("cuadro_virgen", im, 0.3, 622)
+
+    im, d = lienzo(24, 24)
+    d.ellipse([0, 0, 23, 23], fill=(240, 238, 228, 255), outline=(40, 40, 40, 255), width=2)
+    for k in range(12):
+        a = k / 12 * math.tau
+        d.point((12 + math.cos(a) * 8.5, 12 + math.sin(a) * 8.5), fill=(30, 30, 30, 255))
+    d.line([12, 12, 12, 5], fill=(20, 20, 20, 255), width=1)
+    d.line([12, 12, 17, 14], fill=(20, 20, 20, 255), width=1)
+    guardar_pil("reloj", im, 0.1, 623)
+
+
 if __name__ == "__main__":
     estuco(); ladrillo(); concreto(); asfalto(); baldosa(); teja(); zinc(); madera(); pandereta()
     tierra(); pasto(); hojas(); corteza()
     reja(); malla(); reja_ventana(); puerta_reja(); rayados(); mural(); manchas(); hojarasca()
     ventanas(); puertas(); cortina_metalica(); letreros(); micro()
+    caras(); estampados()
+    azulejo(); hule(); cuadros()

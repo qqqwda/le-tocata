@@ -20,6 +20,8 @@ func _reconstruir() -> void:
 	_fachada_casa()
 	_pasillo()
 	_patio()
+	_vecinos()
+	_cocina()
 
 
 func _fachada_casa() -> void:
@@ -206,3 +208,110 @@ func _parron(padre: Node3D, desde: Vector2, hasta: Vector2) -> void:
 	for i in 6:
 		_esfera(padre, Vector3(rng.randf_range(desde.x, hasta.x), alto - 0.12, rng.randf_range(desde.y, hasta.y)), 0.09, uva, Vector3(1, 1.5, 1))
 	_cilindro(padre, Vector3(desde.x + 0.12, alto * 0.5, hasta.y - 0.1), 0.04, 0.06, alto, _m_tri("corteza"), 4, false, Vector3(0, 0, 0.08))
+
+
+## Casas vecinas de patio.tscn (cajas lisas): ventanas, protecciones, puertas, antenas y bajadas
+## de agua. Coordenadas de mundo: izquierda x -17..-9, z 3.5..10.5 (alto 5.5);
+## derecha x 8.5..15.5, z 1..9 (alto 5).
+func _vecinos() -> void:
+	var v := Node3D.new()
+	v.name = "Vecinos"
+	_raiz.add_child(v)
+	var reja := Color(0.38, 0.1, 0.12)
+	# Izquierda: lado que da al patio (+X) y frente a la calle (-Z).
+	_ventana(v, Vector3(-8.99, 4.0, 5.2), Vector2(1.0, 1.1), true, reja, false, 1.0)
+	_ventana(v, Vector3(-8.99, 1.6, 6.0), Vector2(1.0, 1.0), true, reja, false, 1.0)
+	_cilindro(v, Vector3(-8.93, 2.75, 10.3), 0.05, 0.05, 5.5, _m_color(Color(0.5, 0.52, 0.5)), 5)
+	_caja(v, Vector3(-8.95, 0.35, 7.0), Vector3(0.06, 0.7, 7.0), _m_tri("estuco", Color(0.38, 0.42, 0.48), Vector2.ONE, false, 0.4))
+	_ventana(v, Vector3(-15.3, 1.6, 3.5), Vector2(1.3, 1.15), true, reja, true)
+	_ventana(v, Vector3(-10.7, 1.6, 3.5), Vector2(1.3, 1.15), true, reja, false)
+	_ventana(v, Vector3(-13.0, 4.1, 3.5), Vector2(1.3, 1.15), false, reja, false)
+	_caja(v, Vector3(-13.0, 1.1, 3.47), Vector3(1.15, 2.2, 0.05), _m_color(Color(0.82, 0.8, 0.76)))
+	_quad(v, Vector3(-13.0, 1.05, 3.44), Vector2(0.95, 2.05), _m_uv("puerta_azul"))
+	_quad(v, Vector3(-13.0, 1.05, 3.36), Vector2(1.0, 2.1), _m_recorte("puerta_reja", reja))
+	_caja(v, Vector3(-13.0, 0.08, 3.0), Vector3(1.5, 0.16, 0.9), _m_tri("concreto", Color(0.66, 0.64, 0.6)))
+	_balon_gas(v, Vector3(-11.8, 0, 3.2))
+	_cilindro(v, Vector3(-14.5, 7.0, 7.0), 0.025, 0.025, 2.4, M_METAL, 4)
+	for k in 3:
+		_caja(v, Vector3(-14.5, 7.5 + k * 0.28, 7.0), Vector3(0.95 - k * 0.2, 0.025, 0.025), M_METAL, false, Vector3(0, 0.5, 0))
+	# Derecha: lado que da al patio (-X) y frente.
+	var reja2 := Color(0.85, 0.85, 0.82)
+	_ventana(v, Vector3(8.49, 3.8, 3.2), Vector2(1.0, 1.1), true, reja2, false, -1.0)
+	_ventana(v, Vector3(8.49, 1.6, 4.5), Vector2(0.9, 0.9), true, reja2, false, -1.0)
+	_cilindro(v, Vector3(8.43, 2.5, 1.2), 0.05, 0.05, 5.0, _m_color(Color(0.5, 0.52, 0.5)), 5)
+	_caja(v, Vector3(8.47, 0.35, 5.0), Vector3(0.06, 0.7, 8.0), _m_tri("estuco", Color(0.38, 0.42, 0.48), Vector2.ONE, false, 0.4))
+	_ventana(v, Vector3(10.2, 1.6, 1.0), Vector2(1.3, 1.15), true, reja2, true)
+	_ventana(v, Vector3(14.2, 3.9, 1.0), Vector2(1.3, 1.15), false, reja2, false)
+	_caja(v, Vector3(12.8, 1.1, 0.97), Vector3(1.15, 2.2, 0.05), _m_color(Color(0.82, 0.8, 0.76)))
+	_quad(v, Vector3(12.8, 1.05, 0.94), Vector2(0.95, 2.05), _m_uv("puerta_verde"))
+	_caja(v, Vector3(12.8, 0.08, 0.5), Vector3(1.5, 0.16, 0.9), _m_tri("concreto", Color(0.66, 0.64, 0.6)))
+	# Ampliación de zinc en el segundo piso del vecino de la derecha (se ve desde el patio).
+	_caja(v, Vector3(9.6, 6.1, 6.5), Vector3(2.2, 2.2, 3.0), _m_tri("zinc", Color(0.62, 0.3, 0.22)), true)
+	_caja(v, Vector3(9.6, 7.25, 6.5), Vector3(2.6, 0.06, 3.4), _m_tri("zinc", Color(0.7, 0.72, 0.75), Vector2.ONE, true), false, Vector3(0, 0, 0.08))
+	_ventana(v, Vector3(8.49, 6.1, 6.5), Vector2(0.8, 0.7), false, reja2, false, -1.0)
+
+
+## Cocina de la abuela (hueco x 0.2..3.8, y 0.4..3.0, z -4.0..-0.2). Se entra por la puerta del
+## patio (x≈0.8, z=0) y el tablero está en la pared x=3.76, z=-1.2: ese camino queda libre.
+func _cocina() -> void:
+	var k := Node3D.new()
+	k.name = "Cocina"
+	_raiz.add_child(k)
+	var piso := 0.42
+	# Cielo raso de estuco y guardapolvo.
+	_caja(k, Vector3(2.0, 2.98, -2.1), Vector3(3.58, 0.03, 3.78), _m_tri("estuco", Color(0.92, 0.9, 0.84)))
+	# Cocina a gas con su balón al lado.
+	var esmalte := _m_color(Color(0.9, 0.89, 0.85))
+	_caja(k, Vector3(3.48, piso + 0.43, -1.7), Vector3(0.6, 0.86, 0.55), esmalte, true)
+	_caja(k, Vector3(3.18, piso + 0.38, -1.7), Vector3(0.02, 0.5, 0.45), _m_color(Color(0.15, 0.15, 0.17)))  # vidrio del horno
+	for dz in [-0.13, 0.13]:
+		for dx in [-0.13, 0.13]:
+			_cilindro(k, Vector3(3.48 + dx, piso + 0.875, -1.7 + dz), 0.07, 0.07, 0.02, _m_color(Color(0.08, 0.08, 0.08)), 8)
+	_cilindro(k, Vector3(3.42, piso + 0.98, -1.83), 0.11, 0.1, 0.2, _m_color(Color(0.55, 0.55, 0.58)), 8)  # olla
+	_cilindro(k, Vector3(3.55, piso + 0.96, -1.57), 0.08, 0.09, 0.16, _m_color(Color(0.75, 0.15, 0.12)), 8)  # tetera
+	_balon_gas(k, Vector3(3.55, piso, -1.05))
+	# Cosas sobre el mesón (top en y≈1.3).
+	var top := 1.31
+	_cilindro(k, Vector3(3.45, top + 0.11, -2.3), 0.08, 0.09, 0.22, _m_color(Color(0.85, 0.85, 0.82)), 8)  # hervidor
+	_caja(k, Vector3(3.6, top + 0.08, -2.75), Vector3(0.18, 0.16, 0.32), _m_color(Color(0.18, 0.18, 0.2)))  # radio
+	_cilindro(k, Vector3(3.6, top + 0.35, -2.85), 0.006, 0.006, 0.4, M_METAL, 3, false, Vector3(0.4, 0, 0))
+	_caja(k, Vector3(3.55, top + 0.08, -2.62), Vector3(0.06, 0.08, 0.01), _m_color(Color(0.7, 0.6, 0.3), 0.6))
+	for i in 3:
+		_cilindro(k, Vector3(3.35 + i * 0.1, top + 0.05, -3.2), 0.035, 0.03, 0.09, _m_color([Color(0.85, 0.3, 0.2), Color(0.9, 0.9, 0.85), Color(0.3, 0.5, 0.75)][i]), 6)
+	_esfera(k, Vector3(3.5, top + 0.06, -3.6), 0.09, _m_color(Color(0.85, 0.65, 0.35)), Vector3(1.3, 0.6, 0.9))  # marraquetas
+	_esfera(k, Vector3(3.42, top + 0.06, -3.72), 0.09, _m_color(Color(0.82, 0.62, 0.33)), Vector3(1.3, 0.6, 0.9))
+	_caja(k, Vector3(3.5, top + 0.02, -3.65), Vector3(0.4, 0.03, 0.3), _m_color(Color(0.92, 0.9, 0.82)))  # bolsa de papel
+	# Repisa con frascos sobre el mesón.
+	_caja(k, Vector3(3.68, 2.05, -3.0), Vector3(0.22, 0.03, 1.4), _m_tri("madera"))
+	for i in 6:
+		var col: Color = [Color(0.8, 0.6, 0.3), Color(0.9, 0.85, 0.7), Color(0.4, 0.25, 0.15), Color(0.85, 0.2, 0.15)][i % 4]
+		_cilindro(k, Vector3(3.68, 2.15, -3.55 + i * 0.22), 0.05, 0.05, 0.17, _m_color(col), 6)
+	# Mesa con mantel de hule y dos sillas.
+	var mesa := Vector3(1.6, piso, -3.05)
+	_caja(k, mesa + Vector3(0, 0.74, 0), Vector3(0.95, 0.04, 0.75), _m_tri("hule", Color.WHITE, Vector2(2.0, 2.0)), true)
+	for dx in [-0.42, 0.42]:
+		for dz in [-0.32, 0.32]:
+			_caja(k, mesa + Vector3(dx, 0.36, dz), Vector3(0.04, 0.72, 0.04), _m_tri("madera"))
+	_cilindro(k, mesa + Vector3(0.15, 0.8, 0.1), 0.04, 0.035, 0.09, _m_color(Color(0.9, 0.88, 0.85)), 6)  # taza
+	_cilindro(k, mesa + Vector3(-0.2, 0.78, -0.1), 0.14, 0.14, 0.02, _m_color(Color(0.92, 0.92, 0.9)), 10)  # plato
+	_caja(k, mesa + Vector3(-0.25, 0.77, 0.18), Vector3(0.2, 0.02, 0.28), _m_color(Color(0.85, 0.82, 0.75)))  # diario
+	for dx in [-0.55, 0.55]:
+		var silla := Node3D.new()
+		silla.position = mesa + Vector3(dx, 0, 0.1)
+		k.add_child(silla)
+		_caja(silla, Vector3(0, 0.45, 0), Vector3(0.4, 0.04, 0.4), _m_tri("madera"))
+		_caja(silla, Vector3(-signf(dx) * -0.18, 0.75, 0), Vector3(0.04, 0.6, 0.4), _m_tri("madera"))
+		for px in [-0.17, 0.17]:
+			for pz in [-0.17, 0.17]:
+				_caja(silla, Vector3(px, 0.22, pz), Vector3(0.035, 0.45, 0.035), _m_tri("madera"))
+	# En las paredes: calendario, cuadro de la Virgen y reloj.
+	_quad(k, Vector3(0.22, 1.75, -2.75), Vector2(0.32, 0.48), _m_uv("calendario"), PI * 0.5)
+	_quad(k, Vector3(2.0, 2.15, -3.98), Vector2(0.34, 0.42), _m_uv("cuadro_virgen"), 0.0)
+	_quad(k, Vector3(1.2, 2.45, -3.98), Vector2(0.28, 0.28), _m_recorte("reloj"), 0.0)
+	_caja(k, Vector3(2.0, 2.15, -3.995), Vector3(0.4, 0.48, 0.01), _m_color(Color(0.5, 0.35, 0.15)))
+	# Ampolleta pelada colgando del cable (la luz ya existe en casa.tscn).
+	_cilindro(k, Vector3(2.0, 2.92, -2.1), 0.006, 0.006, 0.12, _m_color(Color(0.05, 0.05, 0.05)), 3)
+	_cilindro(k, Vector3(2.0, 2.84, -2.1), 0.025, 0.025, 0.05, _m_color(Color(0.2, 0.2, 0.2)), 6)
+	_esfera(k, Vector3(2.0, 2.77, -2.1), 0.05, _m_color(Color(1.0, 0.95, 0.8), 2.0), Vector3(1, 1.2, 1))
+	# Paño de cocina colgando del horno y un matamoscas.
+	_caja(k, Vector3(3.17, piso + 0.6, -1.85), Vector3(0.01, 0.3, 0.18), _m_tri("hule", Color(0.9, 0.9, 0.95), Vector2(3, 3)))

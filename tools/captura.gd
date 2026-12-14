@@ -13,7 +13,12 @@ const VISTAS := {
 	"patio": [Vector3(0, 1.7, 12.5), Vector3(0, 1.4, 2)],
 	"aerea": [Vector3(22, 16, -34), Vector3(2, 0, -8)],
 	"cielo": [Vector3(0, 1.7, -13), Vector3(-30, 9, -60)],
+	"escenario": [Vector3(2.9, 1.9, 4.3), Vector3(-0.5, 1.2, 1.3)],
+	"publico": [Vector3(2.6, 1.5, 4.2), Vector3(-1.0, 1.0, 8.0)],
+	"fila": [Vector3(6.6, 1.6, -13.4), Vector3(4.5, 1.0, -11.2)],
 }
+
+const Asistente := preload("res://scripts/demo/asistente.gd")
 
 
 func _initialize() -> void:
@@ -22,6 +27,9 @@ func _initialize() -> void:
 
 func _argumentos() -> Dictionary:
 	var a := {"salida": "capturas/ahora", "horas": "noche,atardecer", "vistas": ",".join(VISTAS.keys())}
+	for arg in OS.get_cmdline_user_args():
+		if arg == "gente":
+			a["gente"] = true
 	for arg in OS.get_cmdline_user_args():
 		var partes := arg.split("=", true, 1)
 		if partes.size() == 2:
@@ -45,6 +53,9 @@ func _correr() -> void:
 		jugador.process_mode = Node.PROCESS_MODE_DISABLED
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+	if args.has("gente"):
+		_poner_gente(main)
+
 	var cam := Camera3D.new()
 	cam.fov = 70.0
 	cam.far = 300.0
@@ -66,3 +77,36 @@ func _correr() -> void:
 			img.save_png(ruta)
 			print("captura: ", ruta)
 	quit()
+
+
+## Público bailando, gente en la fila y la banda tocando (para revisar los NPCs).
+func _poner_gente(main: Node) -> void:
+	seed(7)
+	var lugares := [Vector3(-1.5, 0, 5.0), Vector3(0.5, 0, 5.4), Vector3(-0.4, 0, 6.8), Vector3(1.4, 0, 8.0),
+		Vector3(-2.6, 0, 7.4), Vector3(-1.2, 0, 9.0), Vector3(0.8, 0, 9.8), Vector3(-3.0, 0, 10.6)]
+	for p in lugares:
+		var a := Asistente.new()
+		a.position = p
+		a.bailando = true
+		a.mirar_a = Vector3(0, 0, 1.6)
+		a.rotation.y = PI
+		a.color_ropa = [Color(0.12, 0.12, 0.14), Color(0.45, 0.1, 0.12), Color(0.2, 0.28, 0.45), Color(0.35, 0.33, 0.3)][randi() % 4]
+		main.add_child(a)
+	for i in 3:
+		var a := Asistente.new()
+		a.position = [Vector3(4.75, 0, -10.7), Vector3(4.75, 0, -11.5), Vector3(4.75, 0, -12.3)][i]
+		a.rotation.y = 0.0
+		a.paciencia = 10.0
+		main.add_child(a)
+	var banda := [[Asistente.Instrumento.BATERIA, Vector3(-0.6, 0.4, 0.2), Asistente.Estilo.POLERON, 0.0],
+		[Asistente.Instrumento.GUITARRA, Vector3(0.2, 0.4, 2.0), Asistente.Estilo.METALERO, 0.0],
+		[Asistente.Instrumento.BAJO, Vector3(-1.75, 0.4, 1.65), Asistente.Estilo.PUNK, 0.35]]
+	for d in banda:
+		var b := Asistente.new()
+		b.instrumento = d[0]
+		b.estilo = d[2]
+		b.sin_interaccion = true
+		b.tocando = true
+		b.position = d[1]
+		b.rotation.y = d[3]
+		main.add_child(b)

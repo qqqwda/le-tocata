@@ -9,14 +9,16 @@ uniform vec3 color_cenit : source_color = vec3(0.02, 0.018, 0.05);
 uniform vec3 color_horizonte : source_color = vec3(0.16, 0.07, 0.14);
 uniform vec3 color_suelo : source_color = vec3(0.01, 0.008, 0.012);
 // Contaminación lumínica (sodio) pegada al horizonte.
-uniform vec3 color_ciudad : source_color = vec3(0.45, 0.2, 0.08);
+uniform vec3 color_ciudad : source_color = vec3(0.34, 0.15, 0.1);
 uniform float altura_ciudad = 10.0;
 
 group_uniforms Cordillera;
 uniform vec3 color_cerro : source_color = vec3(0.035, 0.03, 0.07);
 uniform vec3 color_cerro_lejano : source_color = vec3(0.07, 0.055, 0.11);
 uniform vec3 color_nieve : source_color = vec3(0.22, 0.22, 0.32);
-uniform float altura_cordillera = 1.7;
+uniform float altura_cordillera = 1.35;
+// Sobre esta altura (antes de escalar) las cumbres tienen nieve.
+uniform float linea_nieve = 0.15;
 uniform float pasos_silueta = 160.0; // escalones de la silueta (más bajo = más pixelado)
 
 group_uniforms Astros;
@@ -91,7 +93,8 @@ void sky() {
 		float t = clamp(d.y / max(alto_lejano, 0.001), 0.0, 1.0);
 		vec3 cerro = mix(color_cerro_lejano * 0.75, color_cerro_lejano, t);
 		// Nieve en las cumbres altas.
-		if (alto_lejano > 0.11 * altura_cordillera && d.y > alto_lejano - 0.022 - 0.01 * ruido1(azp * 80.0)) {
+		float nieve = (linea_nieve + 0.012 * (ruido1(azp * 90.0) - 0.5)) * altura_cordillera * frente;
+		if (d.y > nieve) {
 			cerro = color_nieve;
 		}
 		c = mix(c, cerro, 0.92);
