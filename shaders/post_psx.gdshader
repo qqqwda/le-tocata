@@ -13,6 +13,8 @@ uniform vec3 tinte : source_color = vec3(1.0);
 // Configuración del jugador (Config): no los toca ambiente.gd ni juego.gd.
 uniform float brillo : hint_range(0.5, 2.0) = 1.0;
 uniform float escala_grano : hint_range(0.0, 2.0) = 1.0;
+// Borrachera (borrachera.gd): visión doble y la imagen ondea un poco. 0 = sobrio.
+uniform float mareo : hint_range(0.0, 1.0) = 0.0;
 
 const float BAYER[16] = float[16](
 	0.0, 8.0, 2.0, 10.0,
@@ -26,6 +28,12 @@ float azar(vec2 p) {
 
 void fragment() {
 	vec3 c = texture(pantalla, SCREEN_UV).rgb;
+	if (mareo > 0.001) {
+		vec2 uv = SCREEN_UV;
+		uv.x += sin(uv.y * 5.0 + TIME * 1.1) * 0.005 * mareo;
+		vec2 off = vec2(0.016, 0.005) * mareo * (0.65 + 0.35 * sin(TIME * 0.6));
+		c = mix(texture(pantalla, uv).rgb, texture(pantalla, uv + off).rgb, 0.42 * min(mareo * 1.4, 1.0));
+	}
 
 	float luma = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(luma), c, saturacion);

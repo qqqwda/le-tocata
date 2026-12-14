@@ -18,6 +18,9 @@ const Calle := preload("res://scripts/demo/calle.gd")
 const AmbienteSonoro := preload("res://scripts/demo/ambiente_sonoro.gd")
 const SonidoMundo := preload("res://scripts/demo/sonido_mundo.gd")
 const Absurdos := preload("res://scripts/demo/absurdos.gd")
+const Atropello := preload("res://scripts/demo/atropello.gd")
+const Borrachera := preload("res://scripts/demo/borrachera.gd")
+const EscenasTocata := preload("res://scripts/demo/escenas_tocata.gd")
 const Pausa := preload("res://scripts/menu/pausa.gd")
 const Quiltro := preload("res://scripts/barrio/quiltro.gd")
 const SHADER_PSX := preload("res://shaders/psx.gdshader")
@@ -144,6 +147,9 @@ var recuerdos_casa: Dictionary = {}
 var sonidos: Node
 var sonido: Node  # sonido_mundo.gd: ambiente real, perros, autos, pasos y efectos
 var absurdos: Node
+var atropello: Node  # atropello.gd: si la micro o el auto pasan a llevar a Nico, vuela
+var borrachera: Node  # borrachera.gd: Nico se puede tomar las chelas del cooler
+var escenas: Node  # escenas_tocata.gd: la Cata del fotolog y la pareja del pasillo
 var pausa: CanvasLayer
 ## Partida a retomar (la deja el menú en Config.pendiente).
 var _retomar: Dictionary = {}
@@ -255,6 +261,15 @@ func _ready() -> void:
 	absurdos = Absurdos.new()
 	absurdos.juego = self
 	add_child(absurdos)
+	atropello = Atropello.new()
+	atropello.juego = self
+	add_child(atropello)
+	borrachera = Borrachera.new()
+	borrachera.juego = self
+	add_child(borrachera)
+	escenas = EscenasTocata.new()
+	escenas.juego = self
+	add_child(escenas)
 	if rapido:
 		hud.escala_tiempo = 0.04
 		hud.auto_elegir = 0
@@ -1155,7 +1170,7 @@ func _on_accion_libre() -> void:
 		"basura":
 			hud.aviso("Bótala en el tarro de la calle.")
 		"lata":
-			hud.aviso("Pásasela a quien te la pidió (o devuélvela al cooler).")
+			hud.aviso("Pásasela a quien te la pidió, devuélvela al cooler o tómatela tú (clic izquierdo).", 4.0)
 
 
 # ================================================================ llega la banda
@@ -1487,7 +1502,12 @@ func _actualizar_hud() -> void:
 
 func _actualizar_prompt() -> void:
 	var a = jugador.apuntado
-	hud.prompt(("[E] " + a.texto) if a != null and is_instance_valid(a) and _en_dialogo == 0 else "")
+	if a != null and is_instance_valid(a) and _en_dialogo == 0:
+		hud.prompt("[E] " + a.texto)
+	elif jugador.cargado and _carga_tipo == "lata" and _en_dialogo == 0 and not jugador.bloqueado:
+		hud.prompt("[Clic] Tomártela")
+	else:
+		hud.prompt("")
 
 
 func _proceso_tocata(delta: float) -> void:
@@ -1827,6 +1847,10 @@ func _hablar_vale() -> void:
 		return
 	vale.set_meta("hablo", true)
 	await _linea("Vale", "Hace cinco años que no venía. El patio está igual. Más chico, pero igual.", vale)
+	if borrachera.mareo() > 0.4:
+		await _linea("Vale", "...¿Estái curado, Nico? Tení los ojos chiquititos.", vale)
+		await _linea("Nico", "Es el humo de la máquina.")
+		await _linea("Vale", "No hay máquina de humo.", vale)
 	await _linea("Vale", "El Pato me escribió una carta esa semana. Decía que el tema nuevo no era pa mí.", vale)
 	await _linea("Vale", "Era pa ti. \"Patio de luz\". Por las tocatas. Por esta casa.", vale)
 	var opciones := ["Nunca lo terminó."]
@@ -2063,6 +2087,10 @@ func _final() -> void:
 	hud.limpiar_subtitulos()
 	await _esperar(2.0)
 	await _linea("Pato", "Te estaba esperando pa terminar el tema.")
+	if borrachera.tomadas >= 3:
+		await _linea("Pato", "¿Tomaste? Te dije que no se toma cuando hay cables enchufados.")
+		await _linea("Nico", "...Fueron unas pocas.")
+		await _linea("Pato", "Eso decía yo.")
 	if cuaderno:
 		await _linea("Nico", "Traje tu cuaderno. La última línea la escribí yo.")
 		await _linea("Pato", "...¿Y cómo termina?")

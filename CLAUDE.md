@@ -37,6 +37,17 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
 - **Tareas progresivas**: en la TARDE, `_etapa_tarde()` muestra una etapa a la vez (pan → patio → flyers → chelas). No hay que volver a listar todas las tareas juntas.
 - **Absurdos** (`scripts/demo/absurdos.gd`): son escenas cómicas. Kevin, el colado, se cuela en la fila, arranca, lo atropella la micro y sale volando; después vuelve con un parche. También hay sucesos al azar: stage dive, pogo sobre la mesa, zapatillas al cable y el curao cantando. Cada uno pasa una sola vez. El vuelo del Kevin es una cinemática (`_Cinematica` en `absurdos.gd`): franjas de cine (`hud.cine()`), cámara que lo persigue de cerca, luego se queda quieta y lo ve perderse hacia la cordillera, fuera del mapa, y termina en una estrellita con "ting" sintetizado. Para revisarla: `tools/captura_kevin.gd` (secuencia de fotos).
 
+- **Escenas de la tocata** (`scripts/demo/escenas_tocata.gd`):
+  - **La Cata del fotolog** llega en el primer set y saca fotos con flash. Si Nico se deja fotografiar, la foto (un `SubViewport`) muestra a Nico y al Pato detrás de él. Los dos son dobles que viven en la capa de render 20 (`CAPA_FOTO`), que la cámara del jugador no ve.
+  - **La pareja que pelea en el pasillo** aparece en el segundo set. Nico puede calmarlos (se van a bailar), darle la razón a la Fran (ella se va y el Bastián queda llorando) o pasarles una chela.
+- **Atropello** (`scripts/demo/atropello.gd`): si la micro o el auto del pasaje tocan a Nico andando, sale volando con la cámara girando y cae en la vereda en una pose ridícula. No corre con `juego.rapido` (la prueba).
+- **Borrachera** (`scripts/demo/borrachera.gd`): con una lata en la mano, clic izquierdo o Q (acción `beber`, creada en código) para tomársela, hasta 5. El efecto depende de `mareo()`:
+  - el uniform `mareo` del post hace la visión doble;
+  - `jugador.mareo` hace caminar chueco;
+  - la cámara se mece y aparece el hipo.
+
+  Se pasa con el tiempo y con el recuerdo. Cambia diálogos de la Vale y del Pato en el final.
+- Para revisar estas escenas sin jugar: `tools/captura_escenas.gd`.
 - `main.tscn` instancia: Ambiente, Casa, Patio, Barrio (`barrio.gd`), Detalles_Casa (`casa_chilena.gd`), Props, Iluminación, Jugador y Juego (`juego.gd`).
 - `scripts/demo/juego.gd` es el **director del demo**: fases, interactuables, fila, cobro, ruido, cortes de luz, la banda en el escenario, la vecina en la ventana, el recuerdo y los finales.
 - `scripts/demo/hud.gd` es la interfaz con estética de terminal verde. `hablar()` muestra una caja de diálogo y espera E o Espacio (en la prueba, `auto_avanzar`). `elegir()` ofrece opciones con las teclas 1 a 3. `decir()` pone subtítulos sueltos que no detienen el juego.

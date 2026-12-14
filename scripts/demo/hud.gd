@@ -377,6 +377,43 @@ func fundido(alfa: float, tiempo: float) -> void:
 	await tw.finished
 
 
+## Muestra una foto (la pantallita de una cámara digital) sobre la caja de diálogo.
+## Con tex = null la esconde. La fecha va en naranjo, como las cámaras de 2006.
+var _foto: Panel
+var _foto_img: TextureRect
+var _foto_fecha: Label
+
+func foto(tex: Texture2D, fecha := "14 07 2006") -> void:
+	if _foto == null:
+		_foto = Panel.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.1, 0.1, 0.11)
+		sb.border_color = Color(0.5, 0.5, 0.52)
+		sb.set_border_width_all(2)
+		_foto.add_theme_stylebox_override("panel", sb)
+		_foto.position = Vector2(196, 56)
+		_foto.size = Vector2(248, 188)
+		_foto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_raiz.add_child(_foto)
+		_foto_img = TextureRect.new()
+		_foto_img.position = Vector2(4, 4)
+		_foto_img.size = Vector2(240, 180)
+		_foto_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_foto_img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_foto.add_child(_foto_img)
+		_foto_fecha = Label.new()
+		_foto_fecha.position = Vector2(150, 162)
+		_foto_fecha.size = Vector2(90, 14)
+		_foto_fecha.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_foto_fecha.add_theme_font_size_override("font_size", 10)
+		_foto_fecha.add_theme_color_override("font_color", Color(1.0, 0.55, 0.15))
+		_foto.add_child(_foto_fecha)
+		UI.anclar(_foto)
+	_foto.visible = tex != null
+	_foto_img.texture = tex
+	_foto_fecha.text = fecha
+
+
 ## Franjas negras de cine arriba y abajo (cinemáticas cortas).
 var _franjas: Array[ColorRect] = []
 

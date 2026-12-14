@@ -21,7 +21,7 @@ Juego de terror psicológico en primera persona con estética PS1, hecho en **Go
 Descarga `LeTocata_demo_windows.zip` desde [Releases](../../releases), descomprime y abre `LeTocata.exe`.
 Como el ejecutable no está firmado, Windows puede mostrar "Windows protegió su PC": pulsa **Más información → Ejecutar de todas formas**.
 
-**Controles:** WASD caminar · Shift correr · Mouse mirar · E interactuar · E/Espacio avanzar diálogos · 1-3 elegir · Esc pausa.
+**Controles:** WASD caminar · Shift correr · Mouse mirar · E interactuar · Clic izquierdo tomarte una chela (si tienes una en la mano) · E/Espacio avanzar diálogos · 1-3 elegir · Esc pausa.
 
 ## Desde el código
 

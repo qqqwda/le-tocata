@@ -20,6 +20,9 @@ var cargado: Node3D = null
 ## Si lo que lleva es pesado, camina más lento.
 var carga_pesada := false
 
+## Borrachera (0..1, la maneja borrachera.gd): el camino se tuerce.
+var mareo := 0.0
+
 ## Se apretó E sin apuntar a nada (por ejemplo, para dejar lo que lleva en el suelo).
 signal accion_libre
 
@@ -61,6 +64,9 @@ func _physics_process(delta: float) -> void:
 	_actualizar_apuntado()
 	var entrada: Vector2 = Vector2.ZERO if bloqueado else Input.get_vector("mover_izquierda", "mover_derecha", "mover_adelante", "mover_atras")
 	var direccion: Vector3 = (transform.basis * Vector3(entrada.x, 0.0, entrada.y)).normalized()
+	if mareo > 0.0 and direccion != Vector3.ZERO:
+		var t := Time.get_ticks_msec() / 1000.0
+		direccion = direccion.rotated(Vector3.UP, (sin(t * 0.9) * 0.8 + sin(t * 2.3) * 0.4) * 0.45 * mareo)
 	var velocidad_objetivo: float = velocidad_correr if Input.is_action_pressed("correr") else velocidad_caminar
 	if cargado and carga_pesada:
 		velocidad_objetivo = velocidad_caminar * 0.75
