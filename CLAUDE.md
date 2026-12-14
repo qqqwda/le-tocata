@@ -48,6 +48,15 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
 - **Estabilidad (importante)**: el mundo **no** usa vertex snapping ni mapeo afín. Están apagados por defecto en `psx.gdshader`, `psx_mancha`, `psx_papel` y `psx_recorte`, porque hacían que el piso cambiara de forma y de color al caminar. Solo las personas (`psx_persona.gdshader` y los materiales de `asistente.gd`) tiemblan un poco, con `resolucion_snap` 180.
 - Las calcomanías del suelo van 2 cm sobre la cara superior (`_suelo_y` en `barrio.gd`). Nunca hay que poner dos superficies a menos de 1 cm, porque pelean (z-fighting). El dither de `psx_mancha` va en espacio de textura, no de pantalla.
 - El atlas de sombras tiene subdivisiones uniformes (`project.godot`) para que las sombras no cambien de nitidez al acercarse.
+- **Reglas anti-parpadeo** (el usuario lo pidió explícitamente; no romperlas):
+  - Sin SSAO: a 640x480 "flota" al moverse.
+  - Niebla volumétrica sin reproyección temporal, porque deja estelas.
+  - Sombras duras (`soft_shadow_filter_quality=0`).
+  - El snapping no corre en el pase de sombras (`!IN_SHADOW_PASS`).
+  - Las texturas usan `filter_nearest_mipmap_anisotropic`, con anisotropía 4x: el piso lejano no cambia de color al caminar.
+  - Las carcasas de lámparas y faroles no proyectan sombra (`cast_shadow` OFF), porque si no dibujan un rectángulo negro bajo su propia luz.
+  - Toda luz nueva cerca del jugador debe pensarse con esto en mente.
+  - Después de tocar luces, shaders o suelos, corre `tools/parpadeo.gd` y mira los `_diferencia.png`.
 
 - `shaders/psx.gdshader` es el shader base: vertex snapping y mapeo afín. Con `usar_tri` proyecta la textura en espacio de mundo según el eje dominante, sin necesitar UVs, así que cualquier caja queda con ladrillo o estuco al tamaño real; `escala_tri` indica las repeticiones por metro. En techos, `girar_tri_suelo` hace que tejas y zinc sigan la pendiente. `emision_textura` hace brillar el albedo (ventanas, letreros). Tiene además suciedad triplanar y líneas de tablas.
 - `shaders/psx_recorte.gdshader` maneja el alfa recortado de doble cara: rejas y mallas en modo mundo (`tope` es la altura del borde superior), y protecciones, rayados, letreros y caras en modo UV.

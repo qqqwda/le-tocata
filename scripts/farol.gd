@@ -58,6 +58,7 @@ func _reconstruir() -> void:
 	brazo.size = Vector3(0.06, 0.06, largo_brazo)
 	brazo.position = Vector3(0, altura - 0.05, -largo_brazo * 0.5)
 	brazo.material = MAT_POSTE
+	brazo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # si no, tapa su propia luz
 	add_child(brazo)
 
 	var carcasa := CSGBox3D.new()
@@ -65,6 +66,7 @@ func _reconstruir() -> void:
 	carcasa.size = Vector3(0.3, 0.12, 0.5)
 	carcasa.position = Vector3(0, altura - 0.08, -largo_brazo)
 	carcasa.material = MAT_POSTE
+	carcasa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # si no, tapa su propia luz
 	add_child(carcasa)
 
 	var foco := CSGBox3D.new()
@@ -72,6 +74,7 @@ func _reconstruir() -> void:
 	foco.size = Vector3(0.24, 0.03, 0.4)
 	foco.position = Vector3(0, altura - 0.155, -largo_brazo)
 	foco.material = material_foco
+	foco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # si no, tapa su propia luz
 	add_child(foco)
 
 	var luz := SpotLight3D.new()

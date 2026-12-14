@@ -9,6 +9,9 @@ const RECORRIDOS := {
 	"patio": [Vector3(-2.0, 1.6, 12.0), Vector3(-1.0, 1.6, 7.0), Vector3(-0.5, 0.3, 2.0)],
 	"calle": [Vector3(2.0, 1.6, -11.2), Vector3(8.0, 1.6, -11.2), Vector3(14.0, 0.2, -12.0)],
 	"pasillo": [Vector3(4.75, 1.6, -9.0), Vector3(4.75, 1.6, -4.0), Vector3(4.75, 0.3, 2.0)],
+	# Girar la cabeza en el patio, bajo las guirnaldas: aquí se notaban las sombras raras.
+	"giro_patio": [Vector3(0.5, 1.6, 8.0), Vector3(0.5, 1.6, 8.0), Vector3(-3.0, 0.8, 5.0), Vector3(0.12, 0, 0.0)],
+	"casa": [Vector3(0.3, 2.0, -5.6), Vector3(-1.0, 2.0, -6.6), Vector3(-1.6, 1.0, -9.6)],
 }
 const CUADROS := 40
 
@@ -33,6 +36,8 @@ func _correr() -> void:
 		juego.free()
 	root.add_child(main)
 	main.get_node("Ambiente").hora = hora
+	var post := (main.get_node("Ambiente/Post_Proceso/Filtro") as ColorRect).material as ShaderMaterial
+	post.set_shader_parameter("grano", 0.0)
 	main.get_node("Jugador").process_mode = Node.PROCESS_MODE_DISABLED
 	var cam := Camera3D.new()
 	cam.fov = 75.0
@@ -44,6 +49,7 @@ func _correr() -> void:
 		var hasta: Vector3 = r[1]
 		var mirar: Vector3 = r[2]
 		var paso := (hasta - desde).normalized() * 0.02
+		var giro: Vector3 = r[3] if r.size() > 3 else Vector3.ZERO
 		cam.look_at_from_position(desde, mirar)
 		for i in 30:
 			await process_frame
@@ -53,7 +59,7 @@ func _correr() -> void:
 		var h := 0
 		var medias: Array[float] = []
 		for f in CUADROS:
-			cam.look_at_from_position(desde + paso * f, mirar + paso * f)
+			cam.look_at_from_position(desde + paso * f, mirar + paso * f + giro * f)
 			await process_frame
 			await process_frame
 			var img := root.get_texture().get_image()

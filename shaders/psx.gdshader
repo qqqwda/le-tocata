@@ -5,14 +5,14 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_d
 
 group_uniforms Color;
 uniform vec4 color_base : source_color = vec4(1.0);
-uniform sampler2D textura : source_color, filter_nearest, repeat_enable, hint_default_white;
+uniform sampler2D textura : source_color, filter_nearest_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform vec2 escala_uv = vec2(1.0, 1.0);
 
 group_uniforms Textura_Mundo;
 // Textura pixel art proyectada por el eje dominante de la normal (sin depender de UVs):
 // así cualquier caja queda texturizada con el tamaño real (ladrillo, estuco, teja...).
 uniform bool usar_tri = false;
-uniform sampler2D textura_tri : source_color, filter_nearest_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D textura_tri : source_color, filter_nearest_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform vec2 escala_tri = vec2(1.0, 1.0); // repeticiones por metro (horizontal, vertical)
 uniform vec2 desfase_tri = vec2(0.0, 0.0);
 // Rota 90° el mapeo en superficies horizontales (para que las tejas sigan la pendiente).
@@ -20,7 +20,7 @@ uniform bool girar_tri_suelo = false;
 
 group_uniforms Suciedad;
 // Textura de ruido proyectada en espacio de mundo (no depende de las UV de los CSG).
-uniform sampler2D textura_mundo : filter_nearest_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D textura_mundo : filter_nearest_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform float escala_mundo = 0.5; // repeticiones por metro
 uniform float intensidad_mundo : hint_range(0.0, 1.0) = 0.0;
 // Suciedad extra cerca del suelo (manchas de humedad / barro en la base de los muros).
@@ -58,7 +58,7 @@ void vertex() {
 	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	// PROJECTION_MATRIX[3][3] == 1 en proyección ortográfica (pasada de sombra de la luz
 	// direccional): ahí no se snapea, o las sombras tiemblan al mover la cámara.
-	if (usar_vertex_snap && clip.w > 0.0 && PROJECTION_MATRIX[3][3] < 0.5) {
+	if (usar_vertex_snap && !IN_SHADOW_PASS && clip.w > 0.0 && PROJECTION_MATRIX[3][3] < 0.5) {
 		vec2 grilla = vec2(resolucion_snap * VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, resolucion_snap);
 		vec3 ndc = clip.xyz / clip.w;
 		ndc.xy = round(ndc.xy * grilla) / grilla;

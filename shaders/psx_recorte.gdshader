@@ -7,7 +7,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_lambert, specular_disabled;
 
-uniform sampler2D textura : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D textura : source_color, filter_nearest_mipmap_anisotropic, repeat_enable;
 uniform vec4 color_base : source_color = vec4(1.0);
 uniform bool mapeo_mundo = true;
 uniform vec2 escala = vec2(1.0, 0.5556); // repeticiones por metro (1 m x 1.8 m)
