@@ -29,6 +29,14 @@ var fov := 75.0
 var sensibilidad := 1.0
 var invertir_y := false
 
+# ---------------------------------------------------------------- audio (0..1, lineal)
+const BUSES := ["Musica", "Ambiente", "Efectos", "Voces"]
+var vol_general := 0.85
+var vol_musica := 0.8
+var vol_ambiente := 0.8
+var vol_efectos := 0.9
+var vol_voces := 0.7
+
 # ---------------------------------------------------------------- partidas
 ## Partida que hay que retomar al cargar main.tscn ({} = partida nueva).
 var pendiente: Dictionary = {}
@@ -38,6 +46,7 @@ var slot := 1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_crear_buses()
 	cargar()
 	aplicar()
 	get_tree().node_added.connect(_al_agregar)
@@ -60,7 +69,7 @@ func guardar() -> void:
 
 func _claves() -> Array[String]:
 	return ["pantalla_completa", "tamano", "escala", "vsync", "limite_fps", "sombras", "niebla", "brillo", "grano",
-		"fov", "sensibilidad", "invertir_y"]
+		"fov", "sensibilidad", "invertir_y", "vol_general", "vol_musica", "vol_ambiente", "vol_efectos", "vol_voces"]
 
 
 ## Aplica todo y avisa (la escena actual ajusta cámara, niebla y post-proceso).
@@ -90,6 +99,7 @@ func aplicar() -> void:
 	var vp := get_viewport()
 	vp.positional_shadow_atlas_size = [0, 2048, 4096][clampi(sombras, 0, 2)]
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][clampi(sombras, 0, 2)], true)
+	_aplicar_audio()
 	_aplicar_escena()
 	cambio.emit()
 
@@ -178,3 +188,37 @@ func primer_slot_libre() -> int:
 		if info_partida(s).is_empty():
 			return s
 	return 0
+
+
+# ---------------------------------------------------------------- audio
+
+## Buses de audio (todos van al Master). Los reproductores eligen el suyo con `bus = "..."`.
+func _crear_buses() -> void:
+	for nombre in BUSES:
+		if AudioServer.get_bus_index(nombre) >= 0:
+			continue
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, nombre)
+		AudioServer.set_bus_send(i, "Master")
+
+
+func _aplicar_audio() -> void:
+	var valores := {"Master": vol_general, "Musica": vol_musica, "Ambiente": vol_ambiente,
+		"Efectos": vol_efectos, "Voces": vol_voces}
+	for nombre in valores:
+		var i := AudioServer.get_bus_index(nombre)
+		if i < 0:
+			continue
+		var v: float = valores[nombre]
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+		AudioServer.set_bus_mute(i, v <= 0.001)
+
+
+## Bus que le toca a un sonido según su nombre de archivo.
+static func bus_para(nombre: String) -> String:
+	if nombre.begins_with("amb_") or nombre in ["lluvia", "viento_cables"]:
+		return "Ambiente"
+	if nombre.begins_with("jauria") or nombre.begins_with("cables_") or nombre.begins_with("patio_de_luz") or nombre == "radio_cocina":
+		return "Musica"
+	return "Efectos"

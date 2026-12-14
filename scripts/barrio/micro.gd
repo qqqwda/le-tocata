@@ -20,6 +20,10 @@ var _andando := false
 var _vel_actual := 0.0
 var _focos: SpotLight3D
 var _jugador: Node3D
+# Sonido (solo dentro del juego; el menú es mudo): motor en loop, frenos de aire y bocina.
+var _motor: AudioStreamPlayer3D
+var _frenando := false
+var _t_parada := 0.0
 
 
 func _ready() -> void:
@@ -28,6 +32,45 @@ func _ready() -> void:
 	_estacionar()
 	if not Engine.is_editor_hint():
 		_jugador = get_tree().current_scene.get_node_or_null("Jugador") if get_tree().current_scene else null
+		if get_tree().current_scene and get_tree().current_scene.get_node_or_null("Juego"):
+			_armar_sonido()
+
+
+func _armar_sonido() -> void:
+	var ruta := "res://audio/sfx/micro_motor.ogg"
+	if not ResourceLoader.exists(ruta):
+		return
+	var s: AudioStream = load(ruta)
+	if s is AudioStreamOggVorbis:
+		s = s.duplicate()
+		s.loop = true
+	_motor = AudioStreamPlayer3D.new()
+	_motor.stream = s
+	_motor.bus = "Efectos"
+	_motor.unit_size = 7.0
+	_motor.max_distance = 140.0
+	_motor.volume_db = 0.0
+	_motor.position = Vector3(LARGO * 0.35, 1.0, 0)
+	add_child(_motor)
+
+
+func _sonar(nombre: String, volumen := 0.0) -> void:
+	var ruta := "res://audio/sfx/%s.ogg" % nombre
+	if not ResourceLoader.exists(ruta):
+		return
+	var r := AudioStreamPlayer3D.new()
+	var s: AudioStream = load(ruta)
+	if s is AudioStreamOggVorbis and s.loop:
+		s = s.duplicate()
+		s.loop = false
+	r.stream = s
+	r.bus = "Efectos"
+	r.unit_size = 8.0
+	r.volume_db = volumen
+	r.position = Vector3(LARGO * 0.4, 1.2, 0)
+	add_child(r)
+	r.finished.connect(r.queue_free)
+	r.play()
 
 
 func _mat(c: Color, tex: Texture2D = null, emision := 0.0) -> ShaderMaterial:
@@ -123,6 +166,8 @@ func _armar() -> void:
 
 func _estacionar() -> void:
 	_andando = false
+	if _motor:
+		_motor.stop()
 	visible = false
 	position = Vector3(desde_x - 20.0, 0, carril_z)
 	_espera = randf_range(espera_min, espera_max) if not Engine.is_editor_hint() else 0.0
@@ -140,6 +185,8 @@ func _physics_process(delta: float) -> void:
 			visible = true
 			_andando = true
 			_vel_actual = velocidad
+			if _motor:
+				_motor.play(randf() * 3.0)
 		return
 	var objetivo := velocidad
 	if _jugador and is_instance_valid(_jugador):
@@ -147,6 +194,17 @@ func _physics_process(delta: float) -> void:
 		var adelante := rel.x * _dir
 		if adelante > LARGO * 0.5 and adelante < LARGO * 0.5 + 5.0 and absf(rel.z) < 2.2:
 			objetivo = 0.0
+	if _motor:
+		if objetivo <= 0.0 and _vel_actual > 3.0 and not _frenando:
+			_frenando = true
+			_sonar("micro_frenos", 2.0)
+		elif objetivo > 0.0:
+			_frenando = false
+		_t_parada = _t_parada + delta if _vel_actual < 0.3 else 0.0
+		if _t_parada > 2.0:
+			_t_parada = -2.5
+			_sonar("bocina_micro", 4.0)
+		_motor.pitch_scale = 0.8 + 0.35 * _vel_actual / velocidad
 	_vel_actual = move_toward(_vel_actual, objetivo, delta * (6.0 if objetivo < _vel_actual else 2.5))
 	position.x += _dir * _vel_actual * delta
 	if (_dir > 0.0 and position.x > hasta_x) or (_dir < 0.0 and position.x < desde_x):

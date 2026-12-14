@@ -11,7 +11,7 @@ const Juego := preload("res://scripts/demo/juego.gd")
 const PUBLICO: Array[Vector3] = [
 	Vector3(-2.4, 0, 4.6), Vector3(-1.4, 0, 4.9), Vector3(-0.3, 0, 4.4), Vector3(0.8, 0, 4.8), Vector3(1.9, 0, 4.5),
 	Vector3(-3.0, 0, 5.9), Vector3(-1.9, 0, 6.1), Vector3(-0.7, 0, 5.7), Vector3(0.5, 0, 6.2), Vector3(1.6, 0, 5.9),
-	Vector3(2.8, 0, 6.4), Vector3(-2.5, 0, 7.4), Vector3(-0.2, 0, 7.6), Vector3(1.2, 0, 7.3), Vector3(3.2, 0, 8.6),
+	Vector3(2.9, 0, 5.3), Vector3(-2.5, 0, 7.4), Vector3(-0.2, 0, 7.6), Vector3(1.2, 0, 7.3), Vector3(3.2, 0, 8.6),
 	Vector3(-3.8, 0, 8.9),
 ]
 

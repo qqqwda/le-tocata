@@ -16,6 +16,7 @@ const Hud := preload("res://scripts/demo/hud.gd")
 const Lluvia := preload("res://scripts/props/lluvia.gd")
 const Calle := preload("res://scripts/demo/calle.gd")
 const AmbienteSonoro := preload("res://scripts/demo/ambiente_sonoro.gd")
+const SonidoMundo := preload("res://scripts/demo/sonido_mundo.gd")
 const Absurdos := preload("res://scripts/demo/absurdos.gd")
 const Pausa := preload("res://scripts/menu/pausa.gd")
 const Quiltro := preload("res://scripts/barrio/quiltro.gd")
@@ -141,6 +142,7 @@ var cuaderno := false
 var recuerdos_casa: Dictionary = {}
 ## Lo raro de la noche (ver _proceso_raro).
 var sonidos: Node
+var sonido: Node  # sonido_mundo.gd: ambiente real, perros, autos, pasos y efectos
 var absurdos: Node
 var pausa: CanvasLayer
 ## Partida a retomar (la deja el menú en Config.pendiente).
@@ -238,6 +240,12 @@ func _ready() -> void:
 	add_child(hud)
 	sonidos = AmbienteSonoro.new()
 	add_child(sonidos)
+	sonido = SonidoMundo.new()
+	sonido.jugador = jugador
+	sonido.ambiente = ambiente
+	sonido.barrio = main.get_node_or_null("Barrio")
+	sonido.juego = self
+	add_child(sonido)
 	pausa = Pausa.new()
 	add_child(pausa)
 	var cfg := get_node_or_null("/root/Config")
@@ -993,6 +1001,7 @@ func _on_basura(i: int) -> void:
 	b.queue_free()
 	inter.erase("basura_%d" % i)
 	basura_recogida += 1
+	sonido.efecto("bolsa_basura", null, -8.0)
 	hud.aviso("Basura recogida (%d/%d)" % [basura_recogida, BASURA.size()])
 	if basura_recogida >= BASURA.size():
 		hud.decir("Nico", "Listo. Ahora la bolsa al tarro de la calle.")
@@ -1005,6 +1014,7 @@ func _on_tarro() -> void:
 		v.queue_free()
 		_carga_tipo = ""
 		basura_botada = true
+		sonido.efecto("tarro_basura", jugador.global_position + Vector3(0, 0.8, 0), -2.0)
 		hud.aviso("Bolsa botada.")
 		_revisar_tarde()
 	else:
@@ -1039,6 +1049,7 @@ func _on_poste(i: int) -> void:
 		_terminar_dialogo()
 	flyers_en_mano -= 1
 	flyers_pegados += 1
+	sonido.efecto("bolsa_basura", null, -16.0, 1.5)  # el papel contra el poste
 	_flyer_pegado(i)
 	hud.aviso("Flyer pegado (%d/5)" % mini(flyers_pegados, 5))
 	if flyers_pegados >= 5:
@@ -1052,6 +1063,7 @@ func _on_poste(i: int) -> void:
 
 func _on_cooler() -> void:
 	if jugador.cargado and _carga_tipo in ["pack", "hielo"]:
+		sonido.efecto("latas_chocan" if _carga_tipo == "pack" else "bolsa_basura", COOLER + Vector3(0, 0.5, 0), -3.0)
 		var v: Node3D = jugador.soltar(main, COOLER + Vector3(0, 0.5, 0))
 		v.queue_free()
 		if _carga_tipo == "pack":
@@ -1075,6 +1087,7 @@ func _on_cooler() -> void:
 		chelas += 1
 		return
 	if fase in [Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2] and chelas > 0 and not jugador.cargado:
+		sonido.efecto("latas_chocan", COOLER + Vector3(0, 0.5, 0), -9.0, 1.1)
 		chelas -= 1
 		var lata := _visual_carga("lata")
 		main.add_child(lata)
@@ -1102,6 +1115,10 @@ func _tomar(i: StaticBody3D, tipo: String) -> void:
 	main.add_child(v)
 	i.queue_free()
 	jugador.tomar(v, tipo in ["pack", "bombo", "ampli", "basura", "silla"])
+	match tipo:
+		"silla": sonido.efecto("silla_plastico", null, -10.0, 1.1)
+		"pack": sonido.efecto("latas_chocan", null, -10.0)
+		"basura", "hielo": sonido.efecto("bolsa_basura", null, -10.0)
 	_carga_tipo = tipo
 
 
@@ -1122,6 +1139,7 @@ func _on_accion_libre() -> void:
 			jugador.soltar(main, Vector3(p.x, 0.0, p.z), jugador.rotation.y + PI)
 			_carga_tipo = ""
 			sillas_puestas += 1
+			sonido.efecto("silla_plastico", Vector3(p.x, 0.3, p.z), -2.0)
 			hud.aviso("Silla puesta (%d/6)" % sillas_puestas)
 			_revisar_tarde()
 		"bombo", "ampli", "estuche":
@@ -1336,7 +1354,11 @@ func _empezar_cena() -> void:
 	hud.decir("", "Más tarde. Cayó la noche.")
 	_crear_sombras()
 	_guardar("noche", "Noche 1 · La once (21:00)")
-	sonidos.reproducir("amb_noche", -12.0, true, 3.0)
+	# El ambiente de noche sintetizado solo si faltan las grabaciones reales.
+	if not sonido.hay("amb_grillos_noche"):
+		sonidos.reproducir("amb_noche", -12.0, true, 3.0)
+	sonido.efecto("tetera", Vector3(3.3, 1.4, -1.5), -6.0, 1.0, 2.5)
+	get_tree().create_timer(4.0).timeout.connect(func(): sonido.efecto("tazas", Vector3(1.6, 1.2, -3.0), -6.0, 1.0, 2.0))
 	# La radio de la pieza del fondo toca, muy bajito, el tema del Pato. Nadie la prendió.
 	sonidos.reproducir_en("radio_cocina", Vector3(-1.75, 0.9, -3.2), -8.0, true, 2.0, 2.0)
 	if not alargador_nuevo:
@@ -1375,6 +1397,8 @@ func _once() -> void:
 # ================================================================ la tocata
 
 func _on_porton() -> void:
+	sonido.efecto("porton_metal", porton.global_position + Vector3(0, 1.0, 0), 0.0, 1.0, 5.0)
+	sonido.multitud(0.5)
 	porton.queue_free()
 	porton = null
 	fase = Fase.TOCATA
@@ -1656,6 +1680,7 @@ func _entregar_chela(a: Node3D) -> void:
 	var v: Node3D = jugador.soltar(main, a.global_position)
 	v.queue_free()
 	_carga_tipo = ""
+	sonido.efecto("lata_abre", a.global_position + Vector3(0, 1.2, 0), -2.0, 1.0, 2.0)
 	pedidos.erase(a)
 	a.marca(false)
 	a.con_chela = true
@@ -1704,6 +1729,8 @@ func _reclamo() -> void:
 
 
 func _cortar_luz() -> void:
+	sonido.efecto("chispa_electrica", Vector3(3.76, 1.7, -1.2), 0.0, 1.0, 4.0)
+	sonido.efecto("corte_luz", Vector3(3.76, 1.7, -1.2), 0.0, 1.0, 5.0)
 	luz = false
 	tablero.activo = true
 	_aplicar_luces(false, false)
@@ -1862,6 +1889,8 @@ func _on_perro() -> void:
 func _llegan_pacos() -> void:
 	if fase not in [Fase.TOCATA, Fase.TOCATA2, Fase.ENTRETIEMPO]:
 		return
+	sonido.efecto("sirena_carabineros", Vector3(30.0, 1.0, -14.5), -2.0, 1.0, 18.0)
+	sonido.efecto("radio_estatica", LLEGADA + Vector3(0, 1.3, 0), -4.0, 1.0, 3.0)
 	var p := _persona(Asistente.Estilo.CARABINERO, "Carabinero", LLEGADA, 0.0, false)
 	p.interactuable.texto = "Hablar con el carabinero"
 	p.interactuable.usado.connect(_on_pacos.bind(p))
@@ -1936,6 +1965,8 @@ func _aparece_flyer() -> void:
 
 func _recuerdo() -> void:
 	fase = Fase.RECUERDO
+	sonido.activo(false, 3.0)
+	sonido.multitud(0.0)
 	flyer.queue_free()
 	if jugador.cargado:
 		jugador.soltar(main, jugador.punto_al_frente()).queue_free()
@@ -1993,6 +2024,7 @@ func _recuerdo() -> void:
 		_lluvia_visual = null
 
 	ambiente.restaurar_post()
+	sonido.activo(true, 4.0)
 	fase = Fase.FINAL
 	_aplicar_luces(false, true)
 	# Final: el tema del Pato. Con el cuaderno, completo; sin él, lento y sin final.

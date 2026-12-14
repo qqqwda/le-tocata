@@ -77,6 +77,12 @@ static func cargar(nombre: String) -> AudioStream:
 		return _cache[nombre]
 	var ruta := CARPETA + nombre + ".wav"
 	var s: AudioStream = null
+	# Las grabaciones reales (audio/sfx/*.ogg) tienen prioridad sobre lo sintetizado.
+	var ogg := "res://audio/sfx/" + nombre + ".ogg"
+	if ResourceLoader.exists(ogg):
+		s = load(ogg) as AudioStream
+		_cache[nombre] = s
+		return s
 	if ResourceLoader.exists(ruta):
 		s = load(ruta) as AudioStream
 	if s == null and FileAccess.file_exists(ruta):
@@ -89,6 +95,12 @@ static func cargar(nombre: String) -> AudioStream:
 
 ## Devuelve el stream con o sin loop (los WAV de loop traen el punto en el archivo).
 static func con_loop(s: AudioStream, en_loop: bool) -> AudioStream:
+	if s is AudioStreamOggVorbis:
+		if (s as AudioStreamOggVorbis).loop == en_loop:
+			return s
+		var o := s.duplicate() as AudioStreamOggVorbis
+		o.loop = en_loop
+		return o
 	var w := s as AudioStreamWAV
 	if w == null:
 		return s
@@ -113,6 +125,7 @@ func _ready() -> void:
 	else:
 		_reproductor = AudioStreamPlayer.new()
 	add_child(_reproductor)
+	_reproductor.bus = "Ambiente" if modo == Modo.LLUVIA else "Musica"
 	_reproductor.volume_db = volumen_db
 	_reproductor.pitch_scale = maxf(velocidad, 0.01)
 	_reproductor.finished.connect(_al_terminar)

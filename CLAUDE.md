@@ -48,6 +48,20 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
   - los objetos con lore están en `COSAS_CASA` (`juego.gd`)
 - `scripts/demo/asistente.gd` define a las **personas**: cuerpo articulado, caras pixeladas, estilos (METALERO, PUNK, EMO, POLERON, NORMAL, VECINA, ABUELA, VENDEDOR, CARABINERO), mitad mujeres, y animaciones (caminar, esperar, bailar, tocar, enojo). `juego.gd` depende de esta interfaz, así que no hay que romperla: la señal `llego`, `ir_a()`, `caminando()` y las propiedades `bailando`, `especial`, `paciencia`, `velocidad`, `altura`, `color_*`, `interactuable`, `mirar_a`, `instrumento`, `tocando`, `sin_interaccion`, `solo_busto`, `enojada`, `nombre`, `mujer`, `cara`, `sentado`, `hablando`, `con_chela`, `pose`, `mirar_jugador` y `marca()`.
 - **Extensión del barrio**: las casas originales llegan a |x| ≈ 56. `_barrio_ampliado()` agrega lo demás: calles transversales en x = ±75, otra cuadra hasta ±110, la **plaza Los Aromos** (x -110..-78, z -10..15: juegos, multicancha, bancas, palmera y pokemones en `calle.gd`), una animita en la esquina y una avenida con blocks en x = ±112..135. Va al final de `_reconstruir` para no cambiar la secuencia aleatoria del barrio original. La vereda y la calle de `patio.tscn` llegan hasta x = ±70, y desde ahí siguen las tiras de `_calles_ampliadas` (borde con borde, sin solaparse).
+- **Sonido**:
+  - **Grabaciones** (`audio/sfx/*.ogg`): son reales, CC0 o de dominio público, y su origen está en `audio/sfx/LICENCIAS.md`. Los originales están en `audio/fuentes_crudas/` (ignorada por git). **No se agregan sonidos sin licencia CC0 o de dominio público verificada**, y cada uno se anota en LICENCIAS.md.
+  - **`scripts/demo/sonido_mundo.gd`** (`juego.sonido`):
+    - camas de ambiente según la hora (pájaros, grillos, ciudad lejana);
+    - perros que ladran desde los quiltros;
+    - un auto que cruza el pasaje, frena ante el jugador y toca la bocina;
+    - autos lejanos;
+    - pasos según la zona (`_suelo()`);
+    - `efecto(nombre, pos)` para sonidos sueltos; elige al azar entre las variantes `_1.._N`;
+    - `multitud()` y `activo(false)`, que se usa durante el recuerdo.
+  - **`micro.gd`**: suena (motor, frenos, bocina) solo si la escena tiene un nodo Juego, así que **el menú es mudo**.
+  - **`Sintetizador.cargar()`**: busca primero `audio/sfx/<nombre>.ogg` y después los WAV sintetizados de `audio/canciones/`.
+  - **Voces de diálogo** (`scripts/demo/voces.gd`): blips sintetizados a lo Undertale, con un perfil por personaje.
+  - **Buses**: `Musica`, `Ambiente`, `Efectos` y `Voces`, creados por Config, cada uno con su volumen en Configuración.
 - **Guiños del 2006**: las pintadas (`pintadas()` en `texturas.py`: "NO + LUCRO", pingüinos, Tronic y Gufi, "PATO VIVE", el fin de las micros amarillas) y las líneas de `CONVERSAS`/`calle.gd` (fotolog, tomas, Transantiago, pokemones). Las bandas reales solo se nombran en diálogos y rayados, nunca como marca comercial.
 - `scripts/barrio.gd` (`@tool`) **genera la villa por código** a partir de una semilla: lotes (villa, continua, frente, botillería, almacén, sitio), calles, postes, cables, faroles, paradero, micro, quiltros y blocks. Los constructores (`_caja`, `_quad`, `_m_tri`, `_m_recorte`, `_ventana`, `_auto`, `_quiltro`...) se reutilizan.
 - `scripts/props/casa_chilena.gd` **hereda de `barrio.gd`** y agrega los detalles de nuestra casa: fachada con SE VENDE, pasillo, patio (parrón, tendedero, lavadero), casas vecinas, cocina y polillas.

@@ -21,6 +21,7 @@ extends Node
 
 const Sintetizador := preload("res://scripts/demo/sintetizador.gd")
 const SILENCIO_DB := -60.0
+const ConfigScript := preload("res://scripts/config.gd")
 
 var _reproductores := {}  # nombre -> AudioStreamPlayer o AudioStreamPlayer3D
 var _tweens := {}
@@ -89,6 +90,7 @@ func _reproducir(nombre: String, posicion: Variant, volumen_db: float, en_loop: 
 	else:
 		r = AudioStreamPlayer.new()
 	r.stream = Sintetizador.con_loop(s, en_loop)
+	r.bus = ConfigScript.bus_para(nombre)
 	r.set_meta("volumen", volumen_db)
 	r.volume_db = SILENCIO_DB if fundido > 0.0 else volumen_db
 	r.autoplay = true  # si todavía no estamos en el árbol, empieza al entrar

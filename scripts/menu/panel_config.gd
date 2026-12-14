@@ -12,9 +12,16 @@ var _primero: Control
 func _ready() -> void:
 	theme = UI.tema()
 	var c := get_node("/root/Config")
+	# Con desplazamiento: video, audio y controles no caben en 480 líneas.
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(390, 396)
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 4)
-	add_child(caja)
+	caja.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(caja)
 	caja.add_child(UI.etiqueta("CONFIGURACIÓN", 13, UI.VERDE))
 	caja.add_child(UI.etiqueta("Video", 10, UI.GRIS))
 	_primero = _opcion(caja, "Pantalla completa", ["No", "Sí"], 1 if c.pantalla_completa else 0,
@@ -27,6 +34,12 @@ func _ready() -> void:
 	_opcion(caja, "Niebla volumétrica", ["No", "Sí"], 1 if c.niebla else 0, func(i): c.niebla = i == 1)
 	_deslizador(caja, "Brillo", 0.6, 1.6, c.brillo, func(v): c.brillo = v)
 	_deslizador(caja, "Grano de película", 0.0, 2.0, c.grano, func(v): c.grano = v)
+	caja.add_child(UI.etiqueta("Audio", 10, UI.GRIS))
+	_deslizador(caja, "Volumen general", 0.0, 1.0, c.vol_general, func(v): c.vol_general = v)
+	_deslizador(caja, "Música", 0.0, 1.0, c.vol_musica, func(v): c.vol_musica = v)
+	_deslizador(caja, "Ambiente", 0.0, 1.0, c.vol_ambiente, func(v): c.vol_ambiente = v)
+	_deslizador(caja, "Efectos", 0.0, 1.0, c.vol_efectos, func(v): c.vol_efectos = v)
+	_deslizador(caja, "Voces de diálogo", 0.0, 1.0, c.vol_voces, func(v): c.vol_voces = v)
 	caja.add_child(UI.etiqueta("Controles", 10, UI.GRIS))
 	_deslizador(caja, "Campo de visión", 60.0, 95.0, c.fov, func(v): c.fov = v)
 	_deslizador(caja, "Sensibilidad del mouse", 0.3, 2.5, c.sensibilidad, func(v): c.sensibilidad = v)

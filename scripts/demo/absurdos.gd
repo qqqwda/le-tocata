@@ -123,10 +123,19 @@ func _en_la_calle(a: Node3D) -> void:
 	# Que el jugador lo vea sí o sí: se le gira la cabeza hacia el Kevin.
 	_mirar(a.global_position + Vector3(-3.0, 1.0, 0))
 	var choque_x := a.global_position.x - 5.2
+	var son: Node = juego.get("sonido")
+	if son:
+		son.loop_en("micro_motor", m, 2.0, 8.0)
+		son.efecto("bocina_micro", m.global_position + Vector3(4, 1.5, 0), 4.0, 1.0, 10.0)
+		get_tree().create_timer(0.9 * maxf(_k(), 0.2)).timeout.connect(
+			func(): son.efecto("frenazo", Vector3(choque_x, 0.5, -13.4), 2.0, 1.0, 10.0))
 	var tw := create_tween()
 	tw.tween_property(m, "position:x", choque_x, 1.6 * maxf(_k(), 0.2))
 	await tw.finished
 	_vuela(a)
+	if son:
+		son.efecto("golpe_seco", a.global_position + Vector3(0, 1, 0), 4.0, 1.0, 8.0)
+		son.efecto("micro_frenos", m.global_position + Vector3(0, 1, 0), 0.0, 1.0, 8.0)
 	juego.hud.destello()
 	var tw2 := create_tween()
 	tw2.tween_property(m, "position:x", choque_x + 6.0, 0.8 * maxf(_k(), 0.2)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -151,6 +160,11 @@ func _vuela(a: Node3D) -> void:
 	tw.tween_property(a, "rotation", Vector3(TAU * 3.0, TAU * 2.0, TAU * 1.5), dur)
 	juego.hud.decir("Kevin", "¡¡AAAAAAAAAAAAAAAAAAAAAH!!")
 	await tw.finished
+	var son: Node = juego.get("sonido")
+	if son:
+		# Cae lejos, en algún techo de enfrente: zinc y un perro que se asusta.
+		son.efecto("porton_metal", fin + Vector3(0, 3.0, 0), 2.0, 0.8, 10.0)
+		get_tree().create_timer(0.6).timeout.connect(func(): son.efecto("perro_ladra", fin + Vector3(2, 0.5, -3), 0.0, 1.1, 8.0))
 	if is_instance_valid(a):
 		a.visible = false
 	juego.hud.decir("", "...")

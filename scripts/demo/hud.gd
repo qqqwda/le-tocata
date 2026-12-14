@@ -16,6 +16,7 @@ const GRIS := Color(0.55, 0.58, 0.55)
 
 ## Multiplica la duración de las líneas (la prueba automática lo baja).
 const UI := preload("res://scripts/menu/estilo_ui.gd")
+const Voces := preload("res://scripts/demo/voces.gd")
 
 var escala_tiempo := 1.0
 ## Si es >= 0, las elecciones se responden solas con esa opción (prueba automática).
@@ -54,6 +55,11 @@ var _en_linea := false
 var _escribiendo := false
 var _t_linea := 0.0
 var _dur_linea := 0.0
+# Voz a lo Undertale: un blip por cada tantas letras que aparecen.
+var _voz: AudioStreamPlayer
+var _voz_perfil: Array = []
+var _voz_letras := 0
+var _voz_contador := 0
 
 
 func _ready() -> void:
@@ -234,6 +240,7 @@ func _duracion(texto: String) -> float:
 
 ## Muestra una línea en la caja y espera a que el jugador avance (E o Espacio).
 func hablar(quien: String, texto: String, _duracion_ignorada := -1.0) -> void:
+	_preparar_voz(quien)
 	_mostrar_caja(true)
 	_caja_opciones.text = ""
 	_caja_quien.text = quien if quien != "" else ""
@@ -337,6 +344,7 @@ func _process(delta: float) -> void:
 	if _escribiendo:
 		_t_linea += delta
 		_caja_texto.visible_ratio = minf(1.0, _t_linea / _dur_linea)
+		_sonar_voz()
 		if _caja_texto.visible_ratio >= 1.0:
 			_escribiendo = false
 	# Subtítulos sueltos (se esconden mientras hay caja de diálogo).
@@ -367,3 +375,36 @@ func cartel(t: String) -> void:
 	_cartel.text = t
 	if t != "":
 		_negro.color.a = maxf(_negro.color.a, 0.85)
+
+
+# ---------------------------------------------------------------- voces
+
+func _preparar_voz(quien: String) -> void:
+	if _voz == null:
+		_voz = AudioStreamPlayer.new()
+		_voz.bus = "Voces" if AudioServer.get_bus_index("Voces") >= 0 else "Master"
+		_voz.volume_db = -14.0
+		_voz.max_polyphony = 2
+		add_child(_voz)
+	_voz.stream = Voces.blip(quien)
+	_voz_perfil = Voces.perfil(quien)
+	_voz_letras = 0
+	_voz_contador = 0
+
+
+func _sonar_voz() -> void:
+	if _voz == null or auto_avanzar:
+		return
+	var visibles := _caja_texto.visible_characters
+	if visibles < 0:
+		visibles = _caja_texto.get_total_character_count()
+	var texto := _caja_texto.text
+	while _voz_letras < visibles and _voz_letras < texto.length():
+		var c := texto[_voz_letras]
+		_voz_letras += 1
+		if c == " " or c in ".,;:!?¡¿-—…\"'()":
+			continue
+		_voz_contador += 1
+		if _voz_contador % int(_voz_perfil[4]) == 0:
+			_voz.pitch_scale = 1.0 + randf_range(-_voz_perfil[3], _voz_perfil[3])
+			_voz.play()
