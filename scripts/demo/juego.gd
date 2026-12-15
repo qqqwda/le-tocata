@@ -305,6 +305,8 @@ func _armar() -> void:
 	match str(_retomar.get("punto", "")):
 		"noche":
 			_retomar_noche()
+		"tocata":
+			_atajo_tocata()
 		"tarde":
 			_retomar_tarde()
 		_:
@@ -2436,8 +2438,8 @@ const CLAVES_PARTIDA := ["plata", "alargador_nuevo", "cuaderno", "vecina_amiga",
 
 func _guardar(punto: String, lugar: String) -> void:
 	var cfg := get_node_or_null("/root/Config")
-	if cfg == null or rapido:
-		return
+	if cfg == null or rapido or _retomar.get("punto", "") == "tocata":
+		return  # el atajo de la tocata no pisa las partidas guardadas
 	var d := {"punto": punto, "lugar": lugar}
 	for k in CLAVES_PARTIDA:
 		d[k] = get(k)
@@ -2483,6 +2485,31 @@ func _retomar_tarde() -> void:
 	hud.fundido(1.0, 0.0)
 	hud.fundido(0.0, 1.5)
 	hud.aviso("Noche 1 · La tarde", 3.0)
+
+
+## Atajo para probar (tocata.bat): la tarde, la once y todas las misiones opcionales hechas,
+## y la tocata empieza al tiro con Nico en el patio. No guarda partida.
+func _atajo_tocata() -> void:
+	_retomar["alargador_nuevo"] = true
+	_retomar["cuaderno"] = true
+	_retomar["vecina_amiga"] = true
+	_retomar["hablo_con_carmen"] = true
+	_retomar["vio_caja_pato"] = true
+	_retomar["vio_oveja"] = true
+	_retomar["bolsillo"] = ["alargador nuevo", "cuaderno del Pato"]
+	_retomar_noche()
+	for c in ["caja_cables", "caja_pato"]:
+		if inter.has(c):
+			inter[c].texto = "Caja de cables" if c == "caja_cables" else "Caja del Pato"
+	# La once ya pasó: la abuela se fue a su pieza.
+	abuela.position = Vector3(2.3, 0.47, -6.45)
+	abuela.rotation.y = 0.0
+	abuela.mirar_jugador = false
+	abuela.interactuable.texto = "Abuela"
+	hud.limpiar_subtitulos()
+	_on_porton()
+	jugador.global_position = Vector3(0.0, 0.1, 6.0)
+	jugador.rotation.y = 0.0  # mirando al escenario
 
 
 func _retomar_noche() -> void:
