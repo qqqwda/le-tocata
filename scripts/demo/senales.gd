@@ -120,6 +120,8 @@ func _objetivos() -> Array:
 					r.append([g.DON_LUCHO + Vector3(0, 1.4, 0), "DON LUCHO (CHELAS)"])
 				else:
 					_cargables(r, ["pack", "hielo"])
+	elif g.fase in [F.TOCATA, F.TOCATA2] and g.ruido >= 72.0 and g.volumen_alto and lleva == "":
+		return [[g.ampli.global_position + Vector3(0, 0.3, 0), "AMPLI · BAJAR VOLUMEN"]]
 	elif g.fase == F.BANDA:
 		if lleva in ["bombo", "ampli", "estuche"]:
 			return [[g.ESCENARIO + Vector3(0, 0.3, 0), "ESCENARIO"]]

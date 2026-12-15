@@ -36,6 +36,11 @@ var _stats: Label
 var _caja_stats: Panel
 var _ruido: ProgressBar
 var _ruido_txt: Label
+var _relleno_ruido: StyleBoxFlat
+var _alerta: Label
+var _alerta_sub: Label
+var _nivel_ruido := 0
+var _t_alerta := 0.0
 var _negro: ColorRect
 var _blanco: ColorRect
 var _cartel: Label
@@ -105,11 +110,19 @@ func _ready() -> void:
 	var fondo := StyleBoxFlat.new()
 	fondo.bg_color = Color(0, 0, 0, 0.7)
 	var relleno := StyleBoxFlat.new()
-	relleno.bg_color = Color(0.9, 0.25, 0.2)
+	relleno.bg_color = Color(0.45, 0.85, 0.4)
+	_relleno_ruido = relleno
 	_ruido.add_theme_stylebox_override("background", fondo)
 	_ruido.add_theme_stylebox_override("fill", relleno)
 	_raiz.add_child(_ruido)
 	UI.anclar(_ruido)
+	# Alerta grande de ruido (arriba al centro), con las marcas de reclamos.
+	_alerta = _label(Vector2(170, 52), Vector2(300, 20), HORIZONTAL_ALIGNMENT_CENTER, 14, Color(1.0, 0.35, 0.25))
+	_alerta.add_theme_constant_override("outline_size", 4)
+	_alerta.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_alerta_sub = _label(Vector2(90, 72), Vector2(460, 14), HORIZONTAL_ALIGNMENT_CENTER, 10, Color(1.0, 0.85, 0.6))
+	_alerta_sub.add_theme_constant_override("outline_size", 3)
+	_alerta_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	mostrar_stats(false)
 	_caja_stats.visible = false
 
@@ -232,6 +245,20 @@ func stats(plata: String, hora: String, ruido: float, extra := "") -> void:
 	_ruido.value = ruido
 
 
+## Señal de ruido, por niveles: 0 tranquilo (verde), 1 ojo (amarillo), 2 peligro (rojo que
+## pulsa y cartel "BAJA EL VOLUMEN"), 3 a punto de reclamo. reclamos = cuántos van (de 3).
+func alerta_ruido(nivel: int, reclamos: int, volumen_alto: bool) -> void:
+	_nivel_ruido = nivel
+	_ruido_txt.text = "RUIDO" if reclamos == 0 else "RECLAMOS %d/3" % reclamos
+	_relleno_ruido.bg_color = [Color(0.45, 0.85, 0.4), Color(0.95, 0.8, 0.25), Color(0.95, 0.3, 0.2), Color(1.0, 0.15, 0.1)][clampi(nivel, 0, 3)]
+	if nivel >= 2 and volumen_alto:
+		_alerta.text = "¡MUCHO RUIDO!" if nivel == 2 else "¡LA VECINA VA A RECLAMAR!"
+		_alerta_sub.text = "Baja el volumen en el ampli del escenario [E]  ·  al 3er reclamo se acaba"
+	else:
+		_alerta.text = ""
+		_alerta_sub.text = ""
+
+
 func aviso(t: String, dur := 2.5) -> void:
 	_aviso.text = t
 	_aviso_t = dur
@@ -349,6 +376,12 @@ func limpiar_subtitulos() -> void:
 
 
 func _process(delta: float) -> void:
+	# La alerta de ruido pulsa (más rápido mientras más cerca del reclamo).
+	_t_alerta += delta * (4.0 if _nivel_ruido >= 3 else 2.5)
+	var pulso := 0.55 + 0.45 * absf(sin(_t_alerta * PI * 0.5))
+	if _alerta:
+		_alerta.modulate.a = pulso
+		_ruido.modulate = Color(1, 1, 1, pulso if _nivel_ruido >= 2 else 1.0)
 	if _aviso_t > 0.0:
 		_aviso_t -= delta
 		if _aviso_t <= 0.0:

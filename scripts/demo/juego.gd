@@ -1602,6 +1602,7 @@ func _proceso_tocata(delta: float) -> void:
 	else:
 		ruido -= 5.0 * delta / _k
 	ruido = clampf(ruido, 0.0, 100.0)
+	_senal_ruido()
 	if ruido >= 100.0:
 		_reclamo()
 
@@ -1643,6 +1644,7 @@ func _pedido_vencido(a) -> void:
 func _proceso_entretiempo(delta: float) -> void:
 	_proceso_pedidos(delta)
 	ruido = maxf(0.0, ruido - 6.0 * delta / _k)
+	_senal_ruido()
 	for a in adentro:
 		if is_instance_valid(a):
 			a.bailando = false
@@ -1747,10 +1749,47 @@ func _on_ampli() -> void:
 
 
 func _set_volumen(alto: bool) -> void:
+	if not alto and volumen_alto and _alerta_ruido > 0:
+		hud.aviso("Volumen bajo: el ruido va bajando.", 3.0)
 	volumen_alto = alto
 	_t_bajo = 0.0
 	banda.volumen_db = 0.0 if alto else -14.0
 	ampli.texto = "Bajar el volumen" if alto else "Subir el volumen"
+
+
+## Señales que escalan antes del reclamo, para que se note sin mirar la barra:
+## 55 se prende la luz donde la vecina y ladra un perro; 72 alguien te avisa y la vecina se
+## asoma (y el ampli queda marcado); 88 la vecina golpea la pandereta. Al bajar de 40 se apaga.
+var _alerta_ruido := 0
+
+func _senal_ruido() -> void:
+	var nivel := 0
+	if ruido >= 88.0:
+		nivel = 3
+	elif ruido >= 72.0:
+		nivel = 2
+	elif ruido >= 55.0:
+		nivel = 1
+	hud.alerta_ruido(nivel, reclamos, volumen_alto)
+	if nivel > _alerta_ruido and volumen_alto:
+		_alerta_ruido = nivel
+		var pandereta := _luz_vecina.global_position + Vector3(-2.0, -3.0, 0)
+		match nivel:
+			1:
+				_luz_vecina.visible = true
+				sonido.efecto("perro_ladra", pandereta + Vector3(1, 0, 2), -2.0, 1.1, 8.0)
+				hud.decir("", "Se prendió la luz donde la vecina.")
+			2:
+				_vecina_ventana.visible = true
+				hud.decir(["Feña", "Público"][randi() % 2], "¡Nico, bájale al ampli! ¡La vecina se asomó!")
+			3:
+				sonido.efecto("golpe_seco", pandereta, 2.0, 0.9, 8.0)
+				get_tree().create_timer(0.5).timeout.connect(func(): sonido.efecto("golpe_seco", pandereta, 2.0, 0.85, 8.0))
+				hud.decir("Señora Carmen", "¡¡CABROS!!", 1.8)
+	elif ruido < 40.0 and _alerta_ruido > 0:
+		_alerta_ruido = 0
+		_luz_vecina.visible = false
+		_vecina_ventana.visible = false
 
 
 func _reclamo() -> void:
@@ -1774,6 +1813,8 @@ func _reclamo() -> void:
 				get_tree().create_timer(25.0 * maxf(_k, 0.2)).timeout.connect(_llegan_pacos)
 		_:
 			_perder()
+	if reclamos < 3:
+		hud.aviso("Reclamo %d de 3. Al tercero se acaba la tocata: baja el volumen en el ampli (E)." % reclamos, 6.0)
 
 
 func _cortar_luz() -> void:

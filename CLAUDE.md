@@ -48,6 +48,14 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
 
   Se pasa con el tiempo y con el recuerdo. Cambia diálogos de la Vale y del Pato en el final.
 - Para revisar estas escenas sin jugar: `tools/captura_escenas.gd`.
+- **Señales de ruido** (`_senal_ruido()` en `juego.gd` y `hud.alerta_ruido()`):
+  - escalan antes del reclamo, en 55, 72 y 88;
+  - la barra va de verde a amarillo y a rojo, y pulsa;
+  - con ruido alto aparecen arriba el cartel "¡MUCHO RUIDO!" y la flecha sobre el ampli;
+  - la vecina prende la luz, se asoma y golpea la pandereta;
+  - la barra cuenta "RECLAMOS n/3", y al tercero se pierde.
+
+  Para revisarlas: `tools/captura_ruido.gd`.
 - **Señales de tarea** (`scripts/demo/senales.gd`): flechas verdes que se ven a través de los muros sobre lo que hay que tomar y donde dejarlo, según la etapa de la tarde (`_etapa_tarde()`), la BANDA y lo que Nico lleva (`_carga_tipo`). Un destino único lleva rótulo con nombre y metros. Los cargables están en el grupo `cargables` con el meta `tipo`. Si agregas una tarea nueva, agrega su regla en `_objetivos()`. Para revisarlas: `tools/captura_senales.gd`.
 - `main.tscn` instancia: Ambiente, Casa, Patio, Barrio (`barrio.gd`), Detalles_Casa (`casa_chilena.gd`), Props, Iluminación, Jugador y Juego (`juego.gd`).
 - `scripts/demo/juego.gd` es el **director del demo**: fases, interactuables, fila, cobro, ruido, cortes de luz, la banda en el escenario, la vecina en la ventana, el recuerdo y los finales.
