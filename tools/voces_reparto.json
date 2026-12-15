@@ -1,0 +1,21 @@
+{
+ "_nota": "Voces de ElevenLabs por personaje (español chileno). Pega el voice_id de cada voz (ver `buscar` y `mis_voces`). Los personajes sin entrada usan _hombre, _mujer o _niño. Ajustes opcionales por voz: estabilidad (0-1, más bajo = más expresivo), parecido, estilo, velocidad (0.7-1.2).",
+ "modelo": "eleven_multilingual_v2",
+ "codigo_idioma": "",
+ "formato": "mp3_44100_64",
+ "ajustes": {"estabilidad": 0.45, "parecido": 0.8, "estilo": 0.25, "velocidad": 1.0},
+ "voces": {
+  "Nico": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre joven, 22 años, cansado, habla bajo"},
+  "Abuela": {"id": "PEGAR_VOICE_ID", "_perfil": "mujer mayor, cálida, lenta", "velocidad": 0.9},
+  "Pato": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre joven, suave, el recuerdo", "estabilidad": 0.6},
+  "Vale": {"id": "PEGAR_VOICE_ID", "_perfil": "mujer joven, tranquila"},
+  "Feña": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre joven, entusiasta, gritón"},
+  "Kevin": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre joven, rápido, flaite", "velocidad": 1.1, "estabilidad": 0.3},
+  "Señora Carmen": {"id": "PEGAR_VOICE_ID", "_perfil": "mujer mayor, enojada"},
+  "Don Lucho": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre mayor, botillero, ronco"},
+  "Don Tito": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre mayor, panadero amable"},
+  "_hombre": {"id": "PEGAR_VOICE_ID", "_perfil": "voz de relleno para hombres sin voz propia"},
+  "_mujer": {"id": "PEGAR_VOICE_ID", "_perfil": "voz de relleno para mujeres sin voz propia"},
+  "_niño": {"id": "PEGAR_VOICE_ID", "_perfil": "cabro chico"}
+ }
+}

@@ -278,6 +278,7 @@ func _duracion(texto: String) -> float:
 ## Muestra una línea en la caja y espera a que el jugador avance (E o Espacio).
 func hablar(quien: String, texto: String, _duracion_ignorada := -1.0) -> void:
 	_preparar_voz(quien)
+	_con_grabacion = _decir_grabado(quien, texto)
 	_mostrar_caja(true)
 	_caja_opciones.text = ""
 	_caja_quien.text = quien if quien != "" else ""
@@ -312,6 +313,9 @@ func _terminar_linea() -> void:
 		return
 	_en_linea = false
 	_escribiendo = false
+	if _con_grabacion and _grabada:
+		_grabada.stop()
+	_con_grabacion = false
 	if _eligiendo == 0:
 		_mostrar_caja(false)
 	linea_terminada.emit()
@@ -401,6 +405,8 @@ func _process(delta: float) -> void:
 	if _sub_t <= 0.0 and not _cola.is_empty():
 		var l: Array = _cola.pop_front()
 		_subtitulo.text = ("%s: %s" % [l[0], l[1]]) if l[0] != "" else ("[ %s ]" % l[1])
+		if not _en_linea:
+			_decir_grabado(l[0], l[1])
 		_sub_t = l[2] * escala_tiempo
 
 
@@ -482,6 +488,27 @@ func cartel(t: String) -> void:
 
 # ---------------------------------------------------------------- voces
 
+## Voces grabadas (tools/voces_elevenlabs.py): audio/voces/<md5("Quién|texto")[:12]>.mp3.
+## Si la línea no tiene grabación, suenan los blips.
+var _grabada: AudioStreamPlayer
+var _con_grabacion := false
+
+func _decir_grabado(quien: String, texto: String) -> bool:
+	if quien == "" or auto_avanzar:
+		return false
+	var ruta := "res://audio/voces/%s.mp3" % ("%s|%s" % [quien, texto]).md5_text().substr(0, 12)
+	if not ResourceLoader.exists(ruta):
+		return false
+	if _grabada == null:
+		_grabada = AudioStreamPlayer.new()
+		_grabada.bus = "Voces" if AudioServer.get_bus_index("Voces") >= 0 else "Master"
+		_grabada.volume_db = -2.0
+		add_child(_grabada)
+	_grabada.stream = load(ruta)
+	_grabada.play()
+	return true
+
+
 func _preparar_voz(quien: String) -> void:
 	if _voz == null:
 		_voz = AudioStreamPlayer.new()
@@ -496,7 +523,7 @@ func _preparar_voz(quien: String) -> void:
 
 
 func _sonar_voz() -> void:
-	if _voz == null or auto_avanzar:
+	if _voz == null or auto_avanzar or _con_grabacion:
 		return
 	var visibles := _caja_texto.visible_characters
 	if visibles < 0:
