@@ -60,6 +60,8 @@ var enojada := false
 var sentado := false
 ## Mientras habla: mueve la boca y gesticula.
 var hablando := false
+## Conversando con Nico: si iba caminando se detiene, se gira hacia él y retoma la ruta al terminar.
+var en_conversa := false
 ## Tiene una lata de chela en la mano.
 var con_chela := false
 ## Pose de espera: -1 al azar, 0 relajado, 1 bolsillos, 2 brazos cruzados, 3 tomando.
@@ -731,7 +733,13 @@ func _process(delta: float) -> void:
 		if escena:
 			_jugador = escena.get_node_or_null("Jugador")
 	_obj.clear()
-	if not _ruta.is_empty():
+	if en_conversa and _jugador:
+		var dj := _jugador.global_position - global_position
+		if Vector2(dj.x, dj.z).length() > 0.2:
+			rotation.y = lerp_angle(rotation.y, atan2(dj.x, dj.z), minf(1.0, delta * 8.0))
+	if en_conversa and not _ruta.is_empty():
+		_pose_quieto(delta)
+	elif not _ruta.is_empty():
 		var d := _ruta[0] - position
 		d.y = 0.0
 		var largo := d.length()
@@ -981,7 +989,7 @@ func _pose_tocar() -> void:
 
 func _cara_y_mirada(delta: float) -> void:
 	# Gira la cabeza hacia el jugador si está cerca y al frente.
-	if mirar_jugador and _jugador and not bailando and not tocando and not caminando():
+	if mirar_jugador and _jugador and not bailando and not tocando and (en_conversa or not caminando()):
 		var local := to_local(_jugador.global_position)
 		var dist := Vector2(local.x, local.z).length()
 		if dist < 4.0:

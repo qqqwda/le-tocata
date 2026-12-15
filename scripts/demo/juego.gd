@@ -206,6 +206,7 @@ var _figura: Node3D
 var _puede_reiniciar := false
 var _carga_tipo := ""
 var _en_dialogo := 0
+var _conversadores: Array[Node3D] = []
 var _prox_pedido := 60.0
 var _evento_rata := false
 var _evento_perro := false
@@ -561,16 +562,34 @@ func _crear_personajes() -> void:
 ## Esconde los equipos de la Jauría (llegan en la micro) y mueve la basura que tapa la bodega.
 func _preparar_escenario() -> void:
 	for n in ["Bateria", "Amplificador_1", "Guitarra"]:
-		var nodo := main.get_node_or_null("Props/Escenario_Banda/" + n)
-		if nodo:
-			nodo.visible = false
+		_mostrar_con_colision(main.get_node_or_null("Props/Escenario_Banda/" + n), false)
 	var bolsas := main.get_node_or_null("Props/Detalles/Bolsas_Basura")
 	if bolsas:
 		bolsas.position = Vector3(4.6, 0, 14.3)
 	# Las sillas se sacan de la bodega.
-	var sillas := main.get_node_or_null("Props/Detalles/Sillas")
-	if sillas:
-		sillas.visible = false
+	_mostrar_con_colision(main.get_node_or_null("Props/Detalles/Sillas"), false)
+
+
+## Esconde o muestra un prop junto con su colisión: un prop escondido no puede quedar como
+## bloque invisible en el patio.
+func _mostrar_con_colision(nodo: Node, si: bool) -> void:
+	if nodo == null:
+		return
+	(nodo as Node3D).visible = si
+	for c in nodo.find_children("*", "CollisionShape3D", true, false):
+		(c as CollisionShape3D).set_deferred("disabled", not si)
+	if nodo is CollisionShape3D:
+		(nodo as CollisionShape3D).set_deferred("disabled", not si)
+	# Los props CSG (sillas, equipos) chocan con use_collision.
+	var csgs := nodo.find_children("*", "CSGShape3D", true, false)
+	if nodo is CSGShape3D:
+		csgs.append(nodo)
+	for c in csgs:
+		var csg := c as CSGShape3D
+		if not csg.has_meta("chocaba"):
+			csg.set_meta("chocaba", csg.use_collision)
+		if csg.get_meta("chocaba"):
+			csg.use_collision = si
 
 
 func _recolectar_luces() -> void:
@@ -607,20 +626,41 @@ func _empezar_dialogo(npc: Node3D = null) -> void:
 	jugador.bloqueado = true
 	if npc:
 		npc.mirar_hacia(jugador.global_position)
+		_detener_para_conversar(npc)
 
 
 func _terminar_dialogo() -> void:
 	_en_dialogo = maxi(0, _en_dialogo - 1)
+	if _en_dialogo == 0:
+		_soltar_conversadores()
 	if _en_dialogo == 0 and fase not in [Fase.RECUERDO, Fase.TERMINADO, Fase.INTRO]:
 		jugador.bloqueado = false
+
+
+## Quien conversa con Nico se detiene (aunque vaya caminando) y lo mira hasta que termina el diálogo.
+func _detener_para_conversar(npc: Node3D) -> void:
+	if is_instance_valid(npc) and "en_conversa" in npc:
+		npc.en_conversa = true
+		if not npc in _conversadores:
+			_conversadores.append(npc)
+
+
+func _soltar_conversadores() -> void:
+	for n in _conversadores:
+		if is_instance_valid(n):
+			n.en_conversa = false
+	_conversadores.clear()
 
 
 func _linea(quien: String, texto: String, npc: Node3D = null, dur := -1.0) -> void:
 	if npc and is_instance_valid(npc):
 		npc.hablando = true
+		_detener_para_conversar(npc)
 	await hud.hablar(quien, texto, dur)
 	if npc and is_instance_valid(npc):
 		npc.hablando = false
+	if _en_dialogo == 0:
+		_soltar_conversadores()
 
 
 func _elegir(opciones: Array) -> int:
@@ -1268,9 +1308,7 @@ func _micro_de_la_banda() -> Node3D:
 
 func _entregar_equipo(tipo: String) -> void:
 	var nodos := {"bombo": "Bateria", "ampli": "Amplificador_1", "estuche": "Guitarra"}
-	var n := main.get_node_or_null("Props/Escenario_Banda/" + str(nodos.get(tipo, "")))
-	if n:
-		n.visible = true
+	_mostrar_con_colision(main.get_node_or_null("Props/Escenario_Banda/" + str(nodos.get(tipo, ""))), true)
 	equipos += 1
 	hud.aviso("Equipo en el escenario (%d/3)" % equipos)
 	if equipos == 1:
@@ -1622,8 +1660,12 @@ func _proceso_tocata(delta: float) -> void:
 	# Ruido y volumen.
 	_volumen_forzado = maxf(0.0, _volumen_forzado - delta)
 	var musica: bool = banda.sonando
+	# Mientras Nico conversa o revisa algo (diálogo u opciones abiertas), el ruido no sube:
+	# no se puede bajar el volumen con una caja de diálogo en pantalla.
+	var ocupado: bool = _en_dialogo > 0 or hud.en_dialogo()
 	if musica and volumen_alto:
-		ruido += 2.4 * _tolerancia * delta / _k
+		if not ocupado:
+			ruido += 2.4 * _tolerancia * delta / _k
 	elif musica:
 		ruido -= 7.0 * delta / _k
 		_t_bajo += delta
