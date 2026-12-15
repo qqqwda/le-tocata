@@ -25,41 +25,41 @@ const GENTE := {
 
 const _POKE_TARDE := [
 	[["Pokemona", "¿Tení fotolog? Agrégame. Yo te firmo de vuelta, palabra."], ["Nico", "No tengo."], ["Pokemona", "...¿Y cómo existís?"]],
-	[["Pokemón", "Estamos ensayando el perreo pa la fiesta del sábado. No mires."]],
-	[["Pokemona", "Ayer estuvimos en el Portal. Nos echaron. Igual fue bacán."]],
+	[["Pokemón", "Estamos ensayando el perreo pa la fiesta del sábado. No mirís, weón."]],
+	[["Pokemona", "Ayer fuimos al Portal. Nos echaron los guardias culiaos. Igual fue bacán."]],
 ]
 const _POKE_NOCHE := [
-	[["Pokemona", "Se escucha tu tocata hasta acá. Igual es medio fome sin reggaetón."], ["Pokemón", "El de la batería es mino, eso sí."]],
-	[["Pokemona", "Oye... hace rato pasó un cabro chico pa tu casa. Solo. Con un polerón como de los noventa."], ["Pokemón", "Le hablamos y no se dio vuelta. Medio flaite."]],
-	[["Pokemón", "La animita de la esquina tiene las velas prendidas. Nunca nadie las prende."]],
+	[["Pokemona", "Se escucha tu tocata hasta acá. Igual es como fome sin reggaetón, po."], ["Pokemón", "El de la batería es mino, eso sí."]],
+	[["Pokemona", "Oye... hace rato pasó un cabro chico pa tu casa. Solo. Con un polerón como de los noventa."], ["Pokemón", "Le hablamos y ni se dio vuelta. Medio flaite el cabro."]],
+	[["Pokemón", "La animita de la esquina tiene las velas prendidas. Y nunca nadie las prende."]],
 ]
 
 ## Conversaciones: cada visita usa la siguiente; la última se repite.
 const TARDE := {
 	"pokemon_1": _POKE_TARDE,
 	"sopaipillero": [
-		[["Sopaipillero", "¡Sopaipillas, sopaipillas calentitas! ¿Con pebre o con mostaza, joven?"], ["Nico", "Ahora no, gracias. Ando con la tocata."], ["Sopaipillero", "¿La tocata? Paso a venderles a la salida entonces. A las doce todos tienen hambre."]],
+		[["Sopaipillero", "¡Sopaipillas, sopaipillas calentitas! ¿Con pebre o con mostaza, joven?"], ["Nico", "Ahora no, gracias. Ando a full con la tocata."], ["Sopaipillero", "¿La tocata? Paso a venderles a la salida entonces. A las doce todos andan con hambre, po."]],
 		[["Sopaipillero", "Llevo veinte años en esta esquina. Conocí a su abuelo, oiga. Me compraba de a seis."]],
 		[["Sopaipillero", "Los cabros del liceo de la esquina estuvieron en toma un mes. Me compraban sopaipillas por la reja. Buen negocio, la revolución."]],
 		[["Sopaipillero", "Si llueve me voy. El aceite y el agua no se llevan."]],
 	],
 	"cuidador": [
-		[["Cuidador", "¡Ahí, ahí, ahí! ¡Dele, dele no más! ...Ah, si no anda en auto. Perdón, joven, es la costumbre."], ["Cuidador", "¿Esos cabros con la batería son suyos? Se bajaron de la micro con todo. Valientes."]],
+		[["Cuidador", "¡Ahí, ahí, ahí! ¡Dele, dele no más! ...Ah, si no anda en auto. Perdón, joven, es la costumbre."], ["Cuidador", "¿Esos cabros con la batería son suyos? Se bajaron de la micro con todo. Bien choros."]],
 		[["Cuidador", "Aquí no se pierde ni un espejo mientras yo esté. Bueno, a veces sí. Pero menos."]],
 	],
 	"senora_paradero": [
-		[["Señora", "¿Usted sabe si pasa la micro amarilla? Llevo media hora."], ["Señora", "Dicen que el otro año las cambian todas. Por unas verdes, con tarjeta. Yo no me voy a aprender eso."], ["Nico", "Pasa cada veinte minutos, más o menos."], ["Señora", "Más o menos. Así es todo en este país, mijo."]],
+		[["Señora", "¿Usted sabe si pasa la micro amarilla? Llevo media hora, mijo."], ["Señora", "Dicen que el otro año las cambian todas. Por unas verdes, con tarjeta. Yo no me voy a aprender esa lesera."], ["Nico", "Pasa cada veinte minutos, más o menos."], ["Señora", "Más o menos. Así es todo en este país, mijo."]],
 		[["Señora", "Voy donde mi hija, a Maipú. Me llevo la bolsa con los porotos que le gustan al nieto."]],
 	],
 	"cabro_1": [
-		[["Cabro", "¿Qué onda, compadre? ¿Hay tocata hoy?"], ["Nico", "A las diez. Una luca."], ["Cabra", "¿Una luca? ¿Y si llevamos chela?"], ["Nico", "Una luca igual."], ["Cabro", "Ya, ya. Ahí nos vemos, loco."]],
-		[["Cabra", "Mi hermano chico dice que la otra vez vio la tocata desde el techo. Le pegaron un reto."]],
-		[["Cabra", "¿Y qué bandas tocan? ¿No viene Tronic? ...Ya, era broma. Bueno, no tanto."], ["Cabro", "Ella tiene el disco de Gufi rayado de tanto ponerlo."]],
-		[["Cabro", "¿Tení un cigarro? ...Ya, no importa."]],
+		[["Cabro", "¿Qué onda, weón? ¿Hay tocata hoy?"], ["Nico", "A las diez. Una luca."], ["Cabra", "¿Una luca? ¿Y si llevamos chela, po?"], ["Nico", "Una luca igual."], ["Cabro", "Ya, ya. Ahí nos vemos, weón."]],
+		[["Cabra", "Mi hermano chico dice que la otra vez vio la tocata desde el techo. Le sacaron la cresta."]],
+		[["Cabra", "¿Y qué bandas tocan? ¿No viene Tronic? ...Ya, era talla. Bueno, no tanto."], ["Cabro", "Esta weona tiene el disco de Gufi rayado de tanto ponerlo."]],
+		[["Cabro", "¿Tení un pucho? ...Ya, filo."]],
 	],
 	"curao": [
-		[["Don Enrique", "Nicolasito... ¿te acordai de mí? Yo te enseñé a andar en bicicleta. En esta misma vereda."], ["Nico", "Hola, don Enrique."], ["Don Enrique", "Tu abuela es una santa. Una santa, te digo."]],
-		[["Don Enrique", "Esta casa la levantaron a pulso. Ladrillo por ladrillo. Ahora van a poner edificios. Edificios, Nicolasito."]],
+		[["Don Enrique", "Nicolasito... ¿te acordai de mí? Yo te enseñé a andar en bicicleta. En esta misma vereda."], ["Nico", "Wena, don Enrique."], ["Don Enrique", "Tu abuela es una santa. Una santa, te digo."]],
+		[["Don Enrique", "Pucha... esta casa la levantaron a pulso. Ladrillo por ladrillo. Ahora van a poner edificios. Edificios, Nicolasito."]],
 		[["Don Enrique", "...zzz..."]],
 	],
 	"nina_pelota": [
@@ -81,8 +81,8 @@ const NOCHE := {
 		[["Señora", "..."]],
 	],
 	"cabro_1": [
-		[["Cabro", "¡Wena la tocata, loco! Salimos a tomar aire no más."], ["Cabra", "¿Viste la oveja de los flyers? Está en todos los postes. Hasta en los que no pegaste."]],
-		[["Cabra", "Oye, ¿quién es el de la ventana de arriba de tu casa? Nos estaba mirando."], ["Nico", "Arriba no hay nadie. Mi abuela duerme abajo."], ["Cabra", "...Ah. Ya. Debe haber sido el reflejo."]],
+		[["Cabro", "¡Wena la tocata, weón! Salimos a tomar aire no más."], ["Cabra", "¿Cachaste la oveja de los flyers? Está en todos los postes. Hasta en los que no pegaste."]],
+		[["Cabra", "Oye weón, ¿quién es el de la ventana de arriba de tu casa? Nos estaba mirando."], ["Nico", "Arriba no hay nadie. Mi abuela duerme abajo."], ["Cabra", "...Ah. Ya. Debe haber sido el reflejo."]],
 	],
 	"curao": [
 		[["Don Enrique", "¡Nicolasito! Buena la batería. Igual que antes. Igualito."], ["Don Enrique", "Esa noche yo estaba aquí mismo. Vi las luces apagarse una por una. Primero tu casa, después la cuadra."]],

@@ -7,11 +7,11 @@ extends Node
 
 const MAX_CHELAS := 5
 const FRASES := [
-	"Ahhh. Baltazar heladita. La del pueblo.",
-	"...Una más no le hace mal a nadie.",
-	"¿El patio siempre estuvo inclinado?",
+	"Ahhh. Baltazar heladita, la raja. La del pueblo.",
+	"...Una más no le hace mal a nadie, po.",
+	"¿El patio siempre estuvo chueco, weón?",
 	"Te quiero harto, patio. Harto.",
-	"Pato... ¿erís tú el que mueve el suelo?",
+	"Pato, weón... ¿erís tú el que mueve el suelo?",
 ]
 
 var juego: Node
@@ -53,7 +53,7 @@ func intentar() -> void:
 	if not (j.cargado and juego._carga_tipo == "lata"):
 		return
 	if tomadas >= MAX_CHELAS:
-		juego.hud.decir("Nico", "...No. Ya no más. Hay cables enchufados.")
+		juego.hud.decir("Nico", "...No. Ya no más, weón. Hay cables enchufados.")
 		return
 	_tomar()
 
@@ -81,9 +81,9 @@ func _tomar() -> void:
 	juego.hud.decir("Nico", FRASES[mini(tomadas, FRASES.size()) - 1])
 	match tomadas:
 		2:
-			juego.hud.decir("Público", "¡Eso, Nico! ¡Salud con Baltazar!")
+			juego.hud.decir("Público", "¡Eso, Nico conchetumare! ¡Salud con Baltazar!")
 		3:
-			juego.hud.decir("Feña", "Nico, ¿no estabai trabajando vo?")
+			juego.hud.decir("Feña", "Nico, weón, ¿no estabai trabajando vo?")
 		4:
 			juego.hud.decir("", "El patio se inclina un poco hacia la izquierda.")
 	_tomando = false

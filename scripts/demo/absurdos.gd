@@ -68,8 +68,8 @@ func _llega_colado() -> void:
 	# Se mete primero en la fila (se colea, obvio).
 	juego.fila.push_front(a)
 	juego._reordenar_fila()
-	juego.hud.decir("Público", "¡Oye, no te colís! ¡Había fila!")
-	juego.hud.decir("Kevin", "¡Nicoooo! ¡Hermano! ¡Ven pa acá!")
+	juego.hud.decir("Público", "¡Oye weón, no te colís! ¡Hay fila!")
+	juego.hud.decir("Kevin", "¡Nicoooo! ¡Weón! ¡Ven pa acá!")
 
 
 func _on_colado(a: Node3D) -> void:
@@ -80,25 +80,25 @@ func _on_colado(a: Node3D) -> void:
 	a.interactuable.activo = false
 	juego.fila.erase(a)
 	juego._empezar_dialogo(a)
-	await juego._linea("Kevin", "¡Nico! ¿Te acordai de mí? Kevin. Del cumpleaños de la prima del Feña.", a)
+	await juego._linea("Kevin", "¡Nico, weón! ¿Te acordai de mí? Kevin. Del cumpleaños de la prima del Feña.", a)
 	await juego._linea("Nico", "...No.")
-	await juego._linea("Kevin", "Ya, no importa. Oye, yo vengo con la banda. Soy el que les carga los cables.", a)
+	await juego._linea("Kevin", "Ya, filo. Oye, yo vengo con la banda, po. Soy el que les carga los cables.", a)
 	var e: int = await juego._elegir(["Una luca, como todos.", "¿Cómo se llama el baterista?", "Ya, pasa. Pero no le digai a nadie."])
 	match e:
 		0:
-			await juego._linea("Kevin", "¿Una luca? ¿UNA LUCA? Si los Cables suenan como lavadora, hermano.", a)
-			await juego._linea("Kevin", "Mira, te pago con esto. Es una sopaipilla. Tiene pebre.", a)
+			await juego._linea("Kevin", "¿Una luca? ¿UNA LUCA? Si los Cables suenan como lavadora, conchetumare.", a)
+			await juego._linea("Kevin", "Mira, te pago con esto. Una sopaipilla. Con pebre, weón.", a)
 			await juego._linea("Nico", "Kevin.")
 		1:
-			await juego._linea("Kevin", "El baterista. Obvio. Se llama... el Bate. Le decimos el Bate.", a)
-			await juego._linea("Nico", "Es mujer. Se llama Jota.")
-			await juego._linea("Kevin", "...Era una talla.", a)
+			await juego._linea("Kevin", "El baterista, po. Obvio. Se llama... el Bate. Le decimos el Bate.", a)
+			await juego._linea("Nico", "Es mina, weón. Se llama Jota.")
+			await juego._linea("Kevin", "...Era talla, po.", a)
 		2:
-			await juego._linea("Kevin", "¡Sabía! ¡Erís el mejor! ...Oye, ¿y me pasai una chela también?", a)
+			await juego._linea("Kevin", "¡Sabía! ¡Erís la raja, weón! ...Oye, ¿y me pasai una chela también?", a)
 			await juego._linea("Nico", "No.")
 			await juego._linea("Kevin", "¿Y media?", a)
-	await juego._linea("Kevin", "Oye, ¿eso de allá es un paco?", a)
-	await juego._linea("Nico", "¿Qué? ¿Dónde?")
+	await juego._linea("Kevin", "Oye weón... ¿ese de allá es un paco?", a)
+	await juego._linea("Nico", "¿Qué? ¿Dónde, weón?")
 	juego._terminar_dialogo()
 	juego._reordenar_fila()
 	_arranca(a)
@@ -190,10 +190,10 @@ func _vuela(a: Node3D) -> void:
 		son.efecto("golpe_seco", fin + Vector3(0, 0.3, 0), 3.0, 0.8, 8.0)
 	await get_tree().create_timer(1.0 * k).timeout
 	juego.hud.limpiar_subtitulos()
-	juego.hud.decir("Conductor", "¡¿QUÉ TE PASA, HUEÓN?! ¡¿NO VEÍ QUE VENÍA EL AUTO?!", 2.5)
-	juego.hud.decir("Kevin", "(desde el suelo) ...Estoy bien. ...¿Alguien vio mi gorro?", 2.5)
+	juego.hud.decir("Conductor", "¡¿QUÉ TE PASA, CULIAO?! ¡¿NO VEÍ QUE VENÍA EL AUTO?!", 2.5)
+	juego.hud.decir("Kevin", "(desde el suelo) ...Estoy bien. ...¿Alguien vio mi gorro, weón?", 2.5)
 	await _ambulancia(a, fin, k)
-	juego.hud.decir("Público", "¡JAJAJAJA! ¡Se lo llevó la ambulancia!")
+	juego.hud.decir("Público", "¡JAJAJAJA! ¡Se lo llevó la ambulancia, weón!")
 
 
 ## La ambulancia llega por el pasaje con la sirena, dos paramédicos suben al Kevin y se van.
@@ -234,7 +234,7 @@ func _ambulancia(a: Node3D, donde: Vector3, k: float) -> void:
 	juego.hud.limpiar_subtitulos()
 	juego.hud.decir("Paramédico", "A ver, campeón. ¿Cuántos dedos ve?", 2.0)
 	juego.hud.decir("Kevin", "...¿Siete?", 1.2)
-	juego.hud.decir("Paramédica", "Pa dentro.", 1.2)
+	juego.hud.decir("Paramédica", "Pa dentro no más.", 1.2)
 	await get_tree().create_timer(2.6 * k).timeout
 	# Lo suben (a la camilla imaginaria) y vuelven a la ambulancia.
 	a.visible = false
@@ -335,8 +335,8 @@ func _vuelve_colado() -> void:
 	a.ir_a([juego.FILA[0]])
 	await a.llego
 	juego._empezar_dialogo(a)
-	await juego._linea("Kevin", "Toma. Tu luca. Y una sopaipilla, de disculpa.", a)
-	await juego._linea("Kevin", "La ambulancia me llevó al consultorio. Me pusieron un parche y me cobraron el bono igual.", a)
+	await juego._linea("Kevin", "Toma. Tu luca. Y una sopaipilla, pa las disculpas po.", a)
+	await juego._linea("Kevin", "La ambulancia me llevó al consultorio. Me pusieron un parche y me cobraron el bono igual, los culiaos.", a)
 	await juego._linea("Nico", "...Pasa, Kevin.")
 	juego._terminar_dialogo()
 	juego.plata += juego.PRECIO
@@ -356,9 +356,9 @@ func _charla_kevin(a: Node3D) -> void:
 	if juego._en_dialogo > 0:
 		return
 	juego._empezar_dialogo(a)
-	var frases := ["Di como cinco vueltas en el aire, hermano. Cinco. Vi la cordillera en cada una.",
-		"El caballero del auto me dejó su número. Pa'l seguro, dijo. Es un número de pizzería.",
-		"No le digai a mi mamá. Le dije que me caí de la bici."]
+	var frases := ["Di como cinco vueltas en el aire, weón. Cinco. Vi la cordillera en cada una.",
+		"El caballero del auto me dejó su número. Pal seguro, dijo. Es de una pizzería, el culiao.",
+		"No le digai a mi mamá, weón. Le dije que me caí de la bici."]
 	await juego._linea("Kevin", frases[randi() % frases.size()], a)
 	juego._terminar_dialogo()
 
@@ -430,7 +430,7 @@ func _absurdo_al_azar() -> void:
 			_zapatillas()
 		"curao_canta":
 			juego.hud.decir("Don Enrique", "(desde la esquina) ♪ ¡Y VOLVER, VOLVEEEER! ♪")
-			juego.hud.decir("Vecino", "¡CÁLLATE, ENRIQUE!")
+			juego.hud.decir("Vecino", "¡CÁLLATE, ENRIQUE CULIAO!")
 			juego.hud.decir("Don Enrique", "♪ ...volveeer... ♪")
 
 
@@ -443,7 +443,7 @@ func _stage_dive() -> void:
 	var a: Node3D = candidatos[randi() % candidatos.size()]
 	var antes: Vector3 = a.global_position
 	a.bailando = false
-	juego.hud.decir("Público", "¡Uuuh! ¡Se va a tirar! ¡Se va a tirar!")
+	juego.hud.decir("Público", "¡Uuuh! ¡Se va a tirar el weón! ¡Se va a tirar!")
 	a.ir_a([juego.FRENTE_ESCENARIO])
 	await a.llego
 	if not is_instance_valid(a):
@@ -462,7 +462,7 @@ func _stage_dive() -> void:
 	tw.tween_property(a, "rotation:x", -PI * 0.5, 0.7)
 	await tw.finished
 	juego.hud.decir("", "Nadie lo atajó.")
-	juego.hud.decir("Cabro", "(con la cara en el pasto) ...estoy bien.")
+	juego.hud.decir("Cabro", "(con la cara en el pasto) ...estoy bien, weón.")
 	await juego.get_tree().create_timer(2.5 * maxf(_k(), 0.2)).timeout
 	if is_instance_valid(a):
 		a.rotation.x = 0.0
@@ -497,7 +497,7 @@ func _pogo_mesa() -> void:
 		get_tree().create_timer(40.0).timeout.connect(lata.queue_free)
 	juego.chelas = maxi(0, juego.chelas - 3)
 	await juego.get_tree().create_timer(1.2).timeout
-	juego.hud.decir("Nico", "¡¡LAS CHELAS!! ¡¿Quién paga eso?!")
+	juego.hud.decir("Nico", "¡¡LAS CHELAS, WEÓN!! ¡¿Quién chucha paga eso?!")
 	juego.hud.decir("Público", "¡Salud!")
 
 
@@ -518,7 +518,7 @@ func _zapatillas() -> void:
 		z.position = Vector3(i * 0.2 - 0.1, -0.35, 0)
 		par.add_child(z)
 	par.global_position = desde
-	juego.hud.decir("Cabra", "¡A que no le achuntai al cable!")
+	juego.hud.decir("Cabra", "¡A que no le achuntai al cable, weón!")
 	var tw := create_tween().set_parallel(true)
 	tw.tween_method(func(t: float):
 		if is_instance_valid(par):
@@ -526,8 +526,8 @@ func _zapatillas() -> void:
 		, 0.0, 1.0, 1.4)
 	tw.tween_property(par, "rotation:z", TAU * 4.0, 1.4)
 	await tw.finished
-	juego.hud.decir("Cabro", "¡¡QUEDÓ!! ¡¡QUEDÓ!!")
-	juego.hud.decir("Cabra", "...Oye. Esas eran mis zapatillas del colegio.")
+	juego.hud.decir("Cabro", "¡¡QUEDÓ, WEÓN!! ¡¡QUEDÓ!!")
+	juego.hud.decir("Cabra", "...Oye, weón. Esas eran mis zapatillas del colegio.")
 	var tw2 := create_tween().set_loops(6)
 	tw2.tween_property(par, "rotation:z", 0.4, 0.5)
 	tw2.tween_property(par, "rotation:z", -0.4, 0.5)

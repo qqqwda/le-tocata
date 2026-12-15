@@ -1,0 +1,2348 @@
+[
+ {
+  "id": "2d8709d45a2a",
+  "personaje": "Público",
+  "contexto": "absurdos.gd:71",
+  "texto": "¡Oye, no te colís! ¡Había fila!"
+ },
+ {
+  "id": "4ea8a3885e63",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:72",
+  "texto": "¡Nicoooo! ¡Hermano! ¡Ven pa acá!"
+ },
+ {
+  "id": "dc656653c597",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:83",
+  "texto": "¡Nico! ¿Te acordai de mí? Kevin. Del cumpleaños de la prima del Feña."
+ },
+ {
+  "id": "b1b2bea177fd",
+  "personaje": "Nico",
+  "contexto": "absurdos.gd:84",
+  "texto": "...No."
+ },
+ {
+  "id": "c805307b3ff1",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:85",
+  "texto": "Ya, no importa. Oye, yo vengo con la banda. Soy el que les carga los cables."
+ },
+ {
+  "id": "99214ee01e96",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:89",
+  "texto": "¿Una luca? ¿UNA LUCA? Si los Cables suenan como lavadora, hermano."
+ },
+ {
+  "id": "f0e3c23e770f",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:90",
+  "texto": "Mira, te pago con esto. Es una sopaipilla. Tiene pebre."
+ },
+ {
+  "id": "523da1bbeb50",
+  "personaje": "Nico",
+  "contexto": "absurdos.gd:91",
+  "texto": "Kevin."
+ },
+ {
+  "id": "3d20fb0a44ca",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:93",
+  "texto": "El baterista. Obvio. Se llama... el Bate. Le decimos el Bate."
+ },
+ {
+  "id": "d677d998c5ff",
+  "personaje": "Nico",
+  "contexto": "absurdos.gd:94",
+  "texto": "Es mujer. Se llama Jota."
+ },
+ {
+  "id": "72233c69957a",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:95",
+  "texto": "...Era una talla."
+ },
+ {
+  "id": "01cdd7d361c5",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:97",
+  "texto": "¡Sabía! ¡Erís el mejor! ...Oye, ¿y me pasai una chela también?"
+ },
+ {
+  "id": "1fc0d4f6d4eb",
+  "personaje": "Nico",
+  "contexto": "absurdos.gd:98",
+  "texto": "No."
+ },
+ {
+  "id": "44411ea1ae04",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:99",
+  "texto": "¿Y media?"
+ },
+ {
+  "id": "f190cd4a90de",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:100",
+  "texto": "Oye, ¿eso de allá es un paco?"
+ },
+ {
+  "id": "ac5e5e20d3a4",
+  "personaje": "Nico",
+  "contexto": "absurdos.gd:101",
+  "texto": "¿Qué? ¿Dónde?"
+ },
+ {
+  "id": "7c6c779ec388",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:108",
+  "texto": "¡¡CHAAAAAO, POLLO!!"
+ },
+ {
+  "id": "fc508be63041",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:119",
+  "texto": "¡Nunca me vai a pillar, Ni..."
+ },
+ {
+  "id": "58adf0a0589d",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:170",
+  "texto": "¡¡AAAAAAAAAAAAAAAAAAAAAH!!"
+ },
+ {
+  "id": "16fe3012794a",
+  "personaje": "Conductor",
+  "contexto": "absurdos.gd:193",
+  "texto": "¡¿QUÉ TE PASA, HUEÓN?! ¡¿NO VEÍ QUE VENÍA EL AUTO?!"
+ },
+ {
+  "id": "9785b6f88311",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:194",
+  "texto": "(desde el suelo) ...Estoy bien. ...¿Alguien vio mi gorro?"
+ },
+ {
+  "id": "96f902437d99",
+  "personaje": "Público",
+  "contexto": "absurdos.gd:196",
+  "texto": "¡JAJAJAJA! ¡Se lo llevó la ambulancia!"
+ },
+ {
+  "id": "a8c08ffce8f3",
+  "personaje": "Paramédico",
+  "contexto": "absurdos.gd:235",
+  "texto": "A ver, campeón. ¿Cuántos dedos ve?"
+ },
+ {
+  "id": "9292013f0963",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:236",
+  "texto": "...¿Siete?"
+ },
+ {
+  "id": "bc6804335b87",
+  "personaje": "Paramédica",
+  "contexto": "absurdos.gd:237",
+  "texto": "Pa dentro."
+ },
+ {
+  "id": "f8f126daf4a4",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:251",
+  "texto": "(desde la ambulancia) ¡¡NICOOO, GUÁRDAME UNA CHELAAA!!"
+ },
+ {
+  "id": "15a5a07373bc",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:338",
+  "texto": "Toma. Tu luca. Y una sopaipilla, de disculpa."
+ },
+ {
+  "id": "a0d4f44df61f",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:339",
+  "texto": "La ambulancia me llevó al consultorio. Me pusieron un parche y me cobraron el bono igual."
+ },
+ {
+  "id": "10dc43a4d552",
+  "personaje": "Nico",
+  "contexto": "absurdos.gd:340",
+  "texto": "...Pasa, Kevin."
+ },
+ {
+  "id": "253573bcdedd",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:362",
+  "texto": "Di como cinco vueltas en el aire, hermano. Cinco. Vi la cordillera en cada una."
+ },
+ {
+  "id": "708ea3bd499f",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:362",
+  "texto": "El caballero del auto me dejó su número. Pa'l seguro, dijo. Es un número de pizzería."
+ },
+ {
+  "id": "64b91e83c260",
+  "personaje": "Kevin",
+  "contexto": "absurdos.gd:362",
+  "texto": "No le digai a mi mamá. Le dije que me caí de la bici."
+ },
+ {
+  "id": "f1555724c243",
+  "personaje": "Don Enrique",
+  "contexto": "absurdos.gd:432",
+  "texto": "(desde la esquina) ♪ ¡Y VOLVER, VOLVEEEER! ♪"
+ },
+ {
+  "id": "f31a1e72a17d",
+  "personaje": "Vecino",
+  "contexto": "absurdos.gd:433",
+  "texto": "¡CÁLLATE, ENRIQUE!"
+ },
+ {
+  "id": "e431d33b9bd1",
+  "personaje": "Don Enrique",
+  "contexto": "absurdos.gd:434",
+  "texto": "♪ ...volveeer... ♪"
+ },
+ {
+  "id": "32b98e89223a",
+  "personaje": "Público",
+  "contexto": "absurdos.gd:446",
+  "texto": "¡Uuuh! ¡Se va a tirar! ¡Se va a tirar!"
+ },
+ {
+  "id": "258365484538",
+  "personaje": "Cabro",
+  "contexto": "absurdos.gd:454",
+  "texto": "¡¡ATÁJENMEEEE!!"
+ },
+ {
+  "id": "5fb6afbf6d1d",
+  "personaje": "Cabro",
+  "contexto": "absurdos.gd:465",
+  "texto": "(con la cara en el pasto) ...estoy bien."
+ },
+ {
+  "id": "2a63cf34d5ba",
+  "personaje": "Público",
+  "contexto": "absurdos.gd:474",
+  "texto": "¡POGO, POGO, POGO!"
+ },
+ {
+  "id": "8508c80a17ec",
+  "personaje": "Nico",
+  "contexto": "absurdos.gd:500",
+  "texto": "¡¡LAS CHELAS!! ¡¿Quién paga eso?!"
+ },
+ {
+  "id": "1e9b40e65aa6",
+  "personaje": "Público",
+  "contexto": "absurdos.gd:501",
+  "texto": "¡Salud!"
+ },
+ {
+  "id": "53344a11f659",
+  "personaje": "Cabra",
+  "contexto": "absurdos.gd:521",
+  "texto": "¡A que no le achuntai al cable!"
+ },
+ {
+  "id": "531961a8bb07",
+  "personaje": "Cabro",
+  "contexto": "absurdos.gd:529",
+  "texto": "¡¡QUEDÓ!! ¡¡QUEDÓ!!"
+ },
+ {
+  "id": "89e29ba2160d",
+  "personaje": "Cabra",
+  "contexto": "absurdos.gd:530",
+  "texto": "...Oye. Esas eran mis zapatillas del colegio."
+ },
+ {
+  "id": "0b013bc1f28a",
+  "personaje": "Sopaipillero",
+  "contexto": "atropello.gd:10",
+  "texto": "¡¿Está bien, mijo?! ¡Mire pa los lados!"
+ },
+ {
+  "id": "16077f3c8a9f",
+  "personaje": "Señora Carmen",
+  "contexto": "atropello.gd:12",
+  "texto": "¡Ya es la tercera vez, Nico! ¡Le voy a contar a tu abuela!"
+ },
+ {
+  "id": "599d10110e54",
+  "personaje": "Cuidador",
+  "contexto": "atropello.gd:13",
+  "texto": "Mijo, la calle no es pa acostarse."
+ },
+ {
+  "id": "afeea7fe7dae",
+  "personaje": "Curao",
+  "contexto": "atropello.gd:14",
+  "texto": "¡Ese cabro vuela más que yo!"
+ },
+ {
+  "id": "b66b5c1ad959",
+  "personaje": "Nico",
+  "contexto": "atropello.gd:80",
+  "texto": "¡¡AAAAAAAAH!!"
+ },
+ {
+  "id": "1efd095681c4",
+  "personaje": "Chofer",
+  "contexto": "atropello.gd:118",
+  "texto": "¡¿QUÉ TE PASA, CABRO?!"
+ },
+ {
+  "id": "64b68a216eef",
+  "personaje": "Chofer",
+  "contexto": "atropello.gd:118",
+  "texto": "¡Mira por dónde andai, hueón!"
+ },
+ {
+  "id": "05224f000461",
+  "personaje": "Chofer",
+  "contexto": "atropello.gd:118",
+  "texto": "¡La calle es pa los autos!"
+ },
+ {
+  "id": "063b5e4004d0",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:56",
+  "texto": "...No. Ya no más. Hay cables enchufados."
+ },
+ {
+  "id": "9ba48301c353",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:81",
+  "texto": "Ahhh. Baltazar heladita. La del pueblo."
+ },
+ {
+  "id": "3d351c9dd7f6",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:81",
+  "texto": "...Una más no le hace mal a nadie."
+ },
+ {
+  "id": "f098bca26815",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:81",
+  "texto": "¿El patio siempre estuvo inclinado?"
+ },
+ {
+  "id": "c20a19f71821",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:81",
+  "texto": "Te quiero harto, patio. Harto."
+ },
+ {
+  "id": "24e6307ee319",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:81",
+  "texto": "Pato... ¿erís tú el que mueve el suelo?"
+ },
+ {
+  "id": "9573dfc713ab",
+  "personaje": "Público",
+  "contexto": "borrachera.gd:84",
+  "texto": "¡Eso, Nico! ¡Salud con Baltazar!"
+ },
+ {
+  "id": "26294037af31",
+  "personaje": "Feña",
+  "contexto": "borrachera.gd:86",
+  "texto": "Nico, ¿no estabai trabajando vo?"
+ },
+ {
+  "id": "8bd66678bf3d",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:120",
+  "texto": "¡hip!"
+ },
+ {
+  "id": "e30c33e5e2f7",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:27",
+  "texto": "¿Tení fotolog? Agrégame. Yo te firmo de vuelta, palabra."
+ },
+ {
+  "id": "48442709abc1",
+  "personaje": "Nico",
+  "contexto": "calle.gd:27",
+  "texto": "No tengo."
+ },
+ {
+  "id": "2bae0630ddeb",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:27",
+  "texto": "...¿Y cómo existís?"
+ },
+ {
+  "id": "f4f6655d711e",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:28",
+  "texto": "Estamos ensayando el perreo pa la fiesta del sábado. No mires."
+ },
+ {
+  "id": "200af9d0108a",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:29",
+  "texto": "Ayer estuvimos en el Portal. Nos echaron. Igual fue bacán."
+ },
+ {
+  "id": "2edacbcfe7b5",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:32",
+  "texto": "Se escucha tu tocata hasta acá. Igual es medio fome sin reggaetón."
+ },
+ {
+  "id": "ab1155a27034",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:32",
+  "texto": "El de la batería es mino, eso sí."
+ },
+ {
+  "id": "342f9aea28a0",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:33",
+  "texto": "Oye... hace rato pasó un cabro chico pa tu casa. Solo. Con un polerón como de los noventa."
+ },
+ {
+  "id": "99056af6b3e3",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:33",
+  "texto": "Le hablamos y no se dio vuelta. Medio flaite."
+ },
+ {
+  "id": "8023a6de2065",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:34",
+  "texto": "La animita de la esquina tiene las velas prendidas. Nunca nadie las prende."
+ },
+ {
+  "id": "759799ed7780",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:41",
+  "texto": "¡Sopaipillas, sopaipillas calentitas! ¿Con pebre o con mostaza, joven?"
+ },
+ {
+  "id": "c9dcd779cb30",
+  "personaje": "Nico",
+  "contexto": "calle.gd:41",
+  "texto": "Ahora no, gracias. Ando con la tocata."
+ },
+ {
+  "id": "38705699176a",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:41",
+  "texto": "¿La tocata? Paso a venderles a la salida entonces. A las doce todos tienen hambre."
+ },
+ {
+  "id": "a9fc0db1f7b1",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:42",
+  "texto": "Llevo veinte años en esta esquina. Conocí a su abuelo, oiga. Me compraba de a seis."
+ },
+ {
+  "id": "9d68e162805e",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:43",
+  "texto": "Los cabros del liceo de la esquina estuvieron en toma un mes. Me compraban sopaipillas por la reja. Buen negocio, la revolución."
+ },
+ {
+  "id": "a428ad566584",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:44",
+  "texto": "Si llueve me voy. El aceite y el agua no se llevan."
+ },
+ {
+  "id": "9954cb455308",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:47",
+  "texto": "¡Ahí, ahí, ahí! ¡Dele, dele no más! ...Ah, si no anda en auto. Perdón, joven, es la costumbre."
+ },
+ {
+  "id": "0eb1c7385511",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:47",
+  "texto": "¿Esos cabros con la batería son suyos? Se bajaron de la micro con todo. Valientes."
+ },
+ {
+  "id": "684311bec7dd",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:48",
+  "texto": "Aquí no se pierde ni un espejo mientras yo esté. Bueno, a veces sí. Pero menos."
+ },
+ {
+  "id": "2faa47733c6a",
+  "personaje": "Señora",
+  "contexto": "calle.gd:51",
+  "texto": "¿Usted sabe si pasa la micro amarilla? Llevo media hora."
+ },
+ {
+  "id": "7d40d4bbbc1b",
+  "personaje": "Señora",
+  "contexto": "calle.gd:51",
+  "texto": "Dicen que el otro año las cambian todas. Por unas verdes, con tarjeta. Yo no me voy a aprender eso."
+ },
+ {
+  "id": "e809433b7435",
+  "personaje": "Nico",
+  "contexto": "calle.gd:51",
+  "texto": "Pasa cada veinte minutos, más o menos."
+ },
+ {
+  "id": "9a64acfbd83e",
+  "personaje": "Señora",
+  "contexto": "calle.gd:51",
+  "texto": "Más o menos. Así es todo en este país, mijo."
+ },
+ {
+  "id": "96d541ab91af",
+  "personaje": "Señora",
+  "contexto": "calle.gd:52",
+  "texto": "Voy donde mi hija, a Maipú. Me llevo la bolsa con los porotos que le gustan al nieto."
+ },
+ {
+  "id": "e79da09b4b73",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:55",
+  "texto": "¿Qué onda, compadre? ¿Hay tocata hoy?"
+ },
+ {
+  "id": "c3a3449f2a17",
+  "personaje": "Nico",
+  "contexto": "calle.gd:55",
+  "texto": "A las diez. Una luca."
+ },
+ {
+  "id": "28972aac77df",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:55",
+  "texto": "¿Una luca? ¿Y si llevamos chela?"
+ },
+ {
+  "id": "527182dde0af",
+  "personaje": "Nico",
+  "contexto": "calle.gd:55",
+  "texto": "Una luca igual."
+ },
+ {
+  "id": "dd0bc4d1a381",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:55",
+  "texto": "Ya, ya. Ahí nos vemos, loco."
+ },
+ {
+  "id": "3362367a7cc6",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:56",
+  "texto": "Mi hermano chico dice que la otra vez vio la tocata desde el techo. Le pegaron un reto."
+ },
+ {
+  "id": "131b23d13eb7",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:57",
+  "texto": "¿Y qué bandas tocan? ¿No viene Tronic? ...Ya, era broma. Bueno, no tanto."
+ },
+ {
+  "id": "766910e7654c",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:57",
+  "texto": "Ella tiene el disco de Gufi rayado de tanto ponerlo."
+ },
+ {
+  "id": "6fbbd42632f5",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:58",
+  "texto": "¿Tení un cigarro? ...Ya, no importa."
+ },
+ {
+  "id": "c961ef1fbdca",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:61",
+  "texto": "Nicolasito... ¿te acordai de mí? Yo te enseñé a andar en bicicleta. En esta misma vereda."
+ },
+ {
+  "id": "961e8a812922",
+  "personaje": "Nico",
+  "contexto": "calle.gd:61",
+  "texto": "Hola, don Enrique."
+ },
+ {
+  "id": "38b5b61c9b3b",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:61",
+  "texto": "Tu abuela es una santa. Una santa, te digo."
+ },
+ {
+  "id": "fe854d3dd842",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:62",
+  "texto": "Esta casa la levantaron a pulso. Ladrillo por ladrillo. Ahora van a poner edificios. Edificios, Nicolasito."
+ },
+ {
+  "id": "4893cbf8fcae",
+  "personaje": "Niña",
+  "contexto": "calle.gd:66",
+  "texto": "¿Me pasai la pelota? Se me fue pa debajo del auto."
+ },
+ {
+  "id": "4b8896c7087b",
+  "personaje": "Niña",
+  "contexto": "calle.gd:66",
+  "texto": "¡Gracias! Mi mamá dice que no puedo ir a tu tocata porque soy chica."
+ },
+ {
+  "id": "ae6c59888b56",
+  "personaje": "Niña",
+  "contexto": "calle.gd:67",
+  "texto": "El cabro chico de la otra cuadra dice que en tu patio hay un fantasma."
+ },
+ {
+  "id": "6a8d9bd39c21",
+  "personaje": "Nico",
+  "contexto": "calle.gd:67",
+  "texto": "...¿Qué cabro chico?"
+ },
+ {
+  "id": "d623cca08f33",
+  "personaje": "Niña",
+  "contexto": "calle.gd:67",
+  "texto": "Uno que anda con un polerón. Nunca me acuerdo de su cara."
+ },
+ {
+  "id": "0d7ceab7f6d5",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:74",
+  "texto": "Buena la música, joven. Desde aquí se escucha clarito."
+ },
+ {
+  "id": "facf1f047a0b",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:74",
+  "texto": "Le cuido la vereda hasta que terminen. No se preocupe."
+ },
+ {
+  "id": "26e11e4492e6",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:75",
+  "texto": "Oiga... hace rato pasó un cabro chico pa su casa. Solo. Le grité y no me miró."
+ },
+ {
+  "id": "7559f2118def",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:76",
+  "texto": "¿Usted también siente olor a quemado? Debe ser de algún brasero."
+ },
+ {
+  "id": "5d69ad2a619d",
+  "personaje": "Señora",
+  "contexto": "calle.gd:79",
+  "texto": "Estoy esperando la micro de las once y cuarto."
+ },
+ {
+  "id": "25ac877acd0a",
+  "personaje": "Nico",
+  "contexto": "calle.gd:79",
+  "texto": "A esta hora ya no pasan, señora. ¿La acompaño a llamar un taxi?"
+ },
+ {
+  "id": "ca87ac378977",
+  "personaje": "Señora",
+  "contexto": "calle.gd:79",
+  "texto": "No, mijo. Esa pasa. Siempre pasa."
+ },
+ {
+  "id": "987962e93289",
+  "personaje": "Señora",
+  "contexto": "calle.gd:80",
+  "texto": "La otra vez, en una noche como esta, también había lluvia. Y una ambulancia. Pasó por aquí mismo."
+ },
+ {
+  "id": "3cfd0f5cbeee",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:84",
+  "texto": "¡Wena la tocata, loco! Salimos a tomar aire no más."
+ },
+ {
+  "id": "ae9250a52a58",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:84",
+  "texto": "¿Viste la oveja de los flyers? Está en todos los postes. Hasta en los que no pegaste."
+ },
+ {
+  "id": "2100c231c3e7",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:85",
+  "texto": "Oye, ¿quién es el de la ventana de arriba de tu casa? Nos estaba mirando."
+ },
+ {
+  "id": "9be3ca1204fe",
+  "personaje": "Nico",
+  "contexto": "calle.gd:85",
+  "texto": "Arriba no hay nadie. Mi abuela duerme abajo."
+ },
+ {
+  "id": "6b461da20da8",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:85",
+  "texto": "...Ah. Ya. Debe haber sido el reflejo."
+ },
+ {
+  "id": "e9d8c92b4229",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:88",
+  "texto": "¡Nicolasito! Buena la batería. Igual que antes. Igualito."
+ },
+ {
+  "id": "5cd98b9988af",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:88",
+  "texto": "Esa noche yo estaba aquí mismo. Vi las luces apagarse una por una. Primero tu casa, después la cuadra."
+ },
+ {
+  "id": "71e80f05f910",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:89",
+  "texto": "Te voy a decir algo y no te rías: recién lo vi. Al cabro. Al Pato. Entró por el portón con la guitarra."
+ },
+ {
+  "id": "389f42c8815b",
+  "personaje": "Nico",
+  "contexto": "calle.gd:89",
+  "texto": "Ya, don Enrique. Váyase a acostar."
+ },
+ {
+  "id": "dc0d8ad731b1",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:89",
+  "texto": "Ya me voy, ya me voy. Pero no estoy tan curao."
+ },
+ {
+  "id": "67bd63dcf736",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:93",
+  "texto": "¡Hermano! ¡El Señor te ama aunque toques esa música del demonio!"
+ },
+ {
+  "id": "422f44c81e0e",
+  "personaje": "Nico",
+  "contexto": "calle.gd:93",
+  "texto": "Gracias, hermano."
+ },
+ {
+  "id": "c3be0bbcf57d",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:93",
+  "texto": "Los muertos no tocan, hermano. Los muertos esperan. Acuérdate."
+ },
+ {
+  "id": "af31f5f7c87c",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:94",
+  "texto": "¡Arrepiéntanse, que la luz se apaga y nadie sabe la hora!"
+ },
+ {
+  "id": "09001ebda782",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:22",
+  "texto": "¡Le firmaste el flog a la Cata! ¡Con corazón! ¡Con CORAZÓN, Bastián!"
+ },
+ {
+  "id": "a411dbc28b60",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:23",
+  "texto": "¡Era un corazón de amigo! ¡Un <3 de amigo!"
+ },
+ {
+  "id": "a44988fc155d",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:24",
+  "texto": "¡Y en el Messenger me teníai en 'No disponible' toda la semana!"
+ },
+ {
+  "id": "39f86ea50bd6",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:25",
+  "texto": "¡Porque estaba haciendo la tarea!"
+ },
+ {
+  "id": "343b3f7d35fc",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:26",
+  "texto": "¡¿Qué tarea?! ¡Si estamos en toma!"
+ },
+ {
+  "id": "f8d4513b46dd",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:27",
+  "texto": "¡Tú pusiste una canción de Gufi en tu nick y era obvio que era pa'l Seba!"
+ },
+ {
+  "id": "c84f717c036e",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:28",
+  "texto": "¡Era pa ti, ahueonao!"
+ },
+ {
+  "id": "2fd8b937bc49",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:82",
+  "texto": "¡Vengo con los Cables! ¡Soy la del flog! ¡No cobro!"
+ },
+ {
+  "id": "824148bfd802",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:161",
+  "texto": "La subí. Ya tiene 12 comentarios. Todos preguntan por el de atrás tuyo."
+ },
+ {
+  "id": "bda35298b628",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:161",
+  "texto": "¿Me firmai el flog? Pon \"pasa x el mío\" con carita."
+ },
+ {
+  "id": "a2b8a795d002",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:161",
+  "texto": "Le saqué 80 fotos al baterista. Salió borroso en todas. Igual las subo."
+ },
+ {
+  "id": "9058d3676e04",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:164",
+  "texto": "¡Nico! ¿Me dejai sacarte una pa'l flog? La de ayer ya tiene 43 firmas."
+ },
+ {
+  "id": "4c14baa6e512",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:168",
+  "texto": "Por eso po. Pa que salgai bien una vez."
+ },
+ {
+  "id": "8b7f6dec7b87",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:170",
+  "texto": "Si me dejai sacarte una, te firmo con \"pasa x mi flog ;)\"."
+ },
+ {
+  "id": "cbb8726c03fe",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:171",
+  "texto": "Ya, mira la cámara. Uno, dos..."
+ },
+ {
+  "id": "ecf73e154069",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:174",
+  "texto": "Salió bacán. Mira."
+ },
+ {
+  "id": "3c31ce3f2d12",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:175",
+  "texto": "...Oye. ¿Quién es el de atrás tuyo?"
+ },
+ {
+  "id": "57eb2d64b9d8",
+  "personaje": "Nico",
+  "contexto": "escenas_tocata.gd:177",
+  "texto": "¿Qué? No hay nadie."
+ },
+ {
+  "id": "bd67c32481b9",
+  "personaje": "Cata",
+  "contexto": "escenas_tocata.gd:178",
+  "texto": "...Debe ser el flash. Igual la subo."
+ },
+ {
+  "id": "6ab3af8d9013",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:303",
+  "texto": "¡Nico! ¡Tú dile! ¡Le firmó el flog a la Cata con corazón!"
+ },
+ {
+  "id": "4ce3944364f7",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:304",
+  "texto": "¡Un corazón de amigo, Nico! ¡Tú sabí que existen los corazones de amigo!"
+ },
+ {
+  "id": "0bae8cf5f286",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:311",
+  "texto": "...Tiene razón el Nico."
+ },
+ {
+  "id": "2a63fbf5cfb2",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:312",
+  "texto": "...¿Bailamos?"
+ },
+ {
+  "id": "edcc4682dfe5",
+  "personaje": "Público",
+  "contexto": "escenas_tocata.gd:314",
+  "texto": "¡Ooooooh!"
+ },
+ {
+  "id": "b662d42feeda",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:317",
+  "texto": "¿Y tú de qué lado estai, Nico?"
+ },
+ {
+  "id": "62f991b35d6b",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:318",
+  "texto": "¡¿Ves?! ¡Hasta el Nico sabe!"
+ },
+ {
+  "id": "2f5987a6b3b7",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:327",
+  "texto": "...¿Una pa los dos?"
+ },
+ {
+  "id": "3d29e228fa60",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:328",
+  "texto": "Ya. Pero yo tomo primero."
+ },
+ {
+  "id": "8f17abcfe9b9",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:329",
+  "texto": "BASTIÁN."
+ },
+ {
+  "id": "ab054091e160",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:330",
+  "texto": "...Tú primero."
+ },
+ {
+  "id": "871ba05a5499",
+  "personaje": "Nico",
+  "contexto": "escenas_tocata.gd:335",
+  "texto": "...Yo no vi nada."
+ },
+ {
+  "id": "00f80923500c",
+  "personaje": "Fran",
+  "contexto": "escenas_tocata.gd:364",
+  "texto": "¡No me sigai!"
+ },
+ {
+  "id": "df7b2dc2826f",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:382",
+  "texto": "(sollozando) Voy a poner una canción de Tronic en mi nick. Una triste."
+ },
+ {
+  "id": "d2d6de55c78f",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:382",
+  "texto": "(sollozando) ¿Tú creí que me vuelva a agregar al Messenger?"
+ },
+ {
+  "id": "ad3751c5c510",
+  "personaje": "Bastián",
+  "contexto": "escenas_tocata.gd:382",
+  "texto": "(sollozando) Lo peor es que ni conozco a la Cata."
+ },
+ {
+  "id": "36fed1f412a8",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:714",
+  "texto": "Nicolás. ¿Recién te levantaste? Son las cinco y media de la tarde, mijo."
+ },
+ {
+  "id": "ecba4dcb7d56",
+  "personaje": "Nico",
+  "contexto": "juego.gd:715",
+  "texto": "Anoche me quedé fotocopiando los flyers, abuela."
+ },
+ {
+  "id": "fe6116148c6a",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:716",
+  "texto": "Hoy es la primera, ¿cierto? La primera de las últimas."
+ },
+ {
+  "id": "3b7cff9c7121",
+  "personaje": "Nico",
+  "contexto": "juego.gd:717",
+  "texto": "Sí. Toca la Jauría. Primera vez que tocan aquí desde... bueno."
+ },
+ {
+  "id": "6116a02459e4",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:718",
+  "texto": "Desde el Pato. Puedes decir su nombre, mijo. No se va a romper nada."
+ },
+ {
+  "id": "8d043829fe2f",
+  "personaje": "Nico",
+  "contexto": "juego.gd:721",
+  "texto": "Desde el Pato."
+ },
+ {
+  "id": "915531b612ca",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:722",
+  "texto": "Así me gusta. Ese cabro comía más pan que tú y yo juntos."
+ },
+ {
+  "id": "82143f12945c",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:724",
+  "texto": "Ya. Pero algún día vas a tener que hablarlo. Antes que entreguemos la casa."
+ },
+ {
+  "id": "978bf47a0c70",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:725",
+  "texto": "Antes que llegue tu gente, anda donde el Tito y tráeme pan. Media docena de marraquetas."
+ },
+ {
+  "id": "0b34a61f56dc",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:726",
+  "texto": "El almacén, cruzando el pasaje, a la izquierda. Ya sabes."
+ },
+ {
+  "id": "d2ab23303167",
+  "personaje": "Nico",
+  "contexto": "juego.gd:727",
+  "texto": "Ya, abuela. Vuelvo altiro."
+ },
+ {
+  "id": "d3429b214cca",
+  "personaje": "Nico",
+  "contexto": "juego.gd:794",
+  "texto": "Patio listo. Ahora los flyers: están en la mesa del patio."
+ },
+ {
+  "id": "d6f36be160d1",
+  "personaje": "Nico",
+  "contexto": "juego.gd:797",
+  "texto": "Falta lo más importante: las chelas. Donde Don Lucho, en la botillería."
+ },
+ {
+  "id": "39ad63ddcfdf",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:887",
+  "texto": "...¿Pato? ¿Eres tú, mijito? Cierra la puerta, que entra el frío."
+ },
+ {
+  "id": "e4dd3d13ae75",
+  "personaje": "Nico",
+  "contexto": "juego.gd:888",
+  "texto": "Soy yo, abuela. El Nico."
+ },
+ {
+  "id": "12566866b120",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:889",
+  "texto": "Ah. Claro. El Nico. Anda, anda, que te están esperando."
+ },
+ {
+  "id": "b28ee59ce04d",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:891",
+  "texto": "Hace rato que alguien camina en el segundo piso. Pensé que eras tú."
+ },
+ {
+  "id": "6f6af9c34315",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:893",
+  "texto": "Duérmete temprano, mijo."
+ },
+ {
+  "id": "811434cb1eb0",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:899",
+  "texto": "¿Ya sacaste las sillas, mijo?"
+ },
+ {
+  "id": "0bebb2a465b2",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:899",
+  "texto": "Ponte un chaleco, que en la noche hiela."
+ },
+ {
+  "id": "07a542f3175f",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:899",
+  "texto": "No dejes que se metan a la cocina con las botellas."
+ },
+ {
+  "id": "e4b9ca3f5e94",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:899",
+  "texto": "Anda, anda. Yo estoy bien aquí con mi tecito."
+ },
+ {
+  "id": "15c24b222a48",
+  "personaje": "Nico",
+  "contexto": "juego.gd:908",
+  "texto": "Llegó el pan, abuela. Calientito."
+ },
+ {
+  "id": "e74bacaa363d",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:909",
+  "texto": "Gracias, mijo. Siéntate un ratito, aunque sea."
+ },
+ {
+  "id": "e166badef386",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:910",
+  "texto": "¿Sabes por qué la vendo? No es por la plata. Es que esta casa ya no me cabe."
+ },
+ {
+  "id": "cdf6c0d901bc",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:911",
+  "texto": "Tu abuelo levantó la pieza del fondo con sus manos. Y el pasto del patio lo pusieron ustedes, con el Pato."
+ },
+ {
+  "id": "5eb92903d1b8",
+  "personaje": "Nico",
+  "contexto": "juego.gd:912",
+  "texto": "Pa que no se embarrara en las tocatas."
+ },
+ {
+  "id": "86b6d8be1968",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:913",
+  "texto": "Y se embarró igual."
+ },
+ {
+  "id": "f503833dc872",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:914",
+  "texto": "Ahora saca las sillas de la bodega y limpia ese patio, que da vergüenza. La bodega está abierta, como siempre."
+ },
+ {
+  "id": "7e265cf82c71",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:915",
+  "texto": "Ahí están las cosas del Pato también... por si las quieres ver. Y pásate donde la Carmen, que anda con el genio malo."
+ },
+ {
+  "id": "84083fa58f79",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:928",
+  "texto": "¿Se le quedó algo, mijo?"
+ },
+ {
+  "id": "a94306b12a3f",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:928",
+  "texto": "Dígale a la señora Elena que el lunes llega la leche."
+ },
+ {
+  "id": "0890b01f5404",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:928",
+  "texto": "Esos flyers con la oveja... ¿son suyos? Me tienen la vitrina llena."
+ },
+ {
+  "id": "7bb07a27fc31",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:928",
+  "texto": "Ya compraron la casa del lado de la botillería. Van a hacer departamentos."
+ },
+ {
+  "id": "084ed43ce742",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:931",
+  "texto": "¡Nicolás! ¿Lo de siempre pa la señora Elena?"
+ },
+ {
+  "id": "b9c7819bda50",
+  "personaje": "Nico",
+  "contexto": "juego.gd:932",
+  "texto": "Media docena de marraquetas, don Tito."
+ },
+ {
+  "id": "6355b5fe567c",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:933",
+  "texto": "Calientitas, recién salidas. Oiga... ¿es cierto que venden la casa?"
+ },
+ {
+  "id": "853deb1b9458",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:936",
+  "texto": "Pucha. Ya compraron la de la esquina. Dicen que es pa unos edificios."
+ },
+ {
+  "id": "71a4368f02e6",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:938",
+  "texto": "Aquí se sabe todo, mijo. La inmobiliaria anda preguntando casa por casa."
+ },
+ {
+  "id": "815d2f8749b5",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:939",
+  "texto": "¿Algo más? Tengo kuchen de manzana, llegó hoy."
+ },
+ {
+  "id": "ef1d8b1654d2",
+  "personaje": "Nico",
+  "contexto": "juego.gd:948",
+  "texto": "Es pa la señora Carmen. Pa que no reclame tanto esta noche."
+ },
+ {
+  "id": "f0503245b721",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:949",
+  "texto": "Jaja. Buena estrategia. La Carmen es dulce por dentro... bien por dentro."
+ },
+ {
+  "id": "c53c2dffd06c",
+  "personaje": "Don Tito",
+  "contexto": "juego.gd:950",
+  "texto": "Ahí tiene. Salúdeme a la señora Elena."
+ },
+ {
+  "id": "7e9c321440c9",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:959",
+  "texto": "Wena, Nico. ¿Pa la tocata?"
+ },
+ {
+  "id": "db141d09f290",
+  "personaje": "Nico",
+  "contexto": "juego.gd:960",
+  "texto": "Dos packs de Baltazar y una bolsa de hielo, don Lucho."
+ },
+ {
+  "id": "25e38775814a",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:961",
+  "texto": "Baltazar, la del pueblo. Buena elección, mijo. La más heladita y la más barata."
+ },
+ {
+  "id": "af0912e49b12",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:962",
+  "texto": "Siete lucas. ¿Así que vuelve a tocar la Jauría? No los veo desde..."
+ },
+ {
+  "id": "878e757168ac",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:963",
+  "texto": "Esa noche, la del 2001, se cortó la luz en toda la cuadra. Yo estaba cerrando por la lluvia."
+ },
+ {
+  "id": "ec7d12832f23",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:964",
+  "texto": "Después pasó la ambulancia. Nunca se me va a olvidar esa sirena."
+ },
+ {
+  "id": "92261267c9a3",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:967",
+  "texto": "Ya, ya. No te quiero amargar la noche."
+ },
+ {
+  "id": "7dd13fefced1",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:969",
+  "texto": "Ojalá, mijo. Ojalá."
+ },
+ {
+  "id": "6b7daa71ddea",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:972",
+  "texto": "Te dejo las cosas en la vereda. Las chelas pesan, ojo con la espalda."
+ },
+ {
+  "id": "529c4900e928",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:977",
+  "texto": "¿Más? Ya iba a cerrar. Te queda un pack, nada más."
+ },
+ {
+  "id": "163310623daa",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:983",
+  "texto": "Ahí en la vereda. Y que no se pase el ruido, que la Carmen ya me llamó a mí también."
+ },
+ {
+  "id": "7661bde6b59a",
+  "personaje": "Don Lucho",
+  "contexto": "juego.gd:989",
+  "texto": "Ya cerré, Nico. Mañana."
+ },
+ {
+  "id": "470669cb8621",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1004",
+  "texto": "Gracias por el kuchen. Estaba rico."
+ },
+ {
+  "id": "45cd551aa85f",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1004",
+  "texto": "Bajen la batería después de las doce, ¿ya?"
+ },
+ {
+  "id": "898d48e6eed9",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1008",
+  "texto": "Ya sé a qué vienes. A avisarme que hoy hay ruido."
+ },
+ {
+  "id": "4ad14384f2f8",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1009",
+  "texto": "Solo hasta las dos, señora Carmen. Es la primera de las últimas."
+ },
+ {
+  "id": "b1dbc080bc96",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1010",
+  "texto": "Las últimas. Eso dijeron en el 2001 también."
+ },
+ {
+  "id": "6ff307c0839f",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1011",
+  "texto": "Yo llamé a la ambulancia esa noche, ¿sabías? Era la única con teléfono en el pasaje."
+ },
+ {
+  "id": "83316bd1c223",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1014",
+  "texto": "No me des las gracias. Llegaron tarde igual."
+ },
+ {
+  "id": "76480f661ba8",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1016",
+  "texto": "Cuidado. Eso dicen siempre los cabros."
+ },
+ {
+  "id": "928bc2facd3c",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1020",
+  "texto": "Si pasa de la medianoche y me retumba la ventana, llamo a los carabineros."
+ },
+ {
+  "id": "0d0cbd3dabcf",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1028",
+  "texto": "Le traje un kuchen, señora Carmen. De manzana."
+ },
+ {
+  "id": "717555d8ffee",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1029",
+  "texto": "...¿Me estás sobornando, Nicolás?"
+ },
+ {
+  "id": "b633a904d9b5",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1030",
+  "texto": "Un poquito."
+ },
+ {
+  "id": "67af6768799d",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1031",
+  "texto": "Igualito a tu abuelo. Ya. Pero bajen la batería después de las doce."
+ },
+ {
+  "id": "29e02d9ceaf0",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1067",
+  "texto": "Lo compró la abuela después de esa noche. Nunca lo usamos."
+ },
+ {
+  "id": "f0a392b0e2d9",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1092",
+  "texto": "...Ya, Pato. Lo terminamos hoy."
+ },
+ {
+  "id": "fbd81837729c",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1111",
+  "texto": "Listo. Ahora la bolsa al tarro de la calle."
+ },
+ {
+  "id": "59e288fdff68",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1138",
+  "texto": "Hay que pegarlos en los postes de enfrente. Con cinco basta."
+ },
+ {
+  "id": "2e5edb3eb21b",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1152",
+  "texto": "¿Quién chucha hace estos flyers? ...Y dice que es en nuestro patio."
+ },
+ {
+  "id": "88e7d2e60bb6",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1299",
+  "texto": "¡NICOOOO! ¡Llegó la Jauría, hermano! ¡En la 317, con bombo y todo!"
+ },
+ {
+  "id": "f6c631642753",
+  "personaje": "Chofer",
+  "contexto": "juego.gd:1300",
+  "texto": "¡Ya, cabros, bajen luego con esa batería que voy atrasado!"
+ },
+ {
+  "id": "e45bfce9d38c",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1301",
+  "texto": "Dejaron las cosas en la vereda. Hay que ayudarlos a entrarlas."
+ },
+ {
+  "id": "14c96d57ade3",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1343",
+  "texto": "¡Eso! Ahora danos luz y corriente, Nico."
+ },
+ {
+  "id": "224c614969ac",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1355",
+  "texto": "Ayúdanos con las cosas, que el bombo pesa más que el Mono."
+ },
+ {
+  "id": "00df8a32ec4e",
+  "personaje": "Mono",
+  "contexto": "juego.gd:1356",
+  "texto": "Oye."
+ },
+ {
+  "id": "39cc52727fd0",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1358",
+  "texto": "¿Y? ¿Partimos? La gente está prendida."
+ },
+ {
+  "id": "797587a41c81",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1364",
+  "texto": "Ya, pero no mucho, que el Mono se pone a tomar."
+ },
+ {
+  "id": "61b8b8c0cbd2",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1366",
+  "texto": "Los Cables tocan rápido, pero nosotros tocamos fuerte. Ya vas a ver."
+ },
+ {
+  "id": "893f5681839c",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1371",
+  "texto": "Hace cinco años que no tocábamos aquí. Me tiemblan las manos."
+ },
+ {
+  "id": "6887a1afa1bb",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1371",
+  "texto": "El Pato siempre decía que este patio sonaba mejor que cualquier sala."
+ },
+ {
+  "id": "f3a9066cafa0",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1371",
+  "texto": "¿Viste la oveja de los flyers? La pegó la Coca. Es nuestra mascota ahora."
+ },
+ {
+  "id": "25f631c7320e",
+  "personaje": "Mono",
+  "contexto": "juego.gd:1384",
+  "texto": "¿Ese es el cuaderno del Pato? \"Patio de luz\"... nunca nos dejó leerlo entero."
+ },
+ {
+  "id": "2a7dcb4e9ca2",
+  "personaje": "Mono",
+  "contexto": "juego.gd:1384",
+  "texto": "Si terminas la letra, la tocamos. Te lo juro por mi guitarra."
+ },
+ {
+  "id": "a205991300bf",
+  "personaje": "Coca",
+  "contexto": "juego.gd:1394",
+  "texto": "La oveja es mía. Hi, I'm new. Es un estado de ánimo."
+ },
+ {
+  "id": "423c257cfe25",
+  "personaje": "Coca",
+  "contexto": "juego.gd:1394",
+  "texto": "Entré a la Jauría después que el Pato... bueno. Nunca lo conocí. Siento que sí."
+ },
+ {
+  "id": "09c624155038",
+  "personaje": "Coca",
+  "contexto": "juego.gd:1394",
+  "texto": "Tu abuela me ofreció once. Creo que me voy a quedar a vivir aquí."
+ },
+ {
+  "id": "549d594352ea",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1406",
+  "texto": "Luz. Ahora el alargador del escenario."
+ },
+ {
+  "id": "a71b7575873e",
+  "personaje": "Público",
+  "contexto": "juego.gd:1413",
+  "texto": "¡Eeeeh! ¡Volvió la luz!"
+ },
+ {
+  "id": "fca1e58cf261",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1424",
+  "texto": "Tiene que haber otro en la caja de cables."
+ },
+ {
+  "id": "a52b4838180c",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1428",
+  "texto": "El viejo no. Hoy uso el nuevo."
+ },
+ {
+  "id": "aa1dd4036ebe",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1429",
+  "texto": "¿Y el naranjo?"
+ },
+ {
+  "id": "6a202db2f352",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1430",
+  "texto": "Mañana lo boto."
+ },
+ {
+  "id": "142ad050895b",
+  "personaje": "Mono",
+  "contexto": "juego.gd:1455",
+  "texto": "¡Probando, probando! Uno, dos... ¡Suena!"
+ },
+ {
+  "id": "136abf59eefa",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1456",
+  "texto": "¡Más bombo en el monitor!"
+ },
+ {
+  "id": "c3d7e8a48b98",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1459",
+  "texto": "Suena filete. Vamos a comer algo y volvemos a las diez."
+ },
+ {
+  "id": "9b856da103eb",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1501",
+  "texto": "Te guardé un pan con palta. Siéntate."
+ },
+ {
+  "id": "ae8074d4bd05",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1502",
+  "texto": "Mijo... esa noche yo estaba durmiendo. Desperté con la sirena."
+ },
+ {
+  "id": "c07558d8ed75",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1503",
+  "texto": "Por años pensé que ibas a odiar esta casa. Y mírate: aquí sigues."
+ },
+ {
+  "id": "1298c6eb9e3c",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1506",
+  "texto": "Fue mi culpa. Yo enchufé todo a ese alargador."
+ },
+ {
+  "id": "df30bd8156e6",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1507",
+  "texto": "Fue la lluvia, fue un alargador viejo, fue mala suerte. Y él te dijo que sí."
+ },
+ {
+  "id": "fad3ba920d29",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1508",
+  "texto": "Eran dos cabros chicos, Nico. Dos cabros chicos."
+ },
+ {
+  "id": "d24df51af630",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1510",
+  "texto": "Yo tampoco. Pero las casas no son pa siempre. Las tocatas sí, un poquito."
+ },
+ {
+  "id": "a72471633bbe",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1512",
+  "texto": "¿Ese es el cuaderno del Pato? Escribía aquí, en esta mesa, mientras yo cocinaba."
+ },
+ {
+  "id": "3ba6f863f9e0",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1513",
+  "texto": "Siempre me leía las letras. Esa última nunca me la quiso leer."
+ },
+ {
+  "id": "43dde696239e",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1515",
+  "texto": "Y usa el alargador nuevo, ¿ya? Pa eso lo compré."
+ },
+ {
+  "id": "a18c2a8cb5c0",
+  "personaje": "Abuela",
+  "contexto": "juego.gd:1516",
+  "texto": "Me voy a acostar. Si llegan los carabineros, despiértame. A mí me tienen miedo."
+ },
+ {
+  "id": "0ae6169f189a",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1566",
+  "texto": "Se abrió la tocata. Una luca la entrada. Que no se pase el ruido..."
+ },
+ {
+  "id": "b5252d034b7d",
+  "personaje": "Jota",
+  "contexto": "juego.gd:1567",
+  "texto": "¡Buenas noches, patio! ¡Somos los Cables Pelaos y esto es ruido!"
+ },
+ {
+  "id": "2a5b46382c9c",
+  "personaje": "Público",
+  "contexto": "juego.gd:1659",
+  "texto": "¡Uuuuuh! ¡Se cortó la luz!"
+ },
+ {
+  "id": "97645a0736fc",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1661",
+  "texto": "Saltó el automático. La abuela debe haber prendido el hervidor..."
+ },
+ {
+  "id": "5a07922068f2",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1663",
+  "texto": "Saltó el automático. El alargador viejo no da más..."
+ },
+ {
+  "id": "529142af4828",
+  "personaje": "Guitarrista",
+  "contexto": "juego.gd:1693",
+  "texto": "¡Nico, súbele, hueón! ¡No se escucha nada!"
+ },
+ {
+  "id": "5110f314c77b",
+  "personaje": "Público",
+  "contexto": "juego.gd:1725",
+  "texto": "¡Nico! ¿Me traí una chela?"
+ },
+ {
+  "id": "c3e4cb8cc68b",
+  "personaje": "Público",
+  "contexto": "juego.gd:1725",
+  "texto": "¡Oye! ¡Una chela acá!"
+ },
+ {
+  "id": "eb38a775355a",
+  "personaje": "Público",
+  "contexto": "juego.gd:1725",
+  "texto": "¿Quedan chelas? Te pago altiro."
+ },
+ {
+  "id": "bef244a453e6",
+  "personaje": "Público",
+  "contexto": "juego.gd:1734",
+  "texto": "Ya fue, voy a comprar a la botillería."
+ },
+ {
+  "id": "5891c508ea07",
+  "personaje": "Feña",
+  "contexto": "juego.gd:1745",
+  "texto": "¡Ya, Nico, partimos! ¡La gente se está yendo!"
+ },
+ {
+  "id": "c91a425b8cf0",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Buena la tocata, Nico. Esto no se encuentra en ningún lado."
+ },
+ {
+  "id": "5396376c9d4d",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "¿Es verdad que venden la casa? Qué pena, loco."
+ },
+ {
+  "id": "35166255b96e",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Yo vine en el 2001. Esa noche llovía tanto..."
+ },
+ {
+  "id": "1b6a03c9b9f1",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "¿Viste la oveja del flyer? Está pegada en todo el barrio."
+ },
+ {
+  "id": "83e28a3ddec0",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "El baño está ocupado hace rato. Creo que alguien se quedó dormido."
+ },
+ {
+  "id": "e71a998a4da3",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Dicen que el Pato todavía se aparece en las tocatas. Puras leseras."
+ },
+ {
+  "id": "9f51f5ab7f9e",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Los Cables Pelaos suenan como una licuadora. Me encanta."
+ },
+ {
+  "id": "886ab4b9d0e3",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Mañana tengo prueba de cálculo. Da lo mismo."
+ },
+ {
+  "id": "e187ffc65952",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "¿A qué hora toca la Jauría?"
+ },
+ {
+  "id": "f34d7969ec6b",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Tu abuela es lo más. Me pasó un pan con palta por la ventana."
+ },
+ {
+  "id": "aeb7c2250ad7",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "¿Fuiste a ver a Tronic el otro día? Yo quedé sin voz. Bueno, como siempre."
+ },
+ {
+  "id": "490ec8ee6e6e",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Mi hermana chica está obsesionada con Gufi. Tiene el polerón y todo."
+ },
+ {
+  "id": "7890129bcce5",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Estuvimos tres semanas en toma en el liceo. Mi vieja todavía no me habla."
+ },
+ {
+  "id": "60a6cc0708f0",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "¿Viste a los pingüinos en la tele? Medio Chile marchando con uniforme."
+ },
+ {
+  "id": "2bf4389ea2aa",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Sácame una foto pal fotolog. No, de este lado. No, de este otro."
+ },
+ {
+  "id": "cf1c45ea61b7",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Dicen que el próximo año sacan las micros amarillas. Van a poner unas articuladas."
+ },
+ {
+  "id": "de43893de8f9",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Los pokemones de la plaza me miraron feo. Yo con mi chasquilla también los miré feo."
+ },
+ {
+  "id": "ccef89b4a72c",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "¿Alguien tiene saldo? Tengo que mandar un mensaje y me quedan cero pesos."
+ },
+ {
+  "id": "8c8ee065bbf7",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Este tema me lo grabé en un cassette de la radio. Con el locutor hablando encima."
+ },
+ {
+  "id": "52b06ce26030",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Mi viejo dice que esto es puro ruido. Mi viejo escucha Los Prisioneros en loop."
+ },
+ {
+  "id": "3f3d7d2c0482",
+  "personaje": "Público",
+  "contexto": "juego.gd:1784",
+  "texto": "Me salió más caro el completo que la entrada. Y el completo estaba malo."
+ },
+ {
+  "id": "f0bd3f7c3f54",
+  "personaje": "Cabro",
+  "contexto": "juego.gd:1794",
+  "texto": "No ando con plata... pero el Pato dijo que yo podía entrar."
+ },
+ {
+  "id": "4c9b264a13d2",
+  "personaje": "Nico",
+  "contexto": "juego.gd:1795",
+  "texto": "...¿El Pato?"
+ },
+ {
+  "id": "f793abcd0cfd",
+  "personaje": "Cabro",
+  "contexto": "juego.gd:1796",
+  "texto": "Dijo que hoy sí terminaban el tema."
+ },
+ {
+  "id": "93e9480d1afe",
+  "personaje": "Vale",
+  "contexto": "juego.gd:1805",
+  "texto": "Hola, Nico. Después hablamos, ¿ya?"
+ },
+ {
+  "id": "c5b3e5f39100",
+  "personaje": "Asistente",
+  "contexto": "juego.gd:1807",
+  "texto": "Wena, Nico. Toma, una luca justa."
+ },
+ {
+  "id": "fc680b1f13a1",
+  "personaje": "Asistente",
+  "contexto": "juego.gd:1807",
+  "texto": "¿Ya empezó la banda?"
+ },
+ {
+  "id": "21f1e236c09d",
+  "personaje": "Asistente",
+  "contexto": "juego.gd:1807",
+  "texto": "Vengo por la oveja del flyer, jaja."
+ },
+ {
+  "id": "ae59e2cef285",
+  "personaje": "Asistente",
+  "contexto": "juego.gd:1807",
+  "texto": "Me dijeron que esta es la última vez que hacen tocatas aquí..."
+ },
+ {
+  "id": "7d5058e3656b",
+  "personaje": "Asistente",
+  "contexto": "juego.gd:1807",
+  "texto": "Hola. ¿Aquí es la tocata?"
+ },
+ {
+  "id": "a4687db1fb4b",
+  "personaje": "Asistente",
+  "contexto": "juego.gd:1807",
+  "texto": "¿Tocan los Cables Pelaos? Los vi en el Galpón."
+ },
+ {
+  "id": "759e137d971d",
+  "personaje": "Asistente",
+  "contexto": "juego.gd:1807",
+  "texto": "Toma. Pero sin vuelto, que es lo último que me queda."
+ },
+ {
+  "id": "3c6978e175f4",
+  "personaje": "Asistente",
+  "contexto": "juego.gd:1807",
+  "texto": "¡Nico! Cuánto tiempo, hermano."
+ },
+ {
+  "id": "03e4293ea623",
+  "personaje": "Público",
+  "contexto": "juego.gd:1834",
+  "texto": "¡Grande, Nico!"
+ },
+ {
+  "id": "a3ec017f02c6",
+  "personaje": "Público",
+  "contexto": "juego.gd:1834",
+  "texto": "Baltazar heladita. Gracias."
+ },
+ {
+  "id": "0dbb3c79fee4",
+  "personaje": "Público",
+  "contexto": "juego.gd:1834",
+  "texto": "Salud por la casa de la abuela."
+ },
+ {
+  "id": "a72f2b9e1dab",
+  "personaje": "Público",
+  "contexto": "juego.gd:1834",
+  "texto": "¡La del pueblo!"
+ },
+ {
+  "id": "67ee6d53bacd",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1881",
+  "texto": "¡¡CABROS!!"
+ },
+ {
+  "id": "e808b0ffb73e",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1901",
+  "texto": "¡Que les traje paciencia, no sordera!"
+ },
+ {
+  "id": "785c4837b668",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:1903",
+  "texto": "¡Última vez que les digo! ¡Voy a llamar a los carabineros!"
+ },
+ {
+  "id": "c5ed22506c6a",
+  "personaje": "Coca",
+  "contexto": "juego.gd:1934",
+  "texto": "¡Nico! ¡Alguien se saltó la pandereta del fondo!"
+ },
+ {
+  "id": "cfedd9a7ff53",
+  "personaje": "Rata",
+  "contexto": "juego.gd:1941",
+  "texto": "¡Wena, Nico! No me mirís así, hermano. No ando con ni una."
+ },
+ {
+  "id": "b837ea05cdec",
+  "personaje": "Rata",
+  "contexto": "juego.gd:1942",
+  "texto": "Yo era amigo del Pato, ¿te acordai? El Rata. Le prestaba la guitarra."
+ },
+ {
+  "id": "5b9433a1170b",
+  "personaje": "Rata",
+  "contexto": "juego.gd:1946",
+  "texto": "Ya, ya... toma. Rata la wea, Nico."
+ },
+ {
+  "id": "184e5df0e7a4",
+  "personaje": "Rata",
+  "contexto": "juego.gd:1951",
+  "texto": "Gracias, loco. ¿Sabías que esa noche el Pato quería desenchufar?"
+ },
+ {
+  "id": "fcec985971b9",
+  "personaje": "Rata",
+  "contexto": "juego.gd:1952",
+  "texto": "Me lo dijo a mí. 'Una más y desenchufamos'. Siempre era una más."
+ },
+ {
+  "id": "224c5c27b6bd",
+  "personaje": "Rata",
+  "contexto": "juego.gd:1955",
+  "texto": "Ya, ya. Me voy. Igual se escucha desde el callejón."
+ },
+ {
+  "id": "3f9112610f2a",
+  "personaje": "Jota",
+  "contexto": "juego.gd:1976",
+  "texto": "¡Gracias, patio! ¡Ahora viene la Jauría! ¡Diez minutos!"
+ },
+ {
+  "id": "a8db2bf170fc",
+  "personaje": "Vale",
+  "contexto": "juego.gd:2007",
+  "texto": "Ve a escuchar a la Jauría, Nico. Yo me quedo aquí atrás."
+ },
+ {
+  "id": "2d6d9279e286",
+  "personaje": "Vale",
+  "contexto": "juego.gd:2011",
+  "texto": "Hace cinco años que no venía. El patio está igual. Más chico, pero igual."
+ },
+ {
+  "id": "239a4a8f2662",
+  "personaje": "Vale",
+  "contexto": "juego.gd:2013",
+  "texto": "...¿Estái curado, Nico? Tení los ojos chiquititos."
+ },
+ {
+  "id": "e302d1d96d7c",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2014",
+  "texto": "Es el humo de la máquina."
+ },
+ {
+  "id": "909a15e09c12",
+  "personaje": "Vale",
+  "contexto": "juego.gd:2015",
+  "texto": "No hay máquina de humo."
+ },
+ {
+  "id": "63ed069bc8a8",
+  "personaje": "Vale",
+  "contexto": "juego.gd:2016",
+  "texto": "El Pato me escribió una carta esa semana. Decía que el tema nuevo no era pa mí."
+ },
+ {
+  "id": "95ea52a3e83b",
+  "personaje": "Vale",
+  "contexto": "juego.gd:2017",
+  "texto": "Era pa ti. \"Patio de luz\". Por las tocatas. Por esta casa."
+ },
+ {
+  "id": "5cf1ca7ad7bf",
+  "personaje": "Vale",
+  "contexto": "juego.gd:2023",
+  "texto": "Entonces termínala tú. Él no sabía terminar nada. Tú sí."
+ },
+ {
+  "id": "dd92991a1c62",
+  "personaje": "Vale",
+  "contexto": "juego.gd:2025",
+  "texto": "Él dejaba todo a medias. Menos a sus amigos."
+ },
+ {
+  "id": "7bf262c261d0",
+  "personaje": "Mono",
+  "contexto": "juego.gd:2046",
+  "texto": "Buenas noches. Somos la Jauría. Hace cinco años que no tocábamos aquí."
+ },
+ {
+  "id": "fadb31f48124",
+  "personaje": "Mono",
+  "contexto": "juego.gd:2047",
+  "texto": "Este va pal Pato."
+ },
+ {
+  "id": "758ff84b8f7f",
+  "personaje": "Público",
+  "contexto": "juego.gd:2060",
+  "texto": "¡Jajaja! ¡Se subió un perro al escenario!"
+ },
+ {
+  "id": "8f6503b20e15",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2067",
+  "texto": "¡Fuera, Canelo! ¡Pa la casa!"
+ },
+ {
+  "id": "c6b06ec0c281",
+  "personaje": "Público",
+  "contexto": "juego.gd:2068",
+  "texto": "¡Nooo, déjalo! ¡Canelo, Canelo!"
+ },
+ {
+  "id": "e26e68a84c20",
+  "personaje": "Público",
+  "contexto": "juego.gd:2085",
+  "texto": "Oye... llegaron los pacos."
+ },
+ {
+  "id": "853860d6b6de",
+  "personaje": "Carabinero",
+  "contexto": "juego.gd:2095",
+  "texto": "Buenas noches. Tenemos una denuncia por ruidos molestos. ¿Usted es el dueño de casa?"
+ },
+ {
+  "id": "59e257d03bed",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2096",
+  "texto": "Es de mi abuela. Yo organizo."
+ },
+ {
+  "id": "da25526e4e37",
+  "personaje": "Carabinero",
+  "contexto": "juego.gd:2099",
+  "texto": "Bien. Volumen bajo hasta el final. Si volvemos, se acaba la fiesta."
+ },
+ {
+  "id": "d46d400e10a5",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:2105",
+  "texto": "¡Déjelos, mi cabo! ¡Yo les di permiso! ¡Son buenos cabros!"
+ },
+ {
+  "id": "2841364437e3",
+  "personaje": "Carabinero",
+  "contexto": "juego.gd:2106",
+  "texto": "...¿Usted hizo la denuncia, señora?"
+ },
+ {
+  "id": "f6c64b8a4cc0",
+  "personaje": "Señora Carmen",
+  "contexto": "juego.gd:2107",
+  "texto": "¡Me equivoqué de casa!"
+ },
+ {
+  "id": "b5ea606876fe",
+  "personaje": "Carabinero",
+  "contexto": "juego.gd:2108",
+  "texto": "Ya. Que no se repita."
+ },
+ {
+  "id": "cdbfb22b54e3",
+  "personaje": "Carabinero",
+  "contexto": "juego.gd:2112",
+  "texto": "No me interesa si se vende o no. La próxima denuncia, se acaba."
+ },
+ {
+  "id": "cd69683be943",
+  "personaje": "???",
+  "contexto": "juego.gd:2132",
+  "texto": "...aquí siempre tocaba él."
+ },
+ {
+  "id": "535ce36107b9",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2133",
+  "texto": "¿Cabro? ...¿Dónde te metiste?"
+ },
+ {
+  "id": "25a9441fffe2",
+  "personaje": "Feña",
+  "contexto": "juego.gd:2148",
+  "texto": "Oye, Nico... ¿quién dejó eso en el escenario?"
+ },
+ {
+  "id": "0d34c994a9b8",
+  "personaje": "Feña",
+  "contexto": "juego.gd:2149",
+  "texto": "Nadie se ha subido. Te lo juro."
+ },
+ {
+  "id": "7867bc7126fb",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2190",
+  "texto": "Nico, está entrando agua al escenario. ¿Desenchufamos?"
+ },
+ {
+  "id": "2d169ecf7543",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2191",
+  "texto": "Tranqui, es un alargador no más. Aguanta."
+ },
+ {
+  "id": "ab1a00446d21",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2192",
+  "texto": "...Ya po. Una más y nos vamos. El tema nuevo."
+ },
+ {
+  "id": "ca382c6a7463",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2193",
+  "texto": "Todavía no tiene final. Lo inventamos tocando."
+ },
+ {
+  "id": "86e8418b018e",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2205",
+  "texto": "Yo enchufé todo a ese alargador."
+ },
+ {
+  "id": "61543e19802e",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2206",
+  "texto": "Nunca terminamos el tema."
+ },
+ {
+  "id": "0a54a92550fc",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2251",
+  "texto": "Te estaba esperando pa terminar el tema."
+ },
+ {
+  "id": "19198e0cf0b9",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2253",
+  "texto": "¿Tomaste? Te dije que no se toma cuando hay cables enchufados."
+ },
+ {
+  "id": "0961cec7b584",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2254",
+  "texto": "...Fueron unas pocas."
+ },
+ {
+  "id": "c57880f92f44",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2255",
+  "texto": "Eso decía yo."
+ },
+ {
+  "id": "8bef4129f208",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2257",
+  "texto": "Traje tu cuaderno. La última línea la escribí yo."
+ },
+ {
+  "id": "308f43cf32dd",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2258",
+  "texto": "...¿Y cómo termina?"
+ },
+ {
+  "id": "6e5c194470f4",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2259",
+  "texto": "\"Que no se apague el patio.\""
+ },
+ {
+  "id": "cc49702e4617",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2260",
+  "texto": "Filete."
+ },
+ {
+  "id": "0af21b589c5d",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2262",
+  "texto": "No sé cómo termina, Pato."
+ },
+ {
+  "id": "2a9e3be99b6c",
+  "personaje": "Pato",
+  "contexto": "juego.gd:2263",
+  "texto": "Yo tampoco. Por eso te esperaba."
+ },
+ {
+  "id": "ababd17bb749",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2356",
+  "texto": "La abuela con el Tata en Cartagena, el 71. Ella con el mismo peinado que tiene ahora."
+ },
+ {
+  "id": "521f1e931703",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2357",
+  "texto": "Y esta es del cumpleaños del Pato, en el patio. Los dos con la cara llena de torta."
+ },
+ {
+  "id": "522fba02ceb0",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2361",
+  "texto": "\"Promesa de compraventa\". Entrega del inmueble: 30 de agosto. Firmado por ella."
+ },
+ {
+  "id": "ede9c8ab823e",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2362",
+  "texto": "Hay una lista escrita a mano: \"llevar: loza, máquina, fotos, caja del Pato\"."
+ },
+ {
+  "id": "6ebfbbbd7e5d",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2366",
+  "texto": "...La abuela la deja prendida pa no sentirse sola. Eso es."
+ },
+ {
+  "id": "04400f01084f",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2368",
+  "texto": "Las noticias. Lluvia pal fin de semana. Ojalá que no."
+ },
+ {
+  "id": "3cb49397bdc0",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2372",
+  "texto": "¿Aló? ...¿Aló?"
+ },
+ {
+  "id": "e91de7b44080",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2375",
+  "texto": "El teléfono de disco. La abuela se sabe todos los números de memoria."
+ },
+ {
+  "id": "6a3df4d2b2ce",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2377",
+  "texto": "El Pato se quedaba aquí cuando peleaba con su viejo. O sea, casi todos los fines de semana."
+ },
+ {
+  "id": "7e4123d9f212",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2378",
+  "texto": "La abuela nunca quiso sacar el colchón."
+ },
+ {
+  "id": "f5a4617a08de",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2382",
+  "texto": "El ampli del Pato. Diez watts y un zumbido que no se le quitaba nunca."
+ },
+ {
+  "id": "6d828dfbfa18",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2390",
+  "texto": "El chat abierto. La Vale está conectada: \"ya voy, guárdame una chela\"."
+ },
+ {
+  "id": "dd3fc0563118",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2391",
+  "texto": "En el escritorio hay una carpeta que se llama \"patio de luz - maquetas\". No la abro hace cinco años."
+ },
+ {
+  "id": "be0a8b57f432",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2393",
+  "texto": "La primera guitarra. La compramos con el Pato en el persa, a medias. Él la afinaba, yo la rompía."
+ },
+ {
+  "id": "080d71003837",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2398",
+  "texto": "La radio del Tata. Todavía tiene puesta la radio de las noticias, la de siempre."
+ },
+ {
+  "id": "08ea3c5e942a",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2400",
+  "texto": "El calefón con su llamita azul. La abuela le dice \"el Lucho\". No sé por qué."
+ },
+ {
+  "id": "561659436330",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2402",
+  "texto": "La loza buena. Se usó dos veces: el matrimonio de mi mamá y el funeral del Pato."
+ },
+ {
+  "id": "99ccf9227bee",
+  "personaje": "Público",
+  "contexto": "juego.gd:2488",
+  "texto": "¡Eeeeh! ¡Otra, otra!"
+ },
+ {
+  "id": "dc85dfa6da4e",
+  "personaje": "Nico",
+  "contexto": "juego.gd:2489",
+  "texto": "...¿Nadie más vio eso?"
+ }
+]

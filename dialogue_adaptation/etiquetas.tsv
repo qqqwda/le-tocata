@@ -1,0 +1,394 @@
+# id	etiquetas_v3	ambiente (dónde y cómo se dice)
+# Reemplaza las etiquetas de adaptacion.tsv. Máximo 2 por línea. Con la banda tocando, el juego genera
+# además una versión gritada: [shouting] + la emoción de la línea (sin [whispers]/[softly]).
+2d8709d45a2a	[annoyed]	tocata, fila del portón con la banda sonando
+4ea8a3885e63	[excited] [mischievously]	tocata, Kevin grita desde la fila
+dc656653c597	[excited] [rushed]	tocata, Kevin se cuela hasta Nico
+b1b2bea177fd	[deadpan]	tocata, Nico no se acuerda
+c805307b3ff1	[mischievously]	tocata, Kevin inventa
+99214ee01e96	[appalled] [laughs]	tocata, Kevin indignado por la luca
+f0e3c23e770f	[mischievously]	tocata, ofrece la sopaipilla
+523da1bbeb50	[sighs] [deadpan]	tocata, Nico cansado
+3d20fb0a44ca	[nervous] [hesitant]	tocata, Kevin pillado mintiendo
+d677d998c5ff	[deadpan]	tocata, Nico lo desarma
+72233c69957a	[nervous] [chuckles]	tocata, Kevin pillado
+01cdd7d361c5	[excited] [laughs]	tocata, Kevin logra entrar
+1fc0d4f6d4eb	[deadpan]	tocata
+44411ea1ae04	[mischievously]	tocata
+f190cd4a90de	[whispers] [mischievously]	tocata, Kevin distrae a Nico
+ac5e5e20d3a4	[surprised]	tocata, Nico se da vuelta
+7c6c779ec388	[laughs harder] [shouting]	calle, Kevin arranca corriendo
+fc508be63041	[laughs] [rushed]	calle, corriendo; lo corta el auto
+58adf0a0589d	[scared] [shouting]	calle, vuela por el aire en cámara lenta
+16fe3012794a	[shouting] [angry]	calle, conductor fuera del auto
+9785b6f88311	[tired] [wheezing]	calle, Kevin tirado en el suelo
+96f902437d99	[laughs harder]	tocata, el público mira desde el portón
+a8c08ffce8f3	[deadpan]	calle, paramédico de noche, profesional
+9292013f0963	[hesitant] [tired]	calle, Kevin aturdido
+bc6804335b87	[deadpan]	calle, paramédica lo sube a la camilla
+f8f126daf4a4	[shouting] [excited]	calle, desde la ambulancia que se va
+15a5a07373bc	[sheepish]	tocata, Kevin vuelve con parche
+a0d4f44df61f	[sighs] [annoyed]	tocata, Kevin cuenta su odisea
+10dc43a4d552	[sighs] [chuckles]	tocata, Nico se rinde
+253573bcdedd	[excited]	tocata, Kevin con parche, orgulloso
+708ea3bd499f	[annoyed] [chuckles]	tocata, Kevin con parche
+64b91e83c260	[whispers] [nervous]	tocata, Kevin con parche, en confianza
+f1555724c243	[sings] [slurring]	calle, don Enrique curao cantando en la esquina
+f31a1e72a17d	[shouting] [annoyed]	calle, vecino desde la ventana
+e431d33b9bd1	[sings] [softly]	calle, don Enrique se apaga
+32b98e89223a	[excited] [laughs]	tocata, frente al escenario
+258365484538	[shouting] [excited]	tocata, el cabro salta del escenario
+5fb6afbf6d1d	[tired] [wheezing]	tocata, cara en el pasto
+2a63cf34d5ba	[shouting] [excited]	tocata, pogo
+8508c80a17ec	[shouting] [frustrated]	tocata, pogo sobre la mesa de las chelas
+1e9b40e65aa6	[laughs]	tocata, el público celebra igual
+53344a11f659	[mischievously]	tocata, junto al cable con zapatillas
+531961a8bb07	[shouting] [laughs]	tocata, la zapatilla quedó colgando
+89e29ba2160d	[sighs] [deadpan]	tocata, se da cuenta tarde
+0b013bc1f28a	[scared] [shouting]	calle, sopaipillero ve el atropello
+16077f3c8a9f	[annoyed] [shouting]	calle, Carmen desde la reja
+599d10110e54	[deadpan] [chuckles]	calle, cuidador
+afeea7fe7dae	[laughs harder] [slurring]	calle, el curao
+b66b5c1ad959	[scared] [shouting]	calle, Nico vuela atropellado
+1efd095681c4	[shouting] [angry]	calle, chofer de la micro asomado
+64b68a216eef	[shouting] [angry]	calle, chofer
+05224f000461	[annoyed]	calle, chofer
+063b5e4004d0	[hesitant] [slurring]	tocata, Nico con 5 chelas, se frena
+9ba48301c353	[exhales] [happy]	tocata, primera chela
+3d351c9dd7f6	[mischievously]	tocata, segunda chela
+f098bca26815	[slurring] [curious]	tocata, ya mareado
+c20a19f71821	[slurring] [giggles]	tocata, curao cariñoso
+24e6307ee319	[slurring] [hesitant]	tocata, curao, algo inquieto
+9573dfc713ab	[excited] [laughs]	tocata, el público lo ve tomando
+26294037af31	[chuckles] [sarcastic]	tocata, el Feña lo pilla
+8bd66678bf3d	[hiccups]	tocata, hipo
+e30c33e5e2f7	[curious]	tarde, plaza Los Aromos, pokemones
+48442709abc1	[deadpan]	tarde, plaza
+2bae0630ddeb	[appalled]	tarde, plaza
+f4f6655d711e	[annoyed]	tarde, plaza, interrumpen el ensayo
+200af9d0108a	[laughs]	tarde, plaza
+2edacbcfe7b5	[sarcastic]	noche, plaza, la tocata se oye lejos
+ab1155a27034	[giggles]	noche, plaza
+342f9aea28a0	[hesitant] [softly]	noche, plaza, algo raro
+99056af6b3e3	[softly] [hesitant]	noche, plaza, algo raro
+8023a6de2065	[whispers]	noche, plaza, la animita
+759799ed7780	[happy] [shouting]	tarde, sopaipillero pregonando en la esquina
+c9dcd779cb30	[casual]	tarde, calle
+38705699176a	[casual]	tarde, calle
+a9fc0db1f7b1	[warmly]	tarde, sopaipillero nostálgico
+9d68e162805e	[chuckles]	tarde, sopaipillero
+a428ad566584	[deadpan]	tarde, sopaipillero mira el cielo
+9954cb455308	[excited] [chuckles]	tarde, cuidador de autos haciendo señas
+0eb1c7385511	[curious]	tarde, cuidador
+684311bec7dd	[chuckles]	tarde, cuidador
+2faa47733c6a	[tired]	tarde, paradero, señora esperando la micro
+7d40d4bbbc1b	[annoyed]	tarde, paradero
+e809433b7435	[casual]	tarde, paradero
+9a64acfbd83e	[sighs]	tarde, paradero
+96d541ab91af	[warmly]	tarde, paradero
+e79da09b4b73	[casual]	tarde, cabros en la vereda
+c3a3449f2a17	[casual]	tarde, vereda
+28972aac77df	[mischievously]	tarde, vereda
+527182dde0af	[deadpan]	tarde, vereda
+dd0bc4d1a381	[casual]	tarde, vereda
+3362367a7cc6	[laughs]	tarde, vereda
+131b23d13eb7	[mischievously] [laughs]	tarde, vereda
+766910e7654c	[laughs]	tarde, vereda, la molesta
+6fbbd42632f5	[casual]	tarde, vereda
+c961ef1fbdca	[warmly] [slurring]	tarde, don Enrique con unas copas
+961e8a812922	[warmly]	tarde, calle
+38b5b61c9b3b	[warmly] [slurring]	tarde, don Enrique
+fe854d3dd842	[sad] [slurring]	tarde, don Enrique mira la casa
+4893cbf8fcae	[curious]	tarde, niña jugando a la pelota
+4b8896c7087b	[happy]	tarde, niña
+ae6c59888b56	[whispers]	noche, niña, secreto de niños
+6a8d9bd39c21	[hesitant]	noche, Nico se inquieta
+d623cca08f33	[softly] [hesitant]	noche, niña
+0d7ceab7f6d5	[warmly]	noche, cuidador en la vereda, música de fondo
+facf1f047a0b	[warmly]	noche, cuidador
+26e11e4492e6	[hesitant] [softly]	noche, cuidador, algo raro
+7559f2118def	[curious] [hesitant]	noche, cuidador, olor a quemado
+5d69ad2a619d	[softly]	noche, paradero vacío, la señora sigue ahí
+25ac877acd0a	[softly] [hesitant]	noche, paradero
+ca87ac378977	[softly] [deadpan]	noche, paradero, inquietante
+987962e93289	[whispers]	noche, paradero, recuerda el 2001
+3cfd0f5cbeee	[excited]	noche, cabros afuera de la tocata
+ae9250a52a58	[curious]	noche, vereda
+2100c231c3e7	[hesitant] [curious]	noche, vereda, miran la ventana de arriba
+9be3ca1204fe	[hesitant]	noche, Nico se pone serio
+6b461da20da8	[nervous] [hesitant]	noche, la cabra se asusta
+e9d8c92b4229	[happy] [slurring]	noche, don Enrique más curao
+5cd98b9988af	[sad] [slurring]	noche, don Enrique recuerda el apagón
+71e80f05f910	[whispers] [slurring]	noche, don Enrique vio al Pato
+389f42c8815b	[sighs]	noche, Nico lo despacha
+dc0d8ad731b1	[slurring] [chuckles]	noche, don Enrique se va
+67bd63dcf736	[shouting] [excited]	tarde, predicador en la vereda
+422f44c81e0e	[deadpan]	tarde, Nico le sigue la corriente
+c3be0bbcf57d	[softly] [deadpan]	noche, predicador se pone sombrío
+af31f5f7c87c	[shouting]	noche, predicador
+09001ebda782	[angry] [frustrated]	tocata 2, pasillo, pelea de pareja
+a411dbc28b60	[nervous] [shouting]	tocata 2, pasillo
+a44988fc155d	[angry]	tocata 2, pasillo
+39f86ea50bd6	[nervous]	tocata 2, pasillo
+343b3f7d35fc	[angry] [sarcastic]	tocata 2, pasillo
+f8d4513b46dd	[frustrated] [shouting]	tocata 2, pasillo, Bastián contraataca
+c84f717c036e	[shouting] [crying]	tocata 2, pasillo, la Fran explota
+2fd8b937bc49	[excited]	tocata, la Cata entra por el portón
+824148bfd802	[curious]	tocata, Cata con la cámara
+bda35298b628	[mischievously]	tocata
+a2b8a795d002	[laughs]	tocata
+9058d3676e04	[excited]	tocata, quiere sacarle foto a Nico
+4c14baa6e512	[chuckles]	tocata
+8b7f6dec7b87	[mischievously]	tocata
+cbb8726c03fe	[happy]	tocata, sacando la foto
+ecf73e154069	[excited]	tocata, mira la foto
+3c31ce3f2d12	[hesitant] [softly]	tocata, ve al Pato en la foto
+57eb2d64b9d8	[hesitant]	tocata, Nico se da vuelta
+bd67c32481b9	[nervous] [chuckles]	tocata, la Cata se ríe del susto
+6ab3af8d9013	[angry]	tocata 2, pasillo, meten a Nico en la pelea
+4ce3944364f7	[nervous]	tocata 2, pasillo
+0bae8cf5f286	[sighs]	tocata 2, se calma
+2a63fbf5cfb2	[softly] [hesitant]	tocata 2, reconciliación
+edcc4682dfe5	[excited]	tocata 2, público mirando
+b662d42feeda	[sarcastic]	tocata 2
+62f991b35d6b	[angry]	tocata 2
+2f5987a6b3b7	[softly]	tocata 2, Nico les pasó una chela
+3d29e228fa60	[mischievously]	tocata 2
+8f17abcfe9b9	[annoyed]	tocata 2
+ab054091e160	[sheepish]	tocata 2
+871ba05a5499	[deadpan]	tocata 2, Nico se hace el leso
+00f80923500c	[angry] [crying]	tocata 2, la Fran se va
+df7b2dc2826f	[sobbing]	tocata 2, Bastián llorando en el pasillo
+d2d6de55c78f	[sobbing]	tocata 2
+ad3751c5c510	[sobbing]	tocata 2
+36fed1f412a8	[sarcastic] [warmly]	tarde, casa, la abuela en la cocina
+ecba4dcb7d56	[tired]	tarde, casa, Nico recién levantado
+fe6116148c6a	[softly]	tarde, casa
+3b7cff9c7121	[hesitant]	tarde, casa, a Nico le cuesta decirlo
+6116a02459e4	[warmly] [softly]	tarde, casa
+8d043829fe2f	[softly]	tarde, casa, Nico lo dice
+915531b612ca	[warmly] [chuckles]	tarde, casa
+82143f12945c	[sighs] [softly]	tarde, casa, Nico no quiso hablar
+978bf47a0c70	[warmly]	tarde, casa, encargo del pan
+0b34a61f56dc	[casual]	tarde, casa
+d2ab23303167	[casual]	tarde, casa
+d3429b214cca	[thoughtful]	tarde, patio, Nico para sí
+d6f36be160d1	[thoughtful]	tarde, patio, Nico para sí
+39ad63ddcfdf	[hesitant] [softly]	noche, casa oscura, la abuela en su pieza
+e4dd3d13ae75	[softly]	noche, casa
+12566866b120	[hesitant]	noche, casa
+b28ee59ce04d	[softly]	noche, casa, inquietante
+6f6af9c34315	[softly] [tired]	casa, la abuela
+811434cb1eb0	[curious]	casa, la abuela
+0bebb2a465b2	[warmly]	casa, la abuela
+07a542f3175f	[warmly]	casa, la abuela
+e4b9ca3f5e94	[warmly]	casa, la abuela con su tecito
+15c24b222a48	[happy]	tarde, cocina, vuelve con el pan
+e74bacaa363d	[warmly]	tarde, cocina
+e166badef386	[softly] [sad]	tarde, cocina, la abuela se sincera
+cdf6c0d901bc	[warmly] [sad]	tarde, cocina
+5eb92903d1b8	[softly]	tarde, cocina
+86b6d8be1968	[chuckles]	tarde, cocina
+f503833dc872	[annoyed]	tarde, cocina, la abuela lo manda
+7e265cf82c71	[softly] [hesitant]	tarde, cocina
+84083fa58f79	[warmly]	tarde, almacén de don Tito
+a94306b12a3f	[casual]	tarde, almacén
+0890b01f5404	[curious] [chuckles]	tarde, almacén
+7bb07a27fc31	[sighs]	tarde, almacén
+084ed43ce742	[happy]	tarde, almacén, don Tito saluda
+b9c7819bda50	[casual]	tarde, almacén
+6355b5fe567c	[curious]	tarde, almacén, copuchento
+853deb1b9458	[sighs]	tarde, almacén
+71a4368f02e6	[thoughtful]	tarde, almacén
+815d2f8749b5	[happy]	tarde, almacén
+ef1d8b1654d2	[mischievously]	tarde, almacén
+f0503245b721	[laughs]	tarde, almacén
+c53c2dffd06c	[warmly]	tarde, almacén
+7e9c321440c9	[warmly]	atardecer, botillería, por la reja
+db141d09f290	[casual]	botillería
+25e38775814a	[chuckles]	botillería
+af0912e49b12	[thoughtful]	botillería, se pone serio
+878e757168ac	[softly] [sad]	botillería, recuerda el 2001
+ec7d12832f23	[softly] [sad]	botillería
+92261267c9a3	[sighs]	botillería
+7dd13fefced1	[softly]	botillería
+6b7daa71ddea	[warmly]	botillería
+529c4900e928	[tired]	noche, botillería cerrando
+163310623daa	[annoyed]	noche, botillería
+7661bde6b59a	[tired]	noche, botillería cerrada, por la reja
+470669cb8621	[softly]	casa de la Carmen, ya ablandada
+45cd551aa85f	[annoyed]	casa de la Carmen
+898d48e6eed9	[annoyed] [sarcastic]	tarde, puerta de la Carmen
+4ad14384f2f8	[nervous]	tarde, puerta de la Carmen
+b1dbc080bc96	[sarcastic] [sad]	tarde, puerta de la Carmen
+6ff307c0839f	[softly] [sad]	tarde, la Carmen recuerda
+83316bd1c223	[sad]	tarde, la Carmen
+76480f661ba8	[annoyed]	tarde, la Carmen
+928bc2facd3c	[annoyed]	tarde, la Carmen
+0d0cbd3dabcf	[nervous]	tarde, Nico con el kuchen
+717555d8ffee	[sarcastic]	tarde, la Carmen
+b633a904d9b5	[sheepish]	tarde
+67af6768799d	[chuckles] [warmly]	tarde, la Carmen se ablanda
+29e02d9ceaf0	[softly]	tarde, bodega, el alargador nuevo
+f0a392b0e2d9	[softly] [sad]	tarde, bodega, el cuaderno del Pato
+fbd81837729c	[thoughtful]	tarde, patio
+59e288fdff68	[thoughtful]	tarde, calle
+2e5edb3eb21b	[annoyed] [curious]	tarde, poste, el flyer de la oveja
+88e7d2e60bb6	[shouting] [excited]	atardecer, el Feña grita desde el furgón
+f6c631642753	[annoyed] [shouting]	atardecer, chofer de la 317 apurado
+e45bfce9d38c	[thoughtful]	atardecer, vereda
+14c96d57ade3	[excited]	escenario armado
+224c614969ac	[chuckles]	vereda, cargando equipos
+00df8a32ec4e	[deadpan]	vereda, el Mono ofendido
+39cc52727fd0	[excited]	escenario
+797587a41c81	[laughs]	escenario
+61b8b8c0cbd2	[mischievously]	escenario
+893f5681839c	[nervous]	escenario, el Feña emocionado
+6887a1afa1bb	[softly] [sad]	escenario, recuerda al Pato
+f3a9066cafa0	[chuckles]	escenario
+25f631c7320e	[curious] [softly]	escenario, ve el cuaderno
+2a7dcb4e9ca2	[warmly]	escenario
+a205991300bf	[deadpan]	escenario, la Coca rara
+423c257cfe25	[softly] [thoughtful]	escenario
+09c624155038	[deadpan] [chuckles]	escenario
+549d594352ea	[thoughtful]	prueba, tablero de luz
+a71b7575873e	[shouting] [excited]	vuelve la luz en el patio
+fca1e58cf261	[thoughtful]	prueba, el alargador
+a52b4838180c	[softly]	prueba, decide no usar el viejo
+aa1dd4036ebe	[curious]	prueba
+6a202db2f352	[softly]	prueba
+142ad050895b	[excited]	prueba de sonido, al micrófono
+136abf59eefa	[shouting]	prueba de sonido
+c3d7e8a48b98	[happy]	prueba de sonido, terminan
+9b856da103eb	[warmly]	noche, once en la cocina
+ae8074d4bd05	[softly] [sad]	once
+c07558d8ed75	[warmly] [softly]	once
+1298c6eb9e3c	[sad] [hesitant]	once, Nico se quiebra
+df30bd8156e6	[softly] [warmly]	once, la abuela lo consuela
+fad3ba920d29	[softly] [sad]	once
+d24df51af630	[warmly] [chuckles]	once
+a72471633bbe	[softly]	once, ve el cuaderno
+3ba6f863f9e0	[sad] [softly]	once
+43dde696239e	[warmly]	once
+a18c2a8cb5c0	[chuckles] [mischievously]	once, se va a acostar
+0ae6169f189a	[thoughtful]	tocata, se abre el portón
+b5252d034b7d	[shouting] [excited]	tocata, la Jota al micrófono
+2a5b46382c9c	[shouting] [annoyed]	tocata, apagón
+97645a0736fc	[sighs]	tocata, apagón, Nico en el tablero
+5a07922068f2	[sighs] [frustrated]	tocata, apagón
+529142af4828	[shouting] [annoyed]	tocata, guitarrista desde el escenario
+5110f314c77b	[shouting]	tocata, público pide chela
+c3e4cb8cc68b	[shouting]	tocata
+eb38a775355a	[casual]	tocata
+bef244a453e6	[annoyed]	tocata, se va por falta de chela
+5891c508ea07	[shouting] [frustrated]	tocata, el Feña apurado
+c91a425b8cf0	[happy]	tocata, conversa con Nico
+5396376c9d4d	[sad]	tocata
+35166255b96e	[softly] [sad]	tocata
+1b6a03c9b9f1	[curious]	tocata
+83e28a3ddec0	[chuckles]	tocata
+e71a998a4da3	[sarcastic]	tocata
+9f51f5ab7f9e	[laughs]	tocata
+886ab4b9d0e3	[sarcastic]	tocata
+e187ffc65952	[curious]	tocata
+f34d7969ec6b	[happy]	tocata
+aeb7c2250ad7	[excited] [laughs]	tocata
+490ec8ee6e6e	[chuckles]	tocata
+7890129bcce5	[sighs]	tocata
+60a6cc0708f0	[excited]	tocata
+2bf4389ea2aa	[annoyed]	tocata
+cf1c45ea61b7	[sad]	tocata
+de43893de8f9	[sarcastic]	tocata
+ccef89b4a72c	[frustrated]	tocata
+8c8ee065bbf7	[chuckles]	tocata
+52b06ce26030	[sarcastic]	tocata
+3f3d7d2c0482	[annoyed]	tocata
+f0bd3f7c3f54	[softly] [deadpan]	tocata, el cabro del polerón en la fila
+4c9b264a13d2	[scared] [hesitant]	tocata, Nico se hiela
+f793abcd0cfd	[softly] [deadpan]	tocata, el cabro
+93e9480d1afe	[softly]	tocata, llega la Vale
+c5b3e5f39100	[casual]	tocata, paga en la fila
+fc680b1f13a1	[curious]	tocata, fila
+21f1e236c09d	[chuckles]	tocata, fila
+ae59e2cef285	[sad]	tocata, fila
+7d5058e3656b	[hesitant]	tocata, fila
+a4687db1fb4b	[excited]	tocata, fila
+759e137d971d	[sighs]	tocata, fila
+3c6978e175f4	[excited]	tocata, fila
+03e4293ea623	[excited]	tocata, recibe chela
+a3ec017f02c6	[happy]	tocata, recibe chela
+0dbb3c79fee4	[warmly]	tocata, recibe chela
+a72f2b9e1dab	[excited]	tocata, recibe chela
+67ee6d53bacd	[shouting] [angry]	tocata, la Carmen por la pandereta
+e808b0ffb73e	[shouting] [annoyed]	tocata, la Carmen
+785c4837b668	[shouting] [angry]	tocata, la Carmen, último aviso
+c5ed22506c6a	[shouting] [nervous]	tocata, la Coca ve al Rata
+cfedd9a7ff53	[mischievously]	tocata, el Rata en el fondo del patio
+b837ea05cdec	[casual]	tocata
+5b9433a1170b	[sighs]	tocata, el Rata paga
+184e5df0e7a4	[softly]	tocata, el Rata se pone serio
+fcec985971b9	[sad] [softly]	tocata
+224c5c27b6bd	[sighs]	tocata, el Rata se va
+3f9112610f2a	[shouting] [excited]	tocata, la Jota cierra el set
+a8db2bf170fc	[softly]	entretiempo, la Vale atrás en el patio
+2d6d9279e286	[softly] [sad]	entretiempo
+239a4a8f2662	[chuckles] [sarcastic]	entretiempo
+e302d1d96d7c	[slurring] [nervous]	entretiempo, Nico curao se excusa
+909a15e09c12	[deadpan]	entretiempo
+63ed069bc8a8	[softly] [sad]	entretiempo
+95ea52a3e83b	[softly] [warmly]	entretiempo
+5cf1ca7ad7bf	[softly]	entretiempo
+dd92991a1c62	[sad] [chuckles]	entretiempo
+7bf262c261d0	[softly]	tocata 2, el Mono al micrófono
+fadb31f48124	[softly] [sad]	tocata 2, al micrófono
+758ff84b8f7f	[laughs harder]	tocata 2, un perro en el escenario
+8f6503b20e15	[shouting] [frustrated]	tocata 2
+c6b06ec0c281	[laughs] [shouting]	tocata 2
+e26e68a84c20	[whispers] [nervous]	tocata 2, ven la patrulla
+853860d6b6de	[deadpan]	tocata 2, carabinero en el portón
+59e257d03bed	[nervous]	tocata 2
+da25526e4e37	[deadpan]	tocata 2
+d46d400e10a5	[shouting] [excited]	tocata 2, la Carmen sale a defenderlos
+2841364437e3	[curious] [deadpan]	tocata 2
+f6c64b8a4cc0	[nervous] [chuckles]	tocata 2
+b5ea606876fe	[sighs]	tocata 2
+cdbfb22b54e3	[deadpan] [annoyed]	tocata 2
+cd69683be943	[whispers]	tocata 2, apagón, voz del cabro en la oscuridad
+535ce36107b9	[scared] [hesitant]	tocata 2, apagón
+25a9441fffe2	[hesitant]	tocata 2, aparece algo en el escenario
+0d34c994a9b8	[scared]	tocata 2
+7867bc7126fb	[nervous] [softly]	recuerdo 2001, lluvia sobre el escenario
+2d169ecf7543	[casual] [chuckles]	recuerdo 2001, Nico confiado
+ab1a00446d21	[sighs] [softly]	recuerdo 2001
+ca382c6a7463	[happy] [softly]	recuerdo 2001, entusiasmado con el tema
+86e8418b018e	[sad] [softly]	después del recuerdo, Nico solo
+61543e19802e	[sad] [whispers]	después del recuerdo
+0a54a92550fc	[softly] [warmly]	final, el Pato en el escenario vacío
+19198e0cf0b9	[softly] [sad]	final, el Pato lo reta
+0961cec7b584	[sheepish]	final
+c57880f92f44	[chuckles] [sad]	final
+8bef4129f208	[softly]	final, Nico con el cuaderno
+308f43cf32dd	[curious] [softly]	final
+6e5c194470f4	[softly]	final, la última línea de la canción
+cc49702e4617	[chuckles] [warmly]	final
+0af21b589c5d	[sad] [softly]	final sin cuaderno
+2a9e3be99b6c	[softly] [sad]	final sin cuaderno
+ababd17bb749	[warmly] [softly]	casa en silencio, fotos
+521f1e931703	[chuckles] [sad]	casa, fotos
+522fba02ceb0	[thoughtful]	casa, papeles de la venta
+ede9c8ab823e	[sad] [softly]	casa
+6ebfbbbd7e5d	[softly]	casa, la tele prendida
+04400f01084f	[thoughtful]	casa, la tele
+3cb49397bdc0	[hesitant] [whispers]	casa, el teléfono suena y no hay nadie
+e91de7b44080	[warmly]	casa
+6a3df4d2b2ce	[softly] [chuckles]	casa, pieza del Pato
+7e4123d9f212	[softly] [sad]	casa, pieza del Pato
+f5a4617a08de	[chuckles] [sad]	casa, pieza del Pato
+6d828dfbfa18	[softly]	casa, pieza de Nico, el computador
+dd3fc0563118	[softly] [sad]	casa, pieza de Nico
+be0a8b57f432	[warmly] [chuckles]	casa, pieza de Nico
+080d71003837	[softly]	casa, la radio del Tata
+08ea3c5e942a	[chuckles]	casa, baño, el calefón
+561659436330	[softly] [sad]	casa, la loza buena
+99ccf9227bee	[shouting] [excited]	tocata 2, el público pide otra
+dc85dfa6da4e	[whispers] [scared]	tocata 2, Nico vio algo que nadie más vio

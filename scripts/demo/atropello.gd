@@ -7,11 +7,11 @@ extends Node
 const MICRO := preload("res://scripts/barrio/micro.gd")
 
 const COMENTARIOS := [
-	["Sopaipillero", "¡¿Está bien, mijo?! ¡Mire pa los lados!"],
+	["Sopaipillero", "¡Chuta! ¡¿Está bien, mijo?! ¡Mire pa los lados!"],
 	["Cabros", "¡JAJAJAJA! ¡Voló el Nico! ¡Otra, otra!"],
-	["Señora Carmen", "¡Ya es la tercera vez, Nico! ¡Le voy a contar a tu abuela!"],
-	["Cuidador", "Mijo, la calle no es pa acostarse."],
-	["Curao", "¡Ese cabro vuela más que yo!"],
+	["Señora Carmen", "¡Ya es la tercera vez, Nico, por la cresta! ¡Le voy a contar a tu abuela!"],
+	["Cuidador", "Mijo, la calle no es pa acostarse, po."],
+	["Curao", "¡Ese cabro culiao vuela más que yo!"],
 ]
 const CAIDAS := [
 	# [pitch de la cabeza, giro de la cámara (roll), alto de los ojos, frase]
@@ -109,13 +109,13 @@ func _atropellar(v: Array) -> void:
 	juego.hud.decir("Nico", caida[3], 2.5)
 	await get_tree().create_timer(1.8).timeout
 	if veces >= 3:
-		juego.hud.decir("Señora Carmen", "¡Ya es la %s vez, Nico! ¡Le voy a contar a tu abuela!" % _ordinal(veces))
+		juego.hud.decir("Señora Carmen", "¡Ya es la %s vez, Nico, por la cresta! ¡Le voy a contar a tu abuela!" % _ordinal(veces))
 	else:
 		var c: Array = COMENTARIOS[randi() % COMENTARIOS.size()]
 		if c[0] == "Señora Carmen":
 			c = COMENTARIOS[0]
 		juego.hud.decir(c[0], c[1])
-	juego.hud.decir("Chofer", ["¡¿QUÉ TE PASA, CABRO?!", "¡Mira por dónde andai, hueón!", "¡La calle es pa los autos!"][randi() % 3])
+	juego.hud.decir("Chofer", ["¡¿QUÉ TE PASA, CABRO WEÓN?!", "¡Mira por dónde andai, conchetumare!", "¡La calle es pa los autos, culiao!"][randi() % 3])
 
 	# Se levanta.
 	var tw := create_tween().set_parallel(true)

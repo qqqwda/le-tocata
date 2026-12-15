@@ -1,4 +1,9 @@
 {
+ "007c023073b7": {
+  "firma": "fb0c3d28873f",
+  "quien": "Fran",
+  "texto": "¡Y en el Messenger me teníai en 'No disponible' toda la semana, culiao!"
+ },
  "00df8a32ec4e": {
   "quien": "Mono",
   "texto": "Oye."
@@ -11,11 +16,23 @@
   "quien": "Kevin",
   "texto": "¡Sabía! ¡Erís el mejor! ...Oye, ¿y me pasai una chela también?"
  },
+ "03b4eac62281": {
+  "firma": "3b9154b3ff16",
+  "quien": "Cabra",
+  "texto": "¿Y qué bandas tocan? ¿No viene Tronic? ...Ya, era talla. Bueno, no tanto."
+ },
  "03e4293ea623": {
+  "firma": "67fc2fcae90c",
   "quien": "Público",
   "texto": "¡Grande, Nico!"
  },
+ "042e7e57b88a": {
+  "firma": "1cb03298bb62",
+  "quien": "Asistente",
+  "texto": "¡Nico! Cuánto tiempo, weón."
+ },
  "04400f01084f": {
+  "firma": "d3e0dc2e733a",
   "quien": "Nico",
   "texto": "Las noticias. Lluvia pal fin de semana. Ojalá que no."
  },
@@ -27,23 +44,43 @@
   "quien": "Nico",
   "texto": "...No. Ya no más. Hay cables enchufados."
  },
+ "0650956dea87": {
+  "firma": "ceccbc56db77",
+  "quien": "Jota",
+  "texto": "¡Wena, patio culiao! ¡Somos los Cables Pelaos y esto es ruido!"
+ },
+ "0659126fd9e6": {
+  "firma": "d84577e6c688",
+  "quien": "Chofer",
+  "texto": "¡Ya, cabros culiaos, bajen luego esa batería que voy atrasado!"
+ },
+ "0687ed23b7d6": {
+  "firma": "73bab733f8d0",
+  "quien": "Público",
+  "texto": "¡Oye, weón! ¡Una chela acá!"
+ },
  "07a542f3175f": {
+  "firma": "802dc56ef9ce",
   "quien": "Abuela",
   "texto": "No dejes que se metan a la cocina con las botellas."
  },
  "080d71003837": {
+  "firma": "81bdeb5f8d22",
   "quien": "Nico",
   "texto": "La radio del Tata. Todavía tiene puesta la radio de las noticias, la de siempre."
  },
  "084ed43ce742": {
+  "firma": "204cd3028fb0",
   "quien": "Don Tito",
   "texto": "¡Nicolás! ¿Lo de siempre pa la señora Elena?"
  },
  "0890b01f5404": {
+  "firma": "80418cbe2a73",
   "quien": "Don Tito",
   "texto": "Esos flyers con la oveja... ¿son suyos? Me tienen la vitrina llena."
  },
  "08ea3c5e942a": {
+  "firma": "079181714d52",
   "quien": "Nico",
   "texto": "El calefón con su llamita azul. La abuela le dice \"el Lucho\". No sé por qué."
  },
@@ -52,22 +89,27 @@
   "texto": "¡Le firmaste el flog a la Cata! ¡Con corazón! ¡Con CORAZÓN, Bastián!"
  },
  "0961cec7b584": {
+  "firma": "bbeeb55794e8",
   "quien": "Nico",
   "texto": "...Fueron unas pocas."
  },
  "09c624155038": {
+  "firma": "4f68656542c1",
   "quien": "Coca",
   "texto": "Tu abuela me ofreció once. Creo que me voy a quedar a vivir aquí."
  },
  "0a54a92550fc": {
+  "firma": "58c8f16b949d",
   "quien": "Pato",
   "texto": "Te estaba esperando pa terminar el tema."
  },
  "0ae6169f189a": {
+  "firma": "82ff8037279d",
   "quien": "Nico",
   "texto": "Se abrió la tocata. Una luca la entrada. Que no se pase el ruido..."
  },
  "0af21b589c5d": {
+  "firma": "6394926ef715",
   "quien": "Nico",
   "texto": "No sé cómo termina, Pato."
  },
@@ -76,18 +118,27 @@
   "texto": "¡¿Está bien, mijo?! ¡Mire pa los lados!"
  },
  "0b34a61f56dc": {
+  "firma": "ae8e8f9ff908",
   "quien": "Abuela",
   "texto": "El almacén, cruzando el pasaje, a la izquierda. Ya sabes."
  },
  "0bae8cf5f286": {
+  "firma": "a2c9816bac59",
   "quien": "Fran",
   "texto": "...Tiene razón el Nico."
  },
  "0bebb2a465b2": {
+  "firma": "55306b87b3ed",
   "quien": "Abuela",
   "texto": "Ponte un chaleco, que en la noche hiela."
  },
+ "0c27918d0aae": {
+  "firma": "5014dd4c4a94",
+  "quien": "Público",
+  "texto": "Mañana tengo prueba de cálculo. Me importa un pico."
+ },
  "0d0cbd3dabcf": {
+  "firma": "98b6a9e40532",
   "quien": "Nico",
   "texto": "Le traje un kuchen, señora Carmen. De manzana."
  },
@@ -96,32 +147,62 @@
   "texto": "Nadie se ha subido. Te lo juro."
  },
  "0d7ceab7f6d5": {
+  "firma": "8ef3e1b2bd97",
   "quien": "Cuidador",
   "texto": "Buena la música, joven. Desde aquí se escucha clarito."
  },
  "0dbb3c79fee4": {
+  "firma": "9d87243ebee1",
   "quien": "Público",
   "texto": "Salud por la casa de la abuela."
+ },
+ "0de54cb3e678": {
+  "firma": "903f2fd54538",
+  "quien": "Kevin",
+  "texto": "¿Una luca? ¿UNA LUCA? Si los Cables suenan como lavadora, conchetumare."
  },
  "0eb1c7385511": {
   "quien": "Cuidador",
   "texto": "¿Esos cabros con la batería son suyos? Se bajaron de la micro con todo. Valientes."
  },
+ "0eb4922d10d3": {
+  "firma": "f5425eec9ccd",
+  "quien": "Nico",
+  "texto": "¿El patio siempre estuvo chueco, weón?"
+ },
+ "109104dfe716": {
+  "firma": "5612ed196544",
+  "quien": "Cata",
+  "texto": "Salió la raja. Mira."
+ },
  "10dc43a4d552": {
+  "firma": "0f5309b6281e",
   "quien": "Nico",
   "texto": "...Pasa, Kevin."
  },
+ "1206cd075795": {
+  "firma": "3b7626d9001e",
+  "quien": "Cabra",
+  "texto": "¡A que no le achuntai al cable, weón!"
+ },
  "12566866b120": {
+  "firma": "f1a12baecad3",
   "quien": "Abuela",
   "texto": "Ah. Claro. El Nico. Anda, anda, que te están esperando."
  },
  "1298c6eb9e3c": {
+  "firma": "c413c73b9e43",
   "quien": "Nico",
   "texto": "Fue mi culpa. Yo enchufé todo a ese alargador."
  },
  "131b23d13eb7": {
   "quien": "Cabra",
   "texto": "¿Y qué bandas tocan? ¿No viene Tronic? ...Ya, era broma. Bueno, no tanto."
+ },
+ "13428171b378": {
+  "firma": "b6e0ec8dbd1b",
+  "quien": "Cabro",
+  "texto": "¿Tení un pucho? ...Ya, filo."
  },
  "136abf59eefa": {
   "quien": "Feña",
@@ -131,15 +212,26 @@
   "quien": "Mono",
   "texto": "¡Probando, probando! Uno, dos... ¡Suena!"
  },
+ "146c40ba1036": {
+  "firma": "da0ac1228814",
+  "quien": "Cabra",
+  "texto": "Oye weón, ¿quién es el de la ventana de arriba de tu casa? Nos estaba mirando."
+ },
  "14c96d57ade3": {
   "quien": "Feña",
   "texto": "¡Eso! Ahora danos luz y corriente, Nico."
+ },
+ "15146b7ce493": {
+  "firma": "59285acf4466",
+  "quien": "Bastián",
+  "texto": "¡Y tú pusiste una de Gufi en tu nick y era obvio que era pal Seba, po!"
  },
  "15a5a07373bc": {
   "quien": "Kevin",
   "texto": "Toma. Tu luca. Y una sopaipilla, de disculpa."
  },
  "15c24b222a48": {
+  "firma": "4b501cae0873",
   "quien": "Nico",
   "texto": "Llegó el pan, abuela. Calientito."
  },
@@ -148,6 +240,7 @@
   "texto": "¡Ya es la tercera vez, Nico! ¡Le voy a contar a tu abuela!"
  },
  "163310623daa": {
+  "firma": "ec853ee92d60",
   "quien": "Don Lucho",
   "texto": "Ahí en la vereda. Y que no se pase el ruido, que la Carmen ya me llamó a mí también."
  },
@@ -159,7 +252,13 @@
   "quien": "Rata",
   "texto": "Gracias, loco. ¿Sabías que esa noche el Pato quería desenchufar?"
  },
+ "18e10d7c68b9": {
+  "firma": "ac9dfc8ff2af",
+  "quien": "Chofer",
+  "texto": "¡¿QUÉ TE PASA, CABRO WEÓN?!"
+ },
  "19198e0cf0b9": {
+  "firma": "0e5e6dff800e",
   "quien": "Pato",
   "texto": "¿Tomaste? Te dije que no se toma cuando hay cables enchufados."
  },
@@ -167,7 +266,23 @@
   "quien": "Público",
   "texto": "¿Viste la oveja del flyer? Está pegada en todo el barrio."
  },
+ "1ccbe74344b7": {
+  "firma": "33e780e66077",
+  "quien": "Rata",
+  "texto": "Gracias, weón. ¿Cachai que esa noche el Pato quería desenchufar?"
+ },
+ "1d50038472ea": {
+  "firma": "d93d5230f480",
+  "quien": "Kevin",
+  "texto": "Oye weón... ¿ese de allá es un paco?"
+ },
+ "1d9505bad448": {
+  "firma": "b96df546b019",
+  "quien": "Kevin",
+  "texto": "Ya, filo. Oye, yo vengo con la banda, po. Soy el que les carga los cables."
+ },
  "1e9b40e65aa6": {
+  "firma": "eb16e9376dec",
   "quien": "Público",
   "texto": "¡Salud!"
  },
@@ -176,18 +291,40 @@
   "texto": "¡¿QUÉ TE PASA, CABRO?!"
  },
  "1fc0d4f6d4eb": {
+  "firma": "26537bb1bd3a",
   "quien": "Nico",
   "texto": "No."
+ },
+ "1fe6b7dce3a5": {
+  "firma": "ace89528704c",
+  "quien": "Nico",
+  "texto": "...No. Ya no más, weón. Hay cables enchufados."
  },
  "200af9d0108a": {
   "quien": "Pokemona",
   "texto": "Ayer estuvimos en el Portal. Nos echaron. Igual fue bacán."
  },
+ "20144673e2c5": {
+  "firma": "abec3e46447e",
+  "quien": "Público",
+  "texto": "Dicen que el Pato todavía se aparece en las tocatas. Puras weás."
+ },
  "2100c231c3e7": {
   "quien": "Cabra",
   "texto": "Oye, ¿quién es el de la ventana de arriba de tu casa? Nos estaba mirando."
  },
+ "21180c00e434": {
+  "firma": "90d484f75d59",
+  "quien": "Señora",
+  "texto": "Dicen que el otro año las cambian todas. Por unas verdes, con tarjeta. Yo no me voy a aprender esa lesera."
+ },
+ "2182066f6f8a": {
+  "firma": "ba1832e98e0b",
+  "quien": "Público",
+  "texto": "¡Oye weón, no te colís! ¡Hay fila!"
+ },
  "21f1e236c09d": {
+  "firma": "3b107184de8f",
   "quien": "Asistente",
   "texto": "Vengo por la oveja del flyer, jaja."
  },
@@ -200,6 +337,7 @@
   "texto": "Ayúdanos con las cosas, que el bombo pesa más que el Mono."
  },
  "239a4a8f2662": {
+  "firma": "7017967b87e4",
   "quien": "Vale",
   "texto": "...¿Estái curado, Nico? Tení los ojos chiquititos."
  },
@@ -212,22 +350,27 @@
   "texto": "Di como cinco vueltas en el aire, hermano. Cinco. Vi la cordillera en cada una."
  },
  "258365484538": {
+  "firma": "a80bb7109bb9",
   "quien": "Cabro",
   "texto": "¡¡ATÁJENMEEEE!!"
  },
  "25a9441fffe2": {
+  "firma": "02f5770327ae",
   "quien": "Feña",
   "texto": "Oye, Nico... ¿quién dejó eso en el escenario?"
  },
  "25ac877acd0a": {
+  "firma": "4312b036e810",
   "quien": "Nico",
   "texto": "A esta hora ya no pasan, señora. ¿La acompaño a llamar un taxi?"
  },
  "25e38775814a": {
+  "firma": "0c195fd620d0",
   "quien": "Don Lucho",
   "texto": "Baltazar, la del pueblo. Buena elección, mijo. La más heladita y la más barata."
  },
  "25f631c7320e": {
+  "firma": "be3f9667abfb",
   "quien": "Mono",
   "texto": "¿Ese es el cuaderno del Pato? \"Patio de luz\"... nunca nos dejó leerlo entero."
  },
@@ -236,10 +379,17 @@
   "texto": "Nico, ¿no estabai trabajando vo?"
  },
  "26e11e4492e6": {
+  "firma": "0f4de5ffa9b9",
   "quien": "Cuidador",
   "texto": "Oiga... hace rato pasó un cabro chico pa su casa. Solo. Le grité y no me miró."
  },
+ "279d46beccd3": {
+  "firma": "1a8a1e3a0c79",
+  "quien": "Kevin",
+  "texto": "¡Nico, weón! ¿Te acordai de mí? Kevin. Del cumpleaños de la prima del Feña."
+ },
  "2841364437e3": {
+  "firma": "b2d431a0d796",
   "quien": "Carabinero",
   "texto": "...¿Usted hizo la denuncia, señora?"
  },
@@ -247,7 +397,13 @@
   "quien": "Cabra",
   "texto": "¿Una luca? ¿Y si llevamos chela?"
  },
+ "2993dfbb9277": {
+  "firma": "7d33808079f2",
+  "quien": "Cuidador",
+  "texto": "Mijo, la calle no es pa acostarse, po."
+ },
  "29e02d9ceaf0": {
+  "firma": "9ef6a0e7424c",
   "quien": "Nico",
   "texto": "Lo compró la abuela después de esa noche. Nunca lo usamos."
  },
@@ -256,10 +412,12 @@
   "texto": "¡Uuuuuh! ¡Se cortó la luz!"
  },
  "2a63cf34d5ba": {
+  "firma": "2cb73c723b18",
   "quien": "Público",
   "texto": "¡POGO, POGO, POGO!"
  },
  "2a63fbf5cfb2": {
+  "firma": "94fc35f0ae89",
   "quien": "Bastián",
   "texto": "...¿Bailamos?"
  },
@@ -268,22 +426,27 @@
   "texto": "Si terminas la letra, la tocamos. Te lo juro por mi guitarra."
  },
  "2a9e3be99b6c": {
+  "firma": "84e4d930927c",
   "quien": "Pato",
   "texto": "Yo tampoco. Por eso te esperaba."
  },
  "2bae0630ddeb": {
+  "firma": "d2d04f5d7a5d",
   "quien": "Pokemona",
   "texto": "...¿Y cómo existís?"
  },
  "2bf4389ea2aa": {
+  "firma": "3f5c910d7ec4",
   "quien": "Público",
   "texto": "Sácame una foto pal fotolog. No, de este lado. No, de este otro."
  },
  "2d169ecf7543": {
+  "firma": "e1d74f9b188c",
   "quien": "Nico",
   "texto": "Tranqui, es un alargador no más. Aguanta."
  },
  "2d6d9279e286": {
+  "firma": "48d54115c76d",
   "quien": "Vale",
   "texto": "Hace cinco años que no venía. El patio está igual. Más chico, pero igual."
  },
@@ -291,7 +454,13 @@
   "quien": "Público",
   "texto": "¡Oye, no te colís! ¡Había fila!"
  },
+ "2d88c31b424e": {
+  "firma": "83637209cd34",
+  "quien": "Guitarrista",
+  "texto": "¡Nico, súbele, weón! ¡No se escucha ni una wea!"
+ },
  "2e5edb3eb21b": {
+  "firma": "3fb04e2add44",
   "quien": "Nico",
   "texto": "¿Quién chucha hace estos flyers? ...Y dice que es en nuestro patio."
  },
@@ -300,6 +469,7 @@
   "texto": "Se escucha tu tocata hasta acá. Igual es medio fome sin reggaetón."
  },
  "2f5987a6b3b7": {
+  "firma": "e102b35c532f",
   "quien": "Fran",
   "texto": "...¿Una pa los dos?"
  },
@@ -307,13 +477,29 @@
   "quien": "Señora",
   "texto": "¿Usted sabe si pasa la micro amarilla? Llevo media hora."
  },
+ "2fc8a545f192": {
+  "firma": "d62dea10981a",
+  "quien": "Feña",
+  "texto": "¡Eso, weón! Ahora danos luz y corriente, Nico."
+ },
  "2fd8b937bc49": {
   "quien": "Cata",
   "texto": "¡Vengo con los Cables! ¡Soy la del flog! ¡No cobro!"
  },
  "308f43cf32dd": {
+  "firma": "b9ba173717e2",
   "quien": "Pato",
   "texto": "...¿Y cómo termina?"
+ },
+ "31cc8bb00a2b": {
+  "firma": "1c66014fcef9",
+  "quien": "Nico",
+  "texto": "Es pa la señora Carmen. Pa que no hinche tanto esta noche."
+ },
+ "31fad9778c4f": {
+  "firma": "3ce9cd404e40",
+  "quien": "Público",
+  "texto": "¿Alguien tiene saldo? Tengo que mandar un mensaje y me quedan cero pesos, weón."
  },
  "32b98e89223a": {
   "quien": "Público",
@@ -324,6 +510,7 @@
   "texto": "Mi hermano chico dice que la otra vez vio la tocata desde el techo. Le pegaron un reto."
  },
  "342f9aea28a0": {
+  "firma": "4b702039cfd6",
   "quien": "Pokemona",
   "texto": "Oye... hace rato pasó un cabro chico pa tu casa. Solo. Con un polerón como de los noventa."
  },
@@ -331,11 +518,23 @@
   "quien": "Fran",
   "texto": "¡¿Qué tarea?! ¡Si estamos en toma!"
  },
+ "348ac7eb7aa1": {
+  "firma": "ad5989472116",
+  "quien": "Nico",
+  "texto": "Ahora no, gracias. Ando a full con la tocata."
+ },
  "35166255b96e": {
+  "firma": "ae03d4b9fddb",
   "quien": "Público",
   "texto": "Yo vine en el 2001. Esa noche llovía tanto..."
  },
+ "368e7a8c6293": {
+  "firma": "63ee2a89af55",
+  "quien": "Cata",
+  "texto": "¡Vengo con los Cables, po! ¡Soy la del flog! ¡No cobro!"
+ },
  "36fed1f412a8": {
+  "firma": "e064ecf116ef",
   "quien": "Abuela",
   "texto": "Nicolás. ¿Recién te levantaste? Son las cinco y media de la tarde, mijo."
  },
@@ -344,14 +543,17 @@
   "texto": "¿La tocata? Paso a venderles a la salida entonces. A las doce todos tienen hambre."
  },
  "389f42c8815b": {
+  "firma": "34ee45386926",
   "quien": "Nico",
   "texto": "Ya, don Enrique. Váyase a acostar."
  },
  "38b5b61c9b3b": {
+  "firma": "33815cfbce46",
   "quien": "Don Enrique",
   "texto": "Tu abuela es una santa. Una santa, te digo."
  },
  "39ad63ddcfdf": {
+  "firma": "c335bce7f6f7",
   "quien": "Abuela",
   "texto": "...¿Pato? ¿Eres tú, mijito? Cierra la puerta, que entra el frío."
  },
@@ -364,14 +566,17 @@
   "texto": "¡Porque estaba haciendo la tarea!"
  },
  "3b7cff9c7121": {
+  "firma": "0f188511d312",
   "quien": "Nico",
   "texto": "Sí. Toca la Jauría. Primera vez que tocan aquí desde... bueno."
  },
  "3ba6f863f9e0": {
+  "firma": "18f8b36adefc",
   "quien": "Abuela",
   "texto": "Siempre me leía las letras. Esa última nunca me la quiso leer."
  },
  "3c31ce3f2d12": {
+  "firma": "82ddd38cbcfd",
   "quien": "Cata",
   "texto": "...Oye. ¿Quién es el de atrás tuyo?"
  },
@@ -380,6 +585,7 @@
   "texto": "¡Nico! Cuánto tiempo, hermano."
  },
  "3cb49397bdc0": {
+  "firma": "0e6917912300",
   "quien": "Nico",
   "texto": "¿Aló? ...¿Aló?"
  },
@@ -387,17 +593,33 @@
   "quien": "Cabro",
   "texto": "¡Wena la tocata, loco! Salimos a tomar aire no más."
  },
+ "3cff3a8200cd": {
+  "firma": "104599da6a80",
+  "quien": "Bastián",
+  "texto": "¿Y tú de qué lado estai, weón?"
+ },
  "3d20fb0a44ca": {
   "quien": "Kevin",
   "texto": "El baterista. Obvio. Se llama... el Bate. Le decimos el Bate."
  },
  "3d29e228fa60": {
+  "firma": "ddf8d3fb3bed",
   "quien": "Bastián",
   "texto": "Ya. Pero yo tomo primero."
  },
  "3d351c9dd7f6": {
   "quien": "Nico",
   "texto": "...Una más no le hace mal a nadie."
+ },
+ "3dd2d033a6d2": {
+  "firma": "966324a0832d",
+  "quien": "Nico",
+  "texto": "Saltó el automático. El alargador viejo no da más, la wea..."
+ },
+ "3eb806731c77": {
+  "firma": "cffd7fc5421a",
+  "quien": "Nico",
+  "texto": "Ahhh. Baltazar heladita, la raja. La del pueblo."
  },
  "3f3d7d2c0482": {
   "quien": "Público",
@@ -408,54 +630,102 @@
   "texto": "¡Gracias, patio! ¡Ahora viene la Jauría! ¡Diez minutos!"
  },
  "422f44c81e0e": {
+  "firma": "c79570750cf6",
   "quien": "Nico",
   "texto": "Gracias, hermano."
  },
  "423c257cfe25": {
+  "firma": "a8ab9c7c9f15",
   "quien": "Coca",
   "texto": "Entré a la Jauría después que el Pato... bueno. Nunca lo conocí. Siento que sí."
  },
+ "4318ea541b6b": {
+  "firma": "141db26cc24c",
+  "quien": "Público",
+  "texto": "La raja la tocata, Nico. Esto no se encuentra en ningún lado."
+ },
+ "439d73369ef2": {
+  "firma": "bcb544279f24",
+  "quien": "Señora",
+  "texto": "¿Usted sabe si pasa la micro amarilla? Llevo media hora, mijo."
+ },
  "43dde696239e": {
+  "firma": "6ea156a37238",
   "quien": "Abuela",
   "texto": "Y usa el alargador nuevo, ¿ya? Pa eso lo compré."
  },
  "44411ea1ae04": {
+  "firma": "a077b230840c",
   "quien": "Kevin",
   "texto": "¿Y media?"
  },
+ "4555e10ee232": {
+  "firma": "b05bb832b19a",
+  "quien": "Jota",
+  "texto": "¡Gracias, patio culiao! ¡Ahora viene la Jauría! ¡Diez minutos!"
+ },
+ "45c3ade79332": {
+  "firma": "d8136a302538",
+  "quien": "Kevin",
+  "texto": "¡Nicoooo! ¡Weón! ¡Ven pa acá!"
+ },
  "45cd551aa85f": {
+  "firma": "d6d4472befd0",
   "quien": "Señora Carmen",
   "texto": "Bajen la batería después de las doce, ¿ya?"
  },
+ "46f9a319d40c": {
+  "firma": "63cb50580be3",
+  "quien": "Bastián",
+  "texto": "¡Porque estaba haciendo la tarea, po!"
+ },
  "470669cb8621": {
+  "firma": "23d43c0f44a5",
   "quien": "Señora Carmen",
   "texto": "Gracias por el kuchen. Estaba rico."
  },
+ "47d360fe38e2": {
+  "firma": "2210c244f69d",
+  "quien": "Vecino",
+  "texto": "¡CÁLLATE, ENRIQUE CULIAO!"
+ },
+ "4827adca2ff1": {
+  "firma": "10cd09ad5923",
+  "quien": "Feña",
+  "texto": "¡Más bombo en el monitor, weón!"
+ },
  "48442709abc1": {
+  "firma": "a5079c9e4009",
   "quien": "Nico",
   "texto": "No tengo."
  },
  "4893cbf8fcae": {
+  "firma": "4e25085697ab",
   "quien": "Niña",
   "texto": "¿Me pasai la pelota? Se me fue pa debajo del auto."
  },
  "490ec8ee6e6e": {
+  "firma": "3a525bcb5149",
   "quien": "Público",
   "texto": "Mi hermana chica está obsesionada con Gufi. Tiene el polerón y todo."
  },
  "4ad14384f2f8": {
+  "firma": "a7acfdf36237",
   "quien": "Nico",
   "texto": "Solo hasta las dos, señora Carmen. Es la primera de las últimas."
  },
  "4b8896c7087b": {
+  "firma": "e7aa09d68832",
   "quien": "Niña",
   "texto": "¡Gracias! Mi mamá dice que no puedo ir a tu tocata porque soy chica."
  },
  "4c14baa6e512": {
+  "firma": "c538779fe4e1",
   "quien": "Cata",
   "texto": "Por eso po. Pa que salgai bien una vez."
  },
  "4c9b264a13d2": {
+  "firma": "e0a862a36091",
   "quien": "Nico",
   "texto": "...¿El Pato?"
  },
@@ -463,27 +733,42 @@
   "quien": "Bastián",
   "texto": "¡Un corazón de amigo, Nico! ¡Tú sabí que existen los corazones de amigo!"
  },
+ "4dde2e4730f0": {
+  "firma": "e96c60d35598",
+  "quien": "Bastián",
+  "texto": "¡Un corazón de amigo, Nico! ¡Tú sabí que existen, weón!"
+ },
  "4ea8a3885e63": {
   "quien": "Kevin",
   "texto": "¡Nicoooo! ¡Hermano! ¡Ven pa acá!"
  },
+ "4ebf4d42b257": {
+  "firma": "11b18697658d",
+  "quien": "Kevin",
+  "texto": "La ambulancia me llevó al consultorio. Me pusieron un parche y me cobraron el bono igual, los culiaos."
+ },
  "5110f314c77b": {
+  "firma": "f920aec476cd",
   "quien": "Público",
   "texto": "¡Nico! ¿Me traí una chela?"
  },
  "521f1e931703": {
+  "firma": "023a8b2bcfe5",
   "quien": "Nico",
   "texto": "Y esta es del cumpleaños del Pato, en el patio. Los dos con la cara llena de torta."
  },
  "522fba02ceb0": {
+  "firma": "de1b9c4426e1",
   "quien": "Nico",
   "texto": "\"Promesa de compraventa\". Entrega del inmueble: 30 de agosto. Firmado por ella."
  },
  "523da1bbeb50": {
+  "firma": "2c65fcf0ea05",
   "quien": "Nico",
   "texto": "Kevin."
  },
  "527182dde0af": {
+  "firma": "c35f7cd90d0a",
   "quien": "Nico",
   "texto": "Una luca igual."
  },
@@ -496,6 +781,7 @@
   "texto": "¿Más? Ya iba a cerrar. Te queda un pack, nada más."
  },
  "52b06ce26030": {
+  "firma": "d65d32727c84",
   "quien": "Público",
   "texto": "Mi viejo dice que esto es puro ruido. Mi viejo escucha Los Prisioneros en loop."
  },
@@ -508,6 +794,7 @@
   "texto": "¡A que no le achuntai al cable!"
  },
  "535ce36107b9": {
+  "firma": "08925ca0c9cf",
   "quien": "Nico",
   "texto": "¿Cabro? ...¿Dónde te metiste?"
  },
@@ -516,14 +803,32 @@
   "texto": "¿Es verdad que venden la casa? Qué pena, loco."
  },
  "549d594352ea": {
+  "firma": "e1e632789d88",
   "quien": "Nico",
   "texto": "Luz. Ahora el alargador del escenario."
  },
+ "54ca8337a3f2": {
+  "firma": "aa70b83e4732",
+  "quien": "Bastián",
+  "texto": "(sollozando) Lo peor es que ni conozco a la Cata, weón."
+ },
+ "55ed4972ae27": {
+  "firma": "e1bf05981b86",
+  "quien": "Cabro",
+  "texto": "¡Wena la tocata, weón! Salimos a tomar aire no más."
+ },
  "561659436330": {
+  "firma": "63abdbc1cb30",
   "quien": "Nico",
   "texto": "La loza buena. Se usó dos veces: el matrimonio de mi mamá y el funeral del Pato."
  },
+ "57213f44a128": {
+  "firma": "601e3d2d518f",
+  "quien": "Kevin",
+  "texto": "El caballero del auto me dejó su número. Pal seguro, dijo. Es de una pizzería, el culiao."
+ },
  "57eb2d64b9d8": {
+  "firma": "446024c38d6e",
   "quien": "Nico",
   "texto": "¿Qué? No hay nadie."
  },
@@ -532,18 +837,26 @@
   "texto": "¡Ya, Nico, partimos! ¡La gente se está yendo!"
  },
  "58adf0a0589d": {
+  "firma": "43eaa0c1fcf4",
   "quien": "Kevin",
   "texto": "¡¡AAAAAAAAAAAAAAAAAAAAAH!!"
+ },
+ "58e97c61fc1d": {
+  "firma": "e158f8f66e04",
+  "quien": "Cabro",
+  "texto": "(con la cara en el pasto) ...estoy bien, weón."
  },
  "599d10110e54": {
   "quien": "Cuidador",
   "texto": "Mijo, la calle no es pa acostarse."
  },
  "59e257d03bed": {
+  "firma": "1f6ee392f06c",
   "quien": "Nico",
   "texto": "Es de mi abuela. Yo organizo."
  },
  "59e288fdff68": {
+  "firma": "b7b01161dc50",
   "quien": "Nico",
   "texto": "Hay que pegarlos en los postes de enfrente. Con cinco basta."
  },
@@ -552,22 +865,27 @@
   "texto": "Saltó el automático. El alargador viejo no da más..."
  },
  "5b9433a1170b": {
+  "firma": "201a35596ec7",
   "quien": "Rata",
   "texto": "Ya, ya... toma. Rata la wea, Nico."
  },
  "5cd98b9988af": {
+  "firma": "ebcc097ddedd",
   "quien": "Don Enrique",
   "texto": "Esa noche yo estaba aquí mismo. Vi las luces apagarse una por una. Primero tu casa, después la cuadra."
  },
  "5cf1ca7ad7bf": {
+  "firma": "9b3992420076",
   "quien": "Vale",
   "texto": "Entonces termínala tú. Él no sabía terminar nada. Tú sí."
  },
  "5d69ad2a619d": {
+  "firma": "7be9ecb78f33",
   "quien": "Señora",
   "texto": "Estoy esperando la micro de las once y cuarto."
  },
  "5eb92903d1b8": {
+  "firma": "fbc5f3ab4399",
   "quien": "Nico",
   "texto": "Pa que no se embarrara en las tocatas."
  },
@@ -576,14 +894,22 @@
   "texto": "(con la cara en el pasto) ...estoy bien."
  },
  "60a6cc0708f0": {
+  "firma": "0272fac7daa7",
   "quien": "Público",
   "texto": "¿Viste a los pingüinos en la tele? Medio Chile marchando con uniforme."
  },
+ "60e639b78d1d": {
+  "firma": "7b1db84963a8",
+  "quien": "Público",
+  "texto": "Ya, filo, voy a comprar a la botillería."
+ },
  "6116a02459e4": {
+  "firma": "bbbad7ea0372",
   "quien": "Abuela",
   "texto": "Desde el Pato. Puedes decir su nombre, mijo. No se va a romper nada."
  },
  "61543e19802e": {
+  "firma": "d955634da453",
   "quien": "Nico",
   "texto": "Nunca terminamos el tema."
  },
@@ -596,12 +922,19 @@
   "texto": "¡¿Ves?! ¡Hasta el Nico sabe!"
  },
  "6355b5fe567c": {
+  "firma": "dd04ded31922",
   "quien": "Don Tito",
   "texto": "Calientitas, recién salidas. Oiga... ¿es cierto que venden la casa?"
  },
  "63ed069bc8a8": {
+  "firma": "243a958bbf6e",
   "quien": "Vale",
   "texto": "El Pato me escribió una carta esa semana. Decía que el tema nuevo no era pa mí."
+ },
+ "642f9c9c2477": {
+  "firma": "dcb5c0581de3",
+  "quien": "Cabro",
+  "texto": "Ya, ya. Ahí nos vemos, weón."
  },
  "64b68a216eef": {
   "quien": "Chofer",
@@ -611,35 +944,48 @@
   "quien": "Kevin",
   "texto": "No le digai a mi mamá. Le dije que me caí de la bici."
  },
+ "657e549c03a0": {
+  "firma": "893a75eba2c7",
+  "quien": "Sopaipillero",
+  "texto": "¡Chuta! ¡¿Está bien, mijo?! ¡Mire pa los lados!"
+ },
  "67af6768799d": {
+  "firma": "10d3dc6f5629",
   "quien": "Señora Carmen",
   "texto": "Igualito a tu abuelo. Ya. Pero bajen la batería después de las doce."
  },
  "67bd63dcf736": {
+  "firma": "18d42b92ed13",
   "quien": "Hermano",
   "texto": "¡Hermano! ¡El Señor te ama aunque toques esa música del demonio!"
  },
  "67ee6d53bacd": {
+  "firma": "acf2b3e76887",
   "quien": "Señora Carmen",
   "texto": "¡¡CABROS!!"
  },
  "684311bec7dd": {
+  "firma": "23b938053832",
   "quien": "Cuidador",
   "texto": "Aquí no se pierde ni un espejo mientras yo esté. Bueno, a veces sí. Pero menos."
  },
  "6887a1afa1bb": {
+  "firma": "2e2e936d5af2",
   "quien": "Feña",
   "texto": "El Pato siempre decía que este patio sonaba mejor que cualquier sala."
  },
  "6a202db2f352": {
+  "firma": "21a3c15a8500",
   "quien": "Nico",
   "texto": "Mañana lo boto."
  },
  "6a3df4d2b2ce": {
+  "firma": "fff73ac0a966",
   "quien": "Nico",
   "texto": "El Pato se quedaba aquí cuando peleaba con su viejo. O sea, casi todos los fines de semana."
  },
  "6a8d9bd39c21": {
+  "firma": "0c29f337611f",
   "quien": "Nico",
   "texto": "...¿Qué cabro chico?"
  },
@@ -648,26 +994,42 @@
   "texto": "¡Nico! ¡Tú dile! ¡Le firmó el flog a la Cata con corazón!"
  },
  "6b461da20da8": {
+  "firma": "b73ae1af2331",
   "quien": "Cabra",
   "texto": "...Ah. Ya. Debe haber sido el reflejo."
  },
  "6b7daa71ddea": {
+  "firma": "bd3f654e6b75",
   "quien": "Don Lucho",
   "texto": "Te dejo las cosas en la vereda. Las chelas pesan, ojo con la espalda."
  },
+ "6d7502d6daa6": {
+  "firma": "714af866523b",
+  "quien": "Público",
+  "texto": "¡Eso, Nico conchetumare! ¡Salud con Baltazar!"
+ },
  "6d828dfbfa18": {
+  "firma": "5156f9d97608",
   "quien": "Nico",
   "texto": "El chat abierto. La Vale está conectada: \"ya voy, guárdame una chela\"."
  },
  "6e5c194470f4": {
+  "firma": "ea518f85be42",
   "quien": "Nico",
   "texto": "\"Que no se apague el patio.\""
  },
  "6ebfbbbd7e5d": {
+  "firma": "1db25a1883fa",
   "quien": "Nico",
   "texto": "...La abuela la deja prendida pa no sentirse sola. Eso es."
  },
+ "6f62d5c97781": {
+  "firma": "ad2650aa7d07",
+  "quien": "Fran",
+  "texto": "¡¿Qué tarea, weón?! ¡Si estamos en toma!"
+ },
  "6f6af9c34315": {
+  "firma": "8ea4adf9e101",
   "quien": "Abuela",
   "texto": "Duérmete temprano, mijo."
  },
@@ -676,6 +1038,7 @@
   "texto": "¿Tení un cigarro? ...Ya, no importa."
  },
  "6ff307c0839f": {
+  "firma": "47543022eb7b",
   "quien": "Señora Carmen",
   "texto": "Yo llamé a la ambulancia esa noche, ¿sabías? Era la única con teléfono en el pasaje."
  },
@@ -683,23 +1046,52 @@
   "quien": "Kevin",
   "texto": "El caballero del auto me dejó su número. Pa'l seguro, dijo. Es un número de pizzería."
  },
+ "70a7e00e168a": {
+  "firma": "dbae43a5e9e3",
+  "quien": "Feña",
+  "texto": "Ayúdanos con las weás, que el bombo pesa más que el Mono."
+ },
  "717555d8ffee": {
+  "firma": "b3b4a55a729e",
   "quien": "Señora Carmen",
   "texto": "...¿Me estás sobornando, Nicolás?"
  },
  "71a4368f02e6": {
+  "firma": "9ba64812f9af",
   "quien": "Don Tito",
   "texto": "Aquí se sabe todo, mijo. La inmobiliaria anda preguntando casa por casa."
  },
  "71e80f05f910": {
+  "firma": "0266246f5aa4",
   "quien": "Don Enrique",
   "texto": "Te voy a decir algo y no te rías: recién lo vi. Al cabro. Al Pato. Entró por el portón con la guitarra."
+ },
+ "72155a7f07cc": {
+  "firma": "9e5b0e58d43b",
+  "quien": "Cabro",
+  "texto": "¿Qué onda, weón? ¿Hay tocata hoy?"
  },
  "72233c69957a": {
   "quien": "Kevin",
   "texto": "...Era una talla."
  },
+ "734768a7098c": {
+  "firma": "a83457b9cc94",
+  "quien": "Público",
+  "texto": "¿Es verdad que venden la casa? Qué pena, weón."
+ },
+ "73920f947887": {
+  "firma": "a9638b6474cc",
+  "quien": "Cabra",
+  "texto": "Mi hermano chico dice que la otra vez vio la tocata desde el techo. Le sacaron la cresta."
+ },
+ "74e4a5beb684": {
+  "firma": "3c5dff74585e",
+  "quien": "Fran",
+  "texto": "¡Le firmaste el flog a la Cata, weón! ¡Con corazón! ¡Con CORAZÓN, Bastián!"
+ },
  "7559f2118def": {
+  "firma": "351b410f528d",
   "quien": "Cuidador",
   "texto": "¿Usted también siente olor a quemado? Debe ser de algún brasero."
  },
@@ -708,18 +1100,22 @@
   "texto": "¡Jajaja! ¡Se subió un perro al escenario!"
  },
  "759799ed7780": {
+  "firma": "b2e9d689bf67",
   "quien": "Sopaipillero",
   "texto": "¡Sopaipillas, sopaipillas calentitas! ¿Con pebre o con mostaza, joven?"
  },
  "759e137d971d": {
+  "firma": "00d05f7b3dc6",
   "quien": "Asistente",
   "texto": "Toma. Pero sin vuelto, que es lo último que me queda."
  },
  "76480f661ba8": {
+  "firma": "17423c8f72bc",
   "quien": "Señora Carmen",
   "texto": "Cuidado. Eso dicen siempre los cabros."
  },
  "7661bde6b59a": {
+  "firma": "9ec188df1ec9",
   "quien": "Don Lucho",
   "texto": "Ya cerré, Nico. Mañana."
  },
@@ -727,15 +1123,22 @@
   "quien": "Cabro",
   "texto": "Ella tiene el disco de Gufi rayado de tanto ponerlo."
  },
+ "783b43c2ffb6": {
+  "firma": "34bfa7290efd",
+  "quien": "Pokemona",
+  "texto": "Se escucha tu tocata hasta acá. Igual es como fome sin reggaetón, po."
+ },
  "785c4837b668": {
   "quien": "Señora Carmen",
   "texto": "¡Última vez que les digo! ¡Voy a llamar a los carabineros!"
  },
  "7867bc7126fb": {
+  "firma": "cd2ccd489670",
   "quien": "Pato",
   "texto": "Nico, está entrando agua al escenario. ¿Desenchufamos?"
  },
  "7890129bcce5": {
+  "firma": "259c77d601e5",
   "quien": "Público",
   "texto": "Estuvimos tres semanas en toma en el liceo. Mi vieja todavía no me habla."
  },
@@ -743,15 +1146,23 @@
   "quien": "Feña",
   "texto": "Ya, pero no mucho, que el Mono se pone a tomar."
  },
+ "7a1075983e82": {
+  "firma": "975a45a0a77c",
+  "quien": "Conductor",
+  "texto": "¡¿QUÉ TE PASA, CULIAO?! ¡¿NO VEÍ QUE VENÍA EL AUTO?!"
+ },
  "7bb07a27fc31": {
+  "firma": "cdd915998fe8",
   "quien": "Don Tito",
   "texto": "Ya compraron la casa del lado de la botillería. Van a hacer departamentos."
  },
  "7bf262c261d0": {
+  "firma": "fb04438dbb52",
   "quien": "Mono",
   "texto": "Buenas noches. Somos la Jauría. Hace cinco años que no tocábamos aquí."
  },
  "7c6c779ec388": {
+  "firma": "123e40541ba6",
   "quien": "Kevin",
   "texto": "¡¡CHAAAAAO, POLLO!!"
  },
@@ -760,54 +1171,76 @@
   "texto": "Dicen que el otro año las cambian todas. Por unas verdes, con tarjeta. Yo no me voy a aprender eso."
  },
  "7d5058e3656b": {
+  "firma": "fb3c5f5e819c",
   "quien": "Asistente",
   "texto": "Hola. ¿Aquí es la tocata?"
  },
  "7dd13fefced1": {
+  "firma": "86b6a92bed8a",
   "quien": "Don Lucho",
   "texto": "Ojalá, mijo. Ojalá."
  },
  "7e265cf82c71": {
+  "firma": "5b51d511dcda",
   "quien": "Abuela",
   "texto": "Ahí están las cosas del Pato también... por si las quieres ver. Y pásate donde la Carmen, que anda con el genio malo."
  },
  "7e4123d9f212": {
+  "firma": "acbc9df1cd66",
   "quien": "Nico",
   "texto": "La abuela nunca quiso sacar el colchón."
  },
  "7e9c321440c9": {
+  "firma": "e69efa451a90",
   "quien": "Don Lucho",
   "texto": "Wena, Nico. ¿Pa la tocata?"
+ },
+ "7f2a232d1e25": {
+  "firma": "772ddd505262",
+  "quien": "Público",
+  "texto": "¡Uuuh! ¡Se va a tirar el weón! ¡Se va a tirar!"
+ },
+ "7fbbedcea4b9": {
+  "firma": "6c1f46557075",
+  "quien": "Pokemón",
+  "texto": "Estamos ensayando el perreo pa la fiesta del sábado. No mirís, weón."
  },
  "8023a6de2065": {
   "quien": "Pokemón",
   "texto": "La animita de la esquina tiene las velas prendidas. Nunca nadie las prende."
  },
  "811434cb1eb0": {
+  "firma": "e1912f46b214",
   "quien": "Abuela",
   "texto": "¿Ya sacaste las sillas, mijo?"
  },
  "815d2f8749b5": {
+  "firma": "08c6cb519c8e",
   "quien": "Don Tito",
   "texto": "¿Algo más? Tengo kuchen de manzana, llegó hoy."
  },
  "82143f12945c": {
+  "firma": "39c576be105e",
   "quien": "Abuela",
   "texto": "Ya. Pero algún día vas a tener que hablarlo. Antes que entreguemos la casa."
  },
  "824148bfd802": {
+  "firma": "6182090ba0c5",
   "quien": "Cata",
   "texto": "La subí. Ya tiene 12 comentarios. Todos preguntan por el de atrás tuyo."
  },
  "83316bd1c223": {
+  "firma": "ab914a495288",
   "quien": "Señora Carmen",
   "texto": "No me des las gracias. Llegaron tarde igual."
  },
  "83e28a3ddec0": {
+  "firma": "07c7ff044958",
   "quien": "Público",
   "texto": "El baño está ocupado hace rato. Creo que alguien se quedó dormido."
  },
  "84083fa58f79": {
+  "firma": "36e52c3752be",
   "quien": "Don Tito",
   "texto": "¿Se le quedó algo, mijo?"
  },
@@ -816,32 +1249,48 @@
   "texto": "¡¡LAS CHELAS!! ¡¿Quién paga eso?!"
  },
  "853860d6b6de": {
+  "firma": "389be054e1d9",
   "quien": "Carabinero",
   "texto": "Buenas noches. Tenemos una denuncia por ruidos molestos. ¿Usted es el dueño de casa?"
  },
  "853deb1b9458": {
+  "firma": "8df332e7f48f",
   "quien": "Don Tito",
   "texto": "Pucha. Ya compraron la de la esquina. Dicen que es pa unos edificios."
  },
  "86b6d8be1968": {
+  "firma": "9ac45ebc03dc",
   "quien": "Abuela",
   "texto": "Y se embarró igual."
  },
  "86e8418b018e": {
+  "firma": "9f83697d5a17",
   "quien": "Nico",
   "texto": "Yo enchufé todo a ese alargador."
  },
  "871ba05a5499": {
+  "firma": "da404d024045",
   "quien": "Nico",
   "texto": "...Yo no vi nada."
  },
+ "877f0dfdfacf": {
+  "firma": "6d94f1b70dae",
+  "quien": "Señora Carmen",
+  "texto": "¡Ya es la tercera vez, Nico, por la cresta! ¡Le voy a contar a tu abuela!"
+ },
  "878e757168ac": {
+  "firma": "177c3faf8fd9",
   "quien": "Don Lucho",
   "texto": "Esa noche, la del 2001, se cortó la luz en toda la cuadra. Yo estaba cerrando por la lluvia."
  },
  "886ab4b9d0e3": {
   "quien": "Público",
   "texto": "Mañana tengo prueba de cálculo. Da lo mismo."
+ },
+ "88d4ce733eb2": {
+  "firma": "8e42bc285283",
+  "quien": "Don Lucho",
+  "texto": "¿Más? Ya iba a cerrar, po. Te queda un pack, nada más."
  },
  "88e7d2e60bb6": {
   "quien": "Feña",
@@ -852,6 +1301,7 @@
   "texto": "Hace cinco años que no tocábamos aquí. Me tiemblan las manos."
  },
  "898d48e6eed9": {
+  "firma": "00932ab464e2",
   "quien": "Señora Carmen",
   "texto": "Ya sé a qué vienes. A avisarme que hoy hay ruido."
  },
@@ -860,58 +1310,96 @@
   "texto": "...Oye. Esas eran mis zapatillas del colegio."
  },
  "8b7f6dec7b87": {
+  "firma": "4dbe1070054a",
   "quien": "Cata",
   "texto": "Si me dejai sacarte una, te firmo con \"pasa x mi flog ;)\"."
  },
  "8bd66678bf3d": {
+  "firma": "364b1d086fe6",
   "quien": "Nico",
   "texto": "¡hip!"
  },
  "8bef4129f208": {
+  "firma": "7eafab14857c",
   "quien": "Nico",
   "texto": "Traje tu cuaderno. La última línea la escribí yo."
  },
  "8c8ee065bbf7": {
+  "firma": "12b5f2560449",
   "quien": "Público",
   "texto": "Este tema me lo grabé en un cassette de la radio. Con el locutor hablando encima."
  },
+ "8cd7864a354d": {
+  "firma": "21fcb5c62968",
+  "quien": "Feña",
+  "texto": "¿Cachaste la oveja de los flyers? La pegó la Coca. Es nuestra mascota ahora."
+ },
  "8d043829fe2f": {
+  "firma": "7d185448ff09",
   "quien": "Nico",
   "texto": "Desde el Pato."
  },
+ "8e0151b2436c": {
+  "firma": "f561148e42e2",
+  "quien": "Cata",
+  "texto": "¡Nico! ¿Me dejai sacarte una pal flog? La de ayer ya tiene 43 firmas."
+ },
  "8f17abcfe9b9": {
+  "firma": "316cecae6d01",
   "quien": "Fran",
   "texto": "BASTIÁN."
  },
  "8f6503b20e15": {
+  "firma": "60e1d2de274a",
   "quien": "Nico",
   "texto": "¡Fuera, Canelo! ¡Pa la casa!"
+ },
+ "905862c4d462": {
+  "firma": "9e0b171ef2d0",
+  "quien": "Pokemona",
+  "texto": "Ayer fuimos al Portal. Nos echaron los guardias culiaos. Igual fue bacán."
  },
  "9058d3676e04": {
   "quien": "Cata",
   "texto": "¡Nico! ¿Me dejai sacarte una pa'l flog? La de ayer ya tiene 43 firmas."
  },
  "909a15e09c12": {
+  "firma": "6e27d562ba1d",
   "quien": "Vale",
   "texto": "No hay máquina de humo."
  },
+ "911fc949ccb8": {
+  "firma": "2401aa090f24",
+  "quien": "Cabra",
+  "texto": "¿Cachaste la oveja de los flyers? Está en todos los postes. Hasta en los que no pegaste."
+ },
  "915531b612ca": {
+  "firma": "a8765f043624",
   "quien": "Abuela",
   "texto": "Así me gusta. Ese cabro comía más pan que tú y yo juntos."
  },
  "92261267c9a3": {
+  "firma": "efc2572151cb",
   "quien": "Don Lucho",
   "texto": "Ya, ya. No te quiero amargar la noche."
  },
+ "924f8d3a3f7b": {
+  "firma": "5fa3cfc831f7",
+  "quien": "Feña",
+  "texto": "¡NICOOOO! ¡Llegó la Jauría, weón! ¡En la 317, con bombo y todo!"
+ },
  "928bc2facd3c": {
+  "firma": "3468c4c1145a",
   "quien": "Señora Carmen",
   "texto": "Si pasa de la medianoche y me retumba la ventana, llamo a los carabineros."
  },
  "9292013f0963": {
+  "firma": "f6df445056bd",
   "quien": "Kevin",
   "texto": "...¿Siete?"
  },
  "93e9480d1afe": {
+  "firma": "98fdc41b50ca",
   "quien": "Vale",
   "texto": "Hola, Nico. Después hablamos, ¿ya?"
  },
@@ -920,14 +1408,21 @@
   "texto": "¡Eso, Nico! ¡Salud con Baltazar!"
  },
  "95ea52a3e83b": {
+  "firma": "ff5f438a569f",
   "quien": "Vale",
   "texto": "Era pa ti. \"Patio de luz\". Por las tocatas. Por esta casa."
+ },
+ "95f429a043b9": {
+  "firma": "679a7a64887d",
+  "quien": "Nico",
+  "texto": "¿Qué? ¿Dónde, weón?"
  },
  "961e8a812922": {
   "quien": "Nico",
   "texto": "Hola, don Enrique."
  },
  "96d541ab91af": {
+  "firma": "51ba98e24c0c",
   "quien": "Señora",
   "texto": "Voy donde mi hija, a Maipú. Me llevo la bolsa con los porotos que le gustan al nieto."
  },
@@ -936,6 +1431,7 @@
   "texto": "¡JAJAJAJA! ¡Se lo llevó la ambulancia!"
  },
  "97645a0736fc": {
+  "firma": "f03b4526225c",
   "quien": "Nico",
   "texto": "Saltó el automático. La abuela debe haber prendido el hervidor..."
  },
@@ -944,10 +1440,12 @@
   "texto": "(desde el suelo) ...Estoy bien. ...¿Alguien vio mi gorro?"
  },
  "978bf47a0c70": {
+  "firma": "5d1691e3dadb",
   "quien": "Abuela",
   "texto": "Antes que llegue tu gente, anda donde el Tito y tráeme pan. Media docena de marraquetas."
  },
  "987962e93289": {
+  "firma": "86f1d1950749",
   "quien": "Señora",
   "texto": "La otra vez, en una noche como esta, también había lluvia. Y una ambulancia. Pasó por aquí mismo."
  },
@@ -960,18 +1458,22 @@
   "texto": "¿Una luca? ¿UNA LUCA? Si los Cables suenan como lavadora, hermano."
  },
  "9954cb455308": {
+  "firma": "ba400ec31be2",
   "quien": "Cuidador",
   "texto": "¡Ahí, ahí, ahí! ¡Dele, dele no más! ...Ah, si no anda en auto. Perdón, joven, es la costumbre."
  },
  "99ccf9227bee": {
+  "firma": "7f208ac6390a",
   "quien": "Público",
   "texto": "¡Eeeeh! ¡Otra, otra!"
  },
  "9a64acfbd83e": {
+  "firma": "5b462c7e0591",
   "quien": "Señora",
   "texto": "Más o menos. Así es todo en este país, mijo."
  },
  "9b856da103eb": {
+  "firma": "ab6b665cc0f6",
   "quien": "Abuela",
   "texto": "Te guardé un pan con palta. Siéntate."
  },
@@ -980,26 +1482,50 @@
   "texto": "Ahhh. Baltazar heladita. La del pueblo."
  },
  "9be3ca1204fe": {
+  "firma": "56a60945bf6d",
   "quien": "Nico",
   "texto": "Arriba no hay nadie. Mi abuela duerme abajo."
  },
+ "9d50c74c42e7": {
+  "firma": "7ab1093d5d39",
+  "quien": "Público",
+  "texto": "¿Cachaste la oveja del flyer? Está pegada en todo el barrio."
+ },
  "9d68e162805e": {
+  "firma": "1b4bef2c101f",
   "quien": "Sopaipillero",
   "texto": "Los cabros del liceo de la esquina estuvieron en toma un mes. Me compraban sopaipillas por la reja. Buen negocio, la revolución."
+ },
+ "9d7203859552": {
+  "firma": "2069418c4c23",
+  "quien": "Cabro",
+  "texto": "Esta weona tiene el disco de Gufi rayado de tanto ponerlo."
  },
  "9f51f5ab7f9e": {
   "quien": "Público",
   "texto": "Los Cables Pelaos suenan como una licuadora. Me encanta."
+ },
+ "a039396bdea1": {
+  "firma": "78b0aa28310d",
+  "quien": "Sopaipillero",
+  "texto": "¿La tocata? Paso a venderles a la salida entonces. A las doce todos andan con hambre, po."
+ },
+ "a07c05776a06": {
+  "firma": "51274b5ce1f4",
+  "quien": "Kevin",
+  "texto": "Mira, te pago con esto. Una sopaipilla. Con pebre, weón."
  },
  "a0d4f44df61f": {
   "quien": "Kevin",
   "texto": "La ambulancia me llevó al consultorio. Me pusieron un parche y me cobraron el bono igual."
  },
  "a18c2a8cb5c0": {
+  "firma": "38f708e76cc3",
   "quien": "Abuela",
   "texto": "Me voy a acostar. Si llegan los carabineros, despiértame. A mí me tienen miedo."
  },
  "a205991300bf": {
+  "firma": "4fe5481cc564",
   "quien": "Coca",
   "texto": "La oveja es mía. Hi, I'm new. Es un estado de ánimo."
  },
@@ -1007,7 +1533,13 @@
   "quien": "Cata",
   "texto": "Le saqué 80 fotos al baterista. Salió borroso en todas. Igual las subo."
  },
+ "a34d10d0e8ec": {
+  "firma": "1ffe8a09caad",
+  "quien": "Público",
+  "texto": "Tu abuela es la raja. Me pasó un pan con palta por la ventana."
+ },
  "a3ec017f02c6": {
+  "firma": "5217c0ca4c16",
   "quien": "Público",
   "texto": "Baltazar heladita. Gracias."
  },
@@ -1016,68 +1548,118 @@
   "texto": "¡Era un corazón de amigo! ¡Un <3 de amigo!"
  },
  "a428ad566584": {
+  "firma": "b6b281a86daa",
   "quien": "Sopaipillero",
   "texto": "Si llueve me voy. El aceite y el agua no se llevan."
+ },
+ "a43a62d310a5": {
+  "firma": "be6374c4d481",
+  "quien": "Nico",
+  "texto": "...Una más no le hace mal a nadie, po."
  },
  "a44988fc155d": {
   "quien": "Fran",
   "texto": "¡Y en el Messenger me teníai en 'No disponible' toda la semana!"
  },
  "a4687db1fb4b": {
+  "firma": "9eddbc8bbf90",
   "quien": "Asistente",
   "texto": "¿Tocan los Cables Pelaos? Los vi en el Galpón."
  },
+ "a4d759a7f460": {
+  "firma": "33a0ba4b2436",
+  "quien": "Kevin",
+  "texto": "...Era talla, po."
+ },
  "a52b4838180c": {
+  "firma": "23ae606edadb",
   "quien": "Nico",
   "texto": "El viejo no. Hoy uso el nuevo."
  },
  "a71b7575873e": {
+  "firma": "3ffdd5063241",
   "quien": "Público",
   "texto": "¡Eeeeh! ¡Volvió la luz!"
  },
  "a72471633bbe": {
+  "firma": "7bf438e65e07",
   "quien": "Abuela",
   "texto": "¿Ese es el cuaderno del Pato? Escribía aquí, en esta mesa, mientras yo cocinaba."
  },
  "a72f2b9e1dab": {
+  "firma": "82499d39efb1",
   "quien": "Público",
   "texto": "¡La del pueblo!"
  },
+ "a829012a01dd": {
+  "firma": "7a1400188eda",
+  "quien": "Público",
+  "texto": "Los Cables Pelaos suenan como una licuadora. Me encanta, conchetumare."
+ },
  "a8c08ffce8f3": {
+  "firma": "724d29c1a6b6",
   "quien": "Paramédico",
   "texto": "A ver, campeón. ¿Cuántos dedos ve?"
  },
  "a8db2bf170fc": {
+  "firma": "7a7b6ce7708b",
   "quien": "Vale",
   "texto": "Ve a escuchar a la Jauría, Nico. Yo me quedo aquí atrás."
  },
  "a94306b12a3f": {
+  "firma": "0038f272c9ec",
   "quien": "Don Tito",
   "texto": "Dígale a la señora Elena que el lunes llega la leche."
  },
+ "a9dc2a5cbc99": {
+  "firma": "d7b097bdd4c1",
+  "quien": "Fran",
+  "texto": "¡¿Ves, culiao?! ¡Hasta el Nico sabe!"
+ },
  "a9fc0db1f7b1": {
+  "firma": "8bcbebd6a281",
   "quien": "Sopaipillero",
   "texto": "Llevo veinte años en esta esquina. Conocí a su abuelo, oiga. Me compraba de a seis."
  },
  "aa1dd4036ebe": {
+  "firma": "88b17da6a468",
   "quien": "Feña",
   "texto": "¿Y el naranjo?"
  },
+ "aabd9d0b0644": {
+  "firma": "708d72c457b2",
+  "quien": "Feña",
+  "texto": "Nadie se ha subido, weón. Te lo juro."
+ },
  "ab054091e160": {
+  "firma": "de69df7b2a55",
   "quien": "Bastián",
   "texto": "...Tú primero."
  },
  "ab1155a27034": {
+  "firma": "e70d7662fc20",
   "quien": "Pokemón",
   "texto": "El de la batería es mino, eso sí."
  },
  "ab1a00446d21": {
+  "firma": "4405a8cd5165",
   "quien": "Pato",
   "texto": "...Ya po. Una más y nos vamos. El tema nuevo."
  },
+ "ab7288f28800": {
+  "firma": "6405e1efd122",
+  "quien": "Feña",
+  "texto": "Hace cinco años que no tocábamos aquí. Me tiemblan las manos, weón."
+ },
  "ababd17bb749": {
+  "firma": "b4226349adb5",
   "quien": "Nico",
   "texto": "La abuela con el Tata en Cartagena, el 71. Ella con el mismo peinado que tiene ahora."
+ },
+ "abd2db53fef4": {
+  "firma": "b679d6c868d4",
+  "quien": "Público",
+  "texto": "¡Uuuuuh! ¡Se cortó la luz, weón!"
  },
  "ac5e5e20d3a4": {
   "quien": "Nico",
@@ -1087,15 +1669,33 @@
   "quien": "Bastián",
   "texto": "(sollozando) Lo peor es que ni conozco a la Cata."
  },
+ "ad4458a32ece": {
+  "firma": "901a7425389f",
+  "quien": "Mono",
+  "texto": "Si terminai la letra, la tocamos. Te lo juro por mi guitarra."
+ },
+ "ad51b081e55b": {
+  "firma": "8777363f5f4e",
+  "quien": "Fran",
+  "texto": "¡No me sigai, weón!"
+ },
+ "adb4485e8be4": {
+  "firma": "f1f022785f39",
+  "quien": "Feña",
+  "texto": "¡Nico, bájale al ampli, weón! ¡La vecina se asomó!"
+ },
  "ae59e2cef285": {
+  "firma": "1c1cfc389ea4",
   "quien": "Asistente",
   "texto": "Me dijeron que esta es la última vez que hacen tocatas aquí..."
  },
  "ae6c59888b56": {
+  "firma": "e68fffb6dc1d",
   "quien": "Niña",
   "texto": "El cabro chico de la otra cuadra dice que en tu patio hay un fantasma."
  },
  "ae8074d4bd05": {
+  "firma": "da99b5b7b9a1",
   "quien": "Abuela",
   "texto": "Mijo... esa noche yo estaba durmiendo. Desperté con la sirena."
  },
@@ -1103,15 +1703,28 @@
   "quien": "Cabra",
   "texto": "¿Viste la oveja de los flyers? Está en todos los postes. Hasta en los que no pegaste."
  },
+ "aeac901fffa3": {
+  "firma": "789a10d0f517",
+  "quien": "Cabra",
+  "texto": "¿Una luca? ¿Y si llevamos chela, po?"
+ },
  "aeb7c2250ad7": {
+  "firma": "2c61f4f73edf",
   "quien": "Público",
   "texto": "¿Fuiste a ver a Tronic el otro día? Yo quedé sin voz. Bueno, como siempre."
  },
  "af0912e49b12": {
+  "firma": "96cfaf86d193",
   "quien": "Don Lucho",
   "texto": "Siete lucas. ¿Así que vuelve a tocar la Jauría? No los veo desde..."
  },
+ "af1c5f49f2bc": {
+  "firma": "2b36d985a3ca",
+  "quien": "Kevin",
+  "texto": "Toma. Tu luca. Y una sopaipilla, pa las disculpas po."
+ },
  "af31f5f7c87c": {
+  "firma": "40d36add189e",
   "quien": "Hermano",
   "texto": "¡Arrepiéntanse, que la luz se apaga y nadie sabe la hora!"
  },
@@ -1119,27 +1732,52 @@
   "quien": "Curao",
   "texto": "¡Ese cabro vuela más que yo!"
  },
+ "b0594ffaacf4": {
+  "firma": "2fbbc2201b4e",
+  "quien": "Fran",
+  "texto": "¡Era pa ti, weón culiao!"
+ },
  "b1b2bea177fd": {
+  "firma": "cf79ca8df092",
   "quien": "Nico",
   "texto": "...No."
  },
  "b1dbc080bc96": {
+  "firma": "cd2743a0a003",
   "quien": "Señora Carmen",
   "texto": "Las últimas. Eso dijeron en el 2001 también."
  },
+ "b2374f671fc2": {
+  "firma": "b1dedfd05ef3",
+  "quien": "Pokemón",
+  "texto": "Le hablamos y ni se dio vuelta. Medio flaite el cabro."
+ },
  "b28ee59ce04d": {
+  "firma": "de1232bd0b1f",
   "quien": "Abuela",
   "texto": "Hace rato que alguien camina en el segundo piso. Pensé que eras tú."
+ },
+ "b326b16f53af": {
+  "firma": "7230c204dfff",
+  "quien": "Público",
+  "texto": "Me salió más caro el completo que la entrada. Y el completo culiao estaba malo."
+ },
+ "b3ac34d547b6": {
+  "firma": "6e06e7629f47",
+  "quien": "Kevin",
+  "texto": "Di como cinco vueltas en el aire, weón. Cinco. Vi la cordillera en cada una."
  },
  "b5252d034b7d": {
   "quien": "Jota",
   "texto": "¡Buenas noches, patio! ¡Somos los Cables Pelaos y esto es ruido!"
  },
  "b5ea606876fe": {
+  "firma": "5f2efbd01dda",
   "quien": "Carabinero",
   "texto": "Ya. Que no se repita."
  },
  "b633a904d9b5": {
+  "firma": "988ce301c448",
   "quien": "Nico",
   "texto": "Un poquito."
  },
@@ -1148,54 +1786,85 @@
   "texto": "¿Y tú de qué lado estai, Nico?"
  },
  "b66b5c1ad959": {
+  "firma": "2cb78a836f26",
   "quien": "Nico",
   "texto": "¡¡AAAAAAAAH!!"
  },
  "b837ea05cdec": {
+  "firma": "aa0ddcdf2adc",
   "quien": "Rata",
   "texto": "Yo era amigo del Pato, ¿te acordai? El Rata. Le prestaba la guitarra."
  },
  "b9c7819bda50": {
+  "firma": "bc8ac7414e57",
   "quien": "Nico",
   "texto": "Media docena de marraquetas, don Tito."
+ },
+ "bac523ccee72": {
+  "firma": "58dd1e3ddaa5",
+  "quien": "Nico",
+  "texto": "Es mina, weón. Se llama Jota."
  },
  "bc6804335b87": {
   "quien": "Paramédica",
   "texto": "Pa dentro."
  },
+ "bcb4dee24e7c": {
+  "firma": "a6d7c85ecbd6",
+  "quien": "Rata",
+  "texto": "¡Wena, Nico! No me mirís así, weón. No ando con ni una."
+ },
  "bd67c32481b9": {
+  "firma": "de11086caf20",
   "quien": "Cata",
   "texto": "...Debe ser el flash. Igual la subo."
  },
  "bda35298b628": {
+  "firma": "a73c7ea53b87",
   "quien": "Cata",
   "texto": "¿Me firmai el flog? Pon \"pasa x el mío\" con carita."
  },
  "be0a8b57f432": {
+  "firma": "80fb5ba53987",
   "quien": "Nico",
   "texto": "La primera guitarra. La compramos con el Pato en el persa, a medias. Él la afinaba, yo la rompía."
+ },
+ "be38522a10c3": {
+  "firma": "8ebf558dd379",
+  "quien": "Feña",
+  "texto": "Ya, pero no mucho, que el Mono se pone a chupar."
  },
  "bef244a453e6": {
   "quien": "Público",
   "texto": "Ya fue, voy a comprar a la botillería."
  },
  "c07558d8ed75": {
+  "firma": "d53f6717eac4",
   "quien": "Abuela",
   "texto": "Por años pensé que ibas a odiar esta casa. Y mírate: aquí sigues."
  },
  "c20a19f71821": {
+  "firma": "172fbbf64600",
   "quien": "Nico",
   "texto": "Te quiero harto, patio. Harto."
  },
+ "c34138888bb0": {
+  "firma": "376d13856e6a",
+  "quien": "Curao",
+  "texto": "¡Ese cabro culiao vuela más que yo!"
+ },
  "c3a3449f2a17": {
+  "firma": "13e9450f354a",
   "quien": "Nico",
   "texto": "A las diez. Una luca."
  },
  "c3be0bbcf57d": {
+  "firma": "5c5a867d53da",
   "quien": "Hermano",
   "texto": "Los muertos no tocan, hermano. Los muertos esperan. Acuérdate."
  },
  "c3d7e8a48b98": {
+  "firma": "bf17a0835137",
   "quien": "Feña",
   "texto": "Suena filete. Vamos a comer algo y volvemos a las diez."
  },
@@ -1204,22 +1873,31 @@
   "texto": "¡Oye! ¡Una chela acá!"
  },
  "c53c2dffd06c": {
+  "firma": "4e1ad03573f5",
   "quien": "Don Tito",
   "texto": "Ahí tiene. Salúdeme a la señora Elena."
  },
  "c57880f92f44": {
+  "firma": "7312a16f1dab",
   "quien": "Pato",
   "texto": "Eso decía yo."
  },
  "c5b3e5f39100": {
+  "firma": "6ab59cbf3d6b",
   "quien": "Asistente",
   "texto": "Wena, Nico. Toma, una luca justa."
+ },
+ "c5d1783f499a": {
+  "firma": "916b9dcc92e5",
+  "quien": "Kevin",
+  "texto": "El baterista, po. Obvio. Se llama... el Bate. Le decimos el Bate."
  },
  "c5ed22506c6a": {
   "quien": "Coca",
   "texto": "¡Nico! ¡Alguien se saltó la pandereta del fondo!"
  },
  "c6b06ec0c281": {
+  "firma": "09154855181b",
   "quien": "Público",
   "texto": "¡Nooo, déjalo! ¡Canelo, Canelo!"
  },
@@ -1231,31 +1909,66 @@
   "quien": "Fran",
   "texto": "¡Era pa ti, ahueonao!"
  },
+ "c8c6fa122237": {
+  "firma": "971a89bef0f4",
+  "quien": "Cabra",
+  "texto": "...Oye, weón. Esas eran mis zapatillas del colegio."
+ },
  "c91a425b8cf0": {
   "quien": "Público",
   "texto": "Buena la tocata, Nico. Esto no se encuentra en ningún lado."
  },
  "c961ef1fbdca": {
+  "firma": "b11b0da1fb76",
   "quien": "Don Enrique",
   "texto": "Nicolasito... ¿te acordai de mí? Yo te enseñé a andar en bicicleta. En esta misma vereda."
+ },
+ "c9ce5f09c0b8": {
+  "firma": "4940e09157ff",
+  "quien": "Nico",
+  "texto": "¡¡LAS CHELAS, WEÓN!! ¡¿Quién chucha paga eso?!"
  },
  "c9dcd779cb30": {
   "quien": "Nico",
   "texto": "Ahora no, gracias. Ando con la tocata."
  },
+ "c9ee6d13d4a3": {
+  "firma": "21bf8c7bcb6c",
+  "quien": "Kevin",
+  "texto": "No le digai a mi mamá, weón. Le dije que me caí de la bici."
+ },
  "ca382c6a7463": {
+  "firma": "c9258c16c257",
   "quien": "Pato",
   "texto": "Todavía no tiene final. Lo inventamos tocando."
  },
  "ca87ac378977": {
+  "firma": "751d7c358549",
   "quien": "Señora",
   "texto": "No, mijo. Esa pasa. Siempre pasa."
  },
+ "cb288269bd4f": {
+  "firma": "6d69bdd854ac",
+  "quien": "Kevin",
+  "texto": "¡Sabía! ¡Erís la raja, weón! ...Oye, ¿y me pasai una chela también?"
+ },
+ "cb71c8cc786a": {
+  "firma": "5fa6d94d0695",
+  "quien": "Nico",
+  "texto": "Wena, don Enrique."
+ },
  "cbb8726c03fe": {
+  "firma": "b1d375bf85ad",
   "quien": "Cata",
   "texto": "Ya, mira la cámara. Uno, dos..."
  },
+ "cc10f777cd79": {
+  "firma": "2d2db91ab9e1",
+  "quien": "Público",
+  "texto": "¡JAJAJAJA! ¡Se lo llevó la ambulancia, weón!"
+ },
  "cc49702e4617": {
+  "firma": "364e53def270",
   "quien": "Pato",
   "texto": "Filete."
  },
@@ -1264,66 +1977,130 @@
   "texto": "¿Alguien tiene saldo? Tengo que mandar un mensaje y me quedan cero pesos."
  },
  "cd69683be943": {
+  "firma": "437d83a90ebe",
   "quien": "???",
   "texto": "...aquí siempre tocaba él."
  },
  "cdbfb22b54e3": {
+  "firma": "16b6eda95319",
   "quien": "Carabinero",
   "texto": "No me interesa si se vende o no. La próxima denuncia, se acaba."
  },
  "cdf6c0d901bc": {
+  "firma": "242f5d1aaae6",
   "quien": "Abuela",
   "texto": "Tu abuelo levantó la pieza del fondo con sus manos. Y el pasto del patio lo pusieron ustedes, con el Pato."
  },
  "cf1c45ea61b7": {
+  "firma": "b289b3a4a219",
   "quien": "Público",
   "texto": "Dicen que el próximo año sacan las micros amarillas. Van a poner unas articuladas."
+ },
+ "cf39be7ddbb0": {
+  "firma": "c45d592bf44d",
+  "quien": "Paramédica",
+  "texto": "Pa dentro no más."
  },
  "cfedd9a7ff53": {
   "quien": "Rata",
   "texto": "¡Wena, Nico! No me mirís así, hermano. No ando con ni una."
  },
+ "d0ad14105cba": {
+  "firma": "3e8c71cdd31c",
+  "quien": "Cuidador",
+  "texto": "¿Esos cabros con la batería son suyos? Se bajaron de la micro con todo. Bien choros."
+ },
+ "d1789b4e1a6c": {
+  "firma": "3833688d1d68",
+  "quien": "Don Enrique",
+  "texto": "Pucha... esta casa la levantaron a pulso. Ladrillo por ladrillo. Ahora van a poner edificios. Edificios, Nicolasito."
+ },
+ "d195afc7b182": {
+  "firma": "cca924db6f0c",
+  "quien": "Feña",
+  "texto": "¡Ya, Nico, partimos, weón! ¡La gente se está yendo!"
+ },
  "d24df51af630": {
+  "firma": "f4dd421d9d61",
   "quien": "Abuela",
   "texto": "Yo tampoco. Pero las casas no son pa siempre. Las tocatas sí, un poquito."
  },
  "d2ab23303167": {
+  "firma": "1879fdf636a4",
   "quien": "Nico",
   "texto": "Ya, abuela. Vuelvo altiro."
  },
  "d2d6de55c78f": {
+  "firma": "ac53ea0d381b",
   "quien": "Bastián",
   "texto": "(sollozando) ¿Tú creí que me vuelva a agregar al Messenger?"
  },
  "d3429b214cca": {
+  "firma": "0d1f6c60e91d",
   "quien": "Nico",
   "texto": "Patio listo. Ahora los flyers: están en la mesa del patio."
  },
+ "d3c1076b4e91": {
+  "firma": "c8991bba73f3",
+  "quien": "Público",
+  "texto": "Chucha... llegaron los pacos."
+ },
  "d46d400e10a5": {
+  "firma": "d5b93dad271f",
   "quien": "Señora Carmen",
   "texto": "¡Déjelos, mi cabo! ¡Yo les di permiso! ¡Son buenos cabros!"
  },
+ "d4cee6b4f1d2": {
+  "firma": "4218cc862006",
+  "quien": "Feña",
+  "texto": "Nico, weón, ¿no estabai trabajando vo?"
+ },
  "d623cca08f33": {
+  "firma": "5666011043c6",
   "quien": "Niña",
   "texto": "Uno que anda con un polerón. Nunca me acuerdo de su cara."
+ },
+ "d639feada1e6": {
+  "firma": "466a306b915a",
+  "quien": "Pokemón",
+  "texto": "La animita de la esquina tiene las velas prendidas. Y nunca nadie las prende."
  },
  "d677d998c5ff": {
   "quien": "Nico",
   "texto": "Es mujer. Se llama Jota."
  },
+ "d68c07e2df1f": {
+  "firma": "66b1ef7bbf6e",
+  "quien": "Chofer",
+  "texto": "¡La calle es pa los autos, culiao!"
+ },
  "d6f36be160d1": {
+  "firma": "48bfb6b11b16",
   "quien": "Nico",
   "texto": "Falta lo más importante: las chelas. Donde Don Lucho, en la botillería."
  },
+ "d7245863f047": {
+  "firma": "ea622aa1483a",
+  "quien": "Feña",
+  "texto": "Los Cables tocan rápido, pero nosotros tocamos fuerte, weón. Ya vai a ver."
+ },
+ "d833b0b0e25c": {
+  "firma": "6588bf03ef18",
+  "quien": "Público",
+  "texto": "¡Jajaja! ¡Se subió un quiltro al escenario, weón!"
+ },
  "da25526e4e37": {
+  "firma": "9fd2d396ff58",
   "quien": "Carabinero",
   "texto": "Bien. Volumen bajo hasta el final. Si volvemos, se acaba la fiesta."
  },
  "db141d09f290": {
+  "firma": "b10389f31c26",
   "quien": "Nico",
   "texto": "Dos packs de Baltazar y una bolsa de hielo, don Lucho."
  },
  "dc0d8ad731b1": {
+  "firma": "37bb1c03c220",
   "quien": "Don Enrique",
   "texto": "Ya me voy, ya me voy. Pero no estoy tan curao."
  },
@@ -1331,7 +2108,13 @@
   "quien": "Kevin",
   "texto": "¡Nico! ¿Te acordai de mí? Kevin. Del cumpleaños de la prima del Feña."
  },
+ "dc85a4ed03c2": {
+  "firma": "7750f42556ce",
+  "quien": "Feña",
+  "texto": "¿Y, weón? ¿Partimos? La gente está prendida."
+ },
  "dc85dfa6da4e": {
+  "firma": "8c0209e24c60",
   "quien": "Nico",
   "texto": "...¿Nadie más vio eso?"
  },
@@ -1340,30 +2123,57 @@
   "texto": "Ya, ya. Ahí nos vemos, loco."
  },
  "dd3fc0563118": {
+  "firma": "254d6e613e8f",
   "quien": "Nico",
   "texto": "En el escritorio hay una carpeta que se llama \"patio de luz - maquetas\". No la abro hace cinco años."
  },
+ "dd76462073d0": {
+  "firma": "8ebfb3b7b731",
+  "quien": "Coca",
+  "texto": "¡Nico, weón! ¡Alguien se saltó la pandereta del fondo!"
+ },
  "dd92991a1c62": {
+  "firma": "e90e2c259e32",
   "quien": "Vale",
   "texto": "Él dejaba todo a medias. Menos a sus amigos."
  },
  "de43893de8f9": {
+  "firma": "4256ac404851",
   "quien": "Público",
   "texto": "Los pokemones de la plaza me miraron feo. Yo con mi chasquilla también los miré feo."
  },
  "df30bd8156e6": {
+  "firma": "bccc0d38d44e",
   "quien": "Abuela",
   "texto": "Fue la lluvia, fue un alargador viejo, fue mala suerte. Y él te dijo que sí."
  },
+ "df3592808d70": {
+  "firma": "64bcc61c4af5",
+  "quien": "Bastián",
+  "texto": "¡Era un corazón de amigo, weona! ¡Un <3 de amigo!"
+ },
+ "df6fa5889063": {
+  "firma": "a258d496ad8f",
+  "quien": "Mono",
+  "texto": "Oye, culiao."
+ },
  "df7b2dc2826f": {
+  "firma": "bd5d0d0f8485",
   "quien": "Bastián",
   "texto": "(sollozando) Voy a poner una canción de Tronic en mi nick. Una triste."
  },
+ "dfb586af6f94": {
+  "firma": "8f7798b2e04f",
+  "quien": "Señora Carmen",
+  "texto": "¡Última vez que les digo, por la cresta! ¡Voy a llamar a los carabineros!"
+ },
  "e166badef386": {
+  "firma": "e4eb50ea3335",
   "quien": "Abuela",
   "texto": "¿Sabes por qué la vendo? No es por la plata. Es que esta casa ya no me cabe."
  },
  "e187ffc65952": {
+  "firma": "d1ba1980a9ca",
   "quien": "Público",
   "texto": "¿A qué hora toca la Jauría?"
  },
@@ -1371,27 +2181,43 @@
   "quien": "Público",
   "texto": "Oye... llegaron los pacos."
  },
+ "e27018035302": {
+  "firma": "52b4c3fb38f7",
+  "quien": "Fran",
+  "texto": "¡Nico! ¡Dile tú a este weón! ¡Le firmó el flog a la Cata con corazón!"
+ },
  "e302d1d96d7c": {
+  "firma": "718f6c425a5a",
   "quien": "Nico",
   "texto": "Es el humo de la máquina."
  },
  "e30c33e5e2f7": {
+  "firma": "f48c78d5022e",
   "quien": "Pokemona",
   "texto": "¿Tení fotolog? Agrégame. Yo te firmo de vuelta, palabra."
  },
+ "e389e61b2b36": {
+  "firma": "6a448de8ec51",
+  "quien": "Mono",
+  "texto": "¡Probando, probando! Uno, dos... ¡Suena la raja!"
+ },
  "e431d33b9bd1": {
+  "firma": "7f3079fdf8b9",
   "quien": "Don Enrique",
   "texto": "♪ ...volveeer... ♪"
  },
  "e45bfce9d38c": {
+  "firma": "79b4e6278ed2",
   "quien": "Nico",
   "texto": "Dejaron las cosas en la vereda. Hay que ayudarlos a entrarlas."
  },
  "e4b9ca3f5e94": {
+  "firma": "3bf44d06e556",
   "quien": "Abuela",
   "texto": "Anda, anda. Yo estoy bien aquí con mi tecito."
  },
  "e4dd3d13ae75": {
+  "firma": "ef34e770508c",
   "quien": "Nico",
   "texto": "Soy yo, abuela. El Nico."
  },
@@ -1400,6 +2226,7 @@
   "texto": "Dicen que el Pato todavía se aparece en las tocatas. Puras leseras."
  },
  "e74bacaa363d": {
+  "firma": "dafe4cd30897",
   "quien": "Abuela",
   "texto": "Gracias, mijo. Siéntate un ratito, aunque sea."
  },
@@ -1408,30 +2235,47 @@
   "texto": "¿Qué onda, compadre? ¿Hay tocata hoy?"
  },
  "e808b0ffb73e": {
+  "firma": "71c6051291d2",
   "quien": "Señora Carmen",
   "texto": "¡Que les traje paciencia, no sordera!"
  },
  "e809433b7435": {
+  "firma": "92b4495fa6f3",
   "quien": "Nico",
   "texto": "Pasa cada veinte minutos, más o menos."
  },
  "e91de7b44080": {
+  "firma": "85551b0eeb4d",
   "quien": "Nico",
   "texto": "El teléfono de disco. La abuela se sabe todos los números de memoria."
  },
  "e9d8c92b4229": {
+  "firma": "66227d1815cb",
   "quien": "Don Enrique",
   "texto": "¡Nicolasito! Buena la batería. Igual que antes. Igualito."
  },
+ "eaad63e91726": {
+  "firma": "fd3f827f2a2f",
+  "quien": "Cata",
+  "texto": "Le saqué 80 fotos al baterista. Salió como el pico en todas. Igual las subo."
+ },
  "eb38a775355a": {
+  "firma": "a918d3ef4963",
   "quien": "Público",
   "texto": "¿Quedan chelas? Te pago altiro."
  },
+ "ec4246179fdb": {
+  "firma": "d68147e7ae39",
+  "quien": "Nico",
+  "texto": "Pato, weón... ¿erís tú el que mueve el suelo?"
+ },
  "ec7d12832f23": {
+  "firma": "02604b5043a0",
   "quien": "Don Lucho",
   "texto": "Después pasó la ambulancia. Nunca se me va a olvidar esa sirena."
  },
  "ecba4dcb7d56": {
+  "firma": "172630fc052e",
   "quien": "Nico",
   "texto": "Anoche me quedé fotocopiando los flyers, abuela."
  },
@@ -1440,18 +2284,31 @@
   "texto": "Salió bacán. Mira."
  },
  "edcc4682dfe5": {
+  "firma": "2e76c799e6a4",
   "quien": "Público",
   "texto": "¡Ooooooh!"
  },
  "ede9c8ab823e": {
+  "firma": "33d7ef48d258",
   "quien": "Nico",
   "texto": "Hay una lista escrita a mano: \"llevar: loza, máquina, fotos, caja del Pato\"."
+ },
+ "edfb3f509020": {
+  "firma": "db3b5016559a",
+  "quien": "Kevin",
+  "texto": "(desde el suelo) ...Estoy bien. ...¿Alguien vio mi gorro, weón?"
  },
  "ef1d8b1654d2": {
   "quien": "Nico",
   "texto": "Es pa la señora Carmen. Pa que no reclame tanto esta noche."
  },
+ "efa3a16ae06f": {
+  "firma": "a2f4dc146c9b",
+  "quien": "Cabro",
+  "texto": "¡¡QUEDÓ, WEÓN!! ¡¡QUEDÓ!!"
+ },
  "f0503245b721": {
+  "firma": "c7580eee3d05",
   "quien": "Don Tito",
   "texto": "Jaja. Buena estrategia. La Carmen es dulce por dentro... bien por dentro."
  },
@@ -1460,10 +2317,12 @@
   "texto": "¿El patio siempre estuvo inclinado?"
  },
  "f0a392b0e2d9": {
+  "firma": "58ac8f66a0d5",
   "quien": "Nico",
   "texto": "...Ya, Pato. Lo terminamos hoy."
  },
  "f0bd3f7c3f54": {
+  "firma": "28e28b991cf8",
   "quien": "Cabro",
   "texto": "No ando con plata... pero el Pato dijo que yo podía entrar."
  },
@@ -1472,6 +2331,7 @@
   "texto": "Mira, te pago con esto. Es una sopaipilla. Tiene pebre."
  },
  "f1555724c243": {
+  "firma": "3d3aa7d018f2",
   "quien": "Don Enrique",
   "texto": "(desde la esquina) ♪ ¡Y VOLVER, VOLVEEEER! ♪"
  },
@@ -1496,10 +2356,12 @@
   "texto": "Estamos ensayando el perreo pa la fiesta del sábado. No mires."
  },
  "f503833dc872": {
+  "firma": "815276547657",
   "quien": "Abuela",
   "texto": "Ahora saca las sillas de la bodega y limpia ese patio, que da vergüenza. La bodega está abierta, como siempre."
  },
  "f5a4617a08de": {
+  "firma": "e9bc07eeaf07",
   "quien": "Nico",
   "texto": "El ampli del Pato. Diez watts y un zumbido que no se le quitaba nunca."
  },
@@ -1508,10 +2370,17 @@
   "texto": "¡Ya, cabros, bajen luego con esa batería que voy atrasado!"
  },
  "f6c64b8a4cc0": {
+  "firma": "eb333c379448",
   "quien": "Señora Carmen",
   "texto": "¡Me equivoqué de casa!"
  },
+ "f76bea99167b": {
+  "firma": "cf045db6bf85",
+  "quien": "Rata",
+  "texto": "Ya, ya. Me voy, filo. Igual se escucha desde el callejón."
+ },
  "f793abcd0cfd": {
+  "firma": "e8fc7cd10eea",
   "quien": "Cabro",
   "texto": "Dijo que hoy sí terminaban el tema."
  },
@@ -1520,47 +2389,67 @@
   "texto": "¡Tú pusiste una canción de Gufi en tu nick y era obvio que era pa'l Seba!"
  },
  "f8f126daf4a4": {
+  "firma": "55f7e3982b49",
   "quien": "Kevin",
   "texto": "(desde la ambulancia) ¡¡NICOOO, GUÁRDAME UNA CHELAAA!!"
  },
+ "f945e80c2205": {
+  "firma": "7d2fef11129d",
+  "quien": "Público",
+  "texto": "¡Nico, bájale al ampli, weón! ¡La vecina se asomó!"
+ },
  "facf1f047a0b": {
+  "firma": "d48320f8744c",
   "quien": "Cuidador",
   "texto": "Le cuido la vereda hasta que terminen. No se preocupe."
  },
  "fad3ba920d29": {
+  "firma": "4f53add0f952",
   "quien": "Abuela",
   "texto": "Eran dos cabros chicos, Nico. Dos cabros chicos."
  },
  "fadb31f48124": {
+  "firma": "573916d04355",
   "quien": "Mono",
   "texto": "Este va pal Pato."
  },
  "fbd81837729c": {
+  "firma": "8b4bce676d39",
   "quien": "Nico",
   "texto": "Listo. Ahora la bolsa al tarro de la calle."
  },
  "fc508be63041": {
+  "firma": "11fe99694d47",
   "quien": "Kevin",
   "texto": "¡Nunca me vai a pillar, Ni..."
  },
  "fc680b1f13a1": {
+  "firma": "3f184d1e43ee",
   "quien": "Asistente",
   "texto": "¿Ya empezó la banda?"
  },
  "fca1e58cf261": {
+  "firma": "69a9a972b5ac",
   "quien": "Nico",
   "texto": "Tiene que haber otro en la caja de cables."
  },
  "fcec985971b9": {
+  "firma": "8131c713b624",
   "quien": "Rata",
   "texto": "Me lo dijo a mí. 'Una más y desenchufamos'. Siempre era una más."
  },
  "fe6116148c6a": {
+  "firma": "149356927ee2",
   "quien": "Abuela",
   "texto": "Hoy es la primera, ¿cierto? La primera de las últimas."
  },
  "fe854d3dd842": {
   "quien": "Don Enrique",
   "texto": "Esta casa la levantaron a pulso. Ladrillo por ladrillo. Ahora van a poner edificios. Edificios, Nicolasito."
+ },
+ "ff2d8573a763": {
+  "firma": "4a2fe45f6beb",
+  "quien": "Chofer",
+  "texto": "¡Mira por dónde andai, conchetumare!"
  }
 }

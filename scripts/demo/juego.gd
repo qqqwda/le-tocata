@@ -94,19 +94,19 @@ const FRASES_COBRO: Array[String] = [
 	"Hola. ¿Aquí es la tocata?",
 	"¿Tocan los Cables Pelaos? Los vi en el Galpón.",
 	"Toma. Pero sin vuelto, que es lo último que me queda.",
-	"¡Nico! Cuánto tiempo, hermano.",
+	"¡Nico! Cuánto tiempo, weón.",
 ]
 const CONVERSAS: Array[String] = [
-	"Buena la tocata, Nico. Esto no se encuentra en ningún lado.",
-	"¿Es verdad que venden la casa? Qué pena, loco.",
+	"La raja la tocata, Nico. Esto no se encuentra en ningún lado.",
+	"¿Es verdad que venden la casa? Qué pena, weón.",
 	"Yo vine en el 2001. Esa noche llovía tanto...",
-	"¿Viste la oveja del flyer? Está pegada en todo el barrio.",
+	"¿Cachaste la oveja del flyer? Está pegada en todo el barrio.",
 	"El baño está ocupado hace rato. Creo que alguien se quedó dormido.",
-	"Dicen que el Pato todavía se aparece en las tocatas. Puras leseras.",
-	"Los Cables Pelaos suenan como una licuadora. Me encanta.",
-	"Mañana tengo prueba de cálculo. Da lo mismo.",
+	"Dicen que el Pato todavía se aparece en las tocatas. Puras weás.",
+	"Los Cables Pelaos suenan como una licuadora. Me encanta, conchetumare.",
+	"Mañana tengo prueba de cálculo. Me importa un pico.",
 	"¿A qué hora toca la Jauría?",
-	"Tu abuela es lo más. Me pasó un pan con palta por la ventana.",
+	"Tu abuela es la raja. Me pasó un pan con palta por la ventana.",
 	# Guiños del 2006.
 	"¿Fuiste a ver a Tronic el otro día? Yo quedé sin voz. Bueno, como siempre.",
 	"Mi hermana chica está obsesionada con Gufi. Tiene el polerón y todo.",
@@ -115,10 +115,10 @@ const CONVERSAS: Array[String] = [
 	"Sácame una foto pal fotolog. No, de este lado. No, de este otro.",
 	"Dicen que el próximo año sacan las micros amarillas. Van a poner unas articuladas.",
 	"Los pokemones de la plaza me miraron feo. Yo con mi chasquilla también los miré feo.",
-	"¿Alguien tiene saldo? Tengo que mandar un mensaje y me quedan cero pesos.",
+	"¿Alguien tiene saldo? Tengo que mandar un mensaje y me quedan cero pesos, weón.",
 	"Este tema me lo grabé en un cassette de la radio. Con el locutor hablando encima.",
 	"Mi viejo dice que esto es puro ruido. Mi viejo escucha Los Prisioneros en loop.",
-	"Me salió más caro el completo que la entrada. Y el completo estaba malo.",
+	"Me salió más caro el completo que la entrada. Y el completo culiao estaba malo.",
 ]
 
 var fase := Fase.INTRO
@@ -623,7 +623,8 @@ func _aplicar_luces(guirnaldas: bool, escenario: bool) -> void:
 
 ## Cuánto hay que gritar para hablar, según si toca la banda, a qué volumen y dónde está Nico:
 ## patio cerca del escenario 1, fondo del patio 0,85, pasillo/portón 0,6, calle 0,35,
-## dentro de la casa 0,15 (por 0,7 con el volumen bajo). En el recuerdo nadie grita.
+## dentro de la casa 0,15 (por 0,7 con el volumen bajo y 0,4 con la banda casi apagada).
+## En el recuerdo nadie grita.
 func _nivel_grito() -> float:
 	if banda == null or not banda.sonando or fase == Fase.RECUERDO:
 		return 0.0
@@ -637,7 +638,9 @@ func _nivel_grito() -> float:
 		lugar = 0.6                        # pasillo y portón
 	elif p.z < -10.5:
 		lugar = 0.35                       # calle
-	return lugar * (1.0 if volumen_alto else 0.7)
+	# Volumen real de la banda: alto (0 dB), bajo (-14 dB) o casi apagada (-18 dB, carabineros).
+	var vol := 1.0 if banda.volumen_db > -7.0 else (0.7 if banda.volumen_db > -16.0 else 0.4)
+	return lugar * vol
 
 
 func _empezar_dialogo(npc: Node3D = null) -> void:
@@ -675,7 +678,8 @@ func _linea(quien: String, texto: String, npc: Node3D = null, dur := -1.0) -> vo
 	if npc and is_instance_valid(npc):
 		npc.hablando = true
 		_detener_para_conversar(npc)
-	await hud.hablar(quien, texto, dur)
+	var mujer = npc.get("mujer") if npc and is_instance_valid(npc) else null
+	await hud.hablar(quien, texto, dur, mujer)
 	if npc and is_instance_valid(npc):
 		npc.hablando = false
 	if _en_dialogo == 0:
@@ -945,7 +949,7 @@ func _on_don_tito() -> void:
 		plata -= 2500
 		tiene_kuchen = true
 		bolsillo.append("kuchen")
-		await _linea("Nico", "Es pa la señora Carmen. Pa que no reclame tanto esta noche.")
+		await _linea("Nico", "Es pa la señora Carmen. Pa que no hinche tanto esta noche.")
 		await _linea("Don Tito", "Jaja. Buena estrategia. La Carmen es dulce por dentro... bien por dentro.", don_tito)
 	await _linea("Don Tito", "Ahí tiene. Salúdeme a la señora Elena.", don_tito)
 	_terminar_dialogo()
@@ -974,7 +978,7 @@ func _on_don_lucho() -> void:
 		_cargable("hielo", Vector3(4.9, 0, -18.3), -0.3)
 		hud.aviso("Las chelas y el hielo quedaron en la vereda, frente a la reja. Tómalos (E) y llévalos al cooler.", 5.0)
 	elif fase == Fase.ENTRETIEMPO and not repuso_chelas:
-		await _linea("Don Lucho", "¿Más? Ya iba a cerrar. Te queda un pack, nada más.", don_lucho)
+		await _linea("Don Lucho", "¿Más? Ya iba a cerrar, po. Te queda un pack, nada más.", don_lucho)
 		var e := await _elegir(["Lo llevo. ($4.000)", "No, gracias."])
 		if e == 0:
 			plata -= 4000
@@ -1296,8 +1300,8 @@ func _llega_jauria(en_micro := true) -> void:
 	_cargable("estuche", Vector3(23.0, 0, -10.5), 0.1)
 	if m == null:
 		return
-	hud.decir("Feña", "¡NICOOOO! ¡Llegó la Jauría, hermano! ¡En la 317, con bombo y todo!")
-	hud.decir("Chofer", "¡Ya, cabros, bajen luego con esa batería que voy atrasado!")
+	hud.decir("Feña", "¡NICOOOO! ¡Llegó la Jauría, weón! ¡En la 317, con bombo y todo!")
+	hud.decir("Chofer", "¡Ya, cabros culiaos, bajen luego esa batería que voy atrasado!")
 	hud.decir("Nico", "Dejaron las cosas en la vereda. Hay que ayudarlos a entrarlas.")
 	# La micro sigue su recorrido.
 	await _esperar(2.5)
@@ -1340,7 +1344,7 @@ func _entregar_equipo(tipo: String) -> void:
 			jauria[k].ir_a(ruta)
 			jauria[k].mirar_a = MIRAR_ESCENARIO
 	if equipos >= 3:
-		hud.decir("Feña", "¡Eso! Ahora danos luz y corriente, Nico.")
+		hud.decir("Feña", "¡Eso, weón! Ahora danos luz y corriente, Nico.")
 		fase = Fase.PRUEBA
 		t_fase = 0.0
 		tablero.activo = true
@@ -1352,22 +1356,22 @@ func _on_fena() -> void:
 	_empezar_dialogo(fena)
 	match fase:
 		Fase.BANDA:
-			await _linea("Feña", "Ayúdanos con las cosas, que el bombo pesa más que el Mono.", fena)
-			await _linea("Mono", "Oye.", jauria[1])
+			await _linea("Feña", "Ayúdanos con las weás, que el bombo pesa más que el Mono.", fena)
+			await _linea("Mono", "Oye, culiao.", jauria[1])
 		Fase.ENTRETIEMPO:
-			await _linea("Feña", "¿Y? ¿Partimos? La gente está prendida.", fena)
+			await _linea("Feña", "¿Y, weón? ¿Partimos? La gente está prendida.", fena)
 			var e := await _elegir(["¡Dale, que suene la Jauría!", "Espera un poco más."])
 			if e == 0:
 				_terminar_dialogo()
 				_empezar_set_2()
 				return
-			await _linea("Feña", "Ya, pero no mucho, que el Mono se pone a tomar.", fena)
+			await _linea("Feña", "Ya, pero no mucho, que el Mono se pone a chupar.", fena)
 		Fase.TOCATA:
-			await _linea("Feña", "Los Cables tocan rápido, pero nosotros tocamos fuerte. Ya vas a ver.", fena)
+			await _linea("Feña", "Los Cables tocan rápido, pero nosotros tocamos fuerte, weón. Ya vai a ver.", fena)
 		_:
-			var frases := ["Hace cinco años que no tocábamos aquí. Me tiemblan las manos.",
+			var frases := ["Hace cinco años que no tocábamos aquí. Me tiemblan las manos, weón.",
 				"El Pato siempre decía que este patio sonaba mejor que cualquier sala.",
-				"¿Viste la oveja de los flyers? La pegó la Coca. Es nuestra mascota ahora."]
+				"¿Cachaste la oveja de los flyers? La pegó la Coca. Es nuestra mascota ahora."]
 			await _linea("Feña", frases[randi() % frases.size()], fena)
 	_terminar_dialogo()
 
@@ -1380,7 +1384,7 @@ func _on_mono() -> void:
 		"Esta noche tocamos el repertorio viejo. Todo menos el tema nuevo. Ese no."]
 	if cuaderno:
 		frases = ["¿Ese es el cuaderno del Pato? \"Patio de luz\"... nunca nos dejó leerlo entero.",
-			"Si terminas la letra, la tocamos. Te lo juro por mi guitarra."]
+			"Si terminai la letra, la tocamos. Te lo juro por mi guitarra."]
 	await _linea("Mono", frases[randi() % frases.size()], mono)
 	_terminar_dialogo()
 
@@ -1452,8 +1456,8 @@ func _prueba_de_sonido() -> void:
 	banda.bpm = 150.0
 	banda.repertorio = "jauria"
 	banda.sonando = true
-	hud.decir("Mono", "¡Probando, probando! Uno, dos... ¡Suena!")
-	hud.decir("Feña", "¡Más bombo en el monitor!")
+	hud.decir("Mono", "¡Probando, probando! Uno, dos... ¡Suena la raja!")
+	hud.decir("Feña", "¡Más bombo en el monitor, weón!")
 	await _esperar(18.0)
 	banda.sonando = false
 	hud.decir("Feña", "Suena filete. Vamos a comer algo y volvemos a las diez.")
@@ -1564,7 +1568,7 @@ func _on_porton() -> void:
 	luz = true
 	_actualizar_musica()
 	hud.decir("Nico", "Se abrió la tocata. Una luca la entrada. Que no se pase el ruido...")
-	hud.decir("Jota", "¡Buenas noches, patio! ¡Somos los Cables Pelaos y esto es ruido!")
+	hud.decir("Jota", "¡Wena, patio culiao! ¡Somos los Cables Pelaos y esto es ruido!")
 
 
 func _process(delta: float) -> void:
@@ -1656,11 +1660,11 @@ func _proceso_tocata(delta: float) -> void:
 	if _cortes_hechos < cortes.size() and t >= cortes[_cortes_hechos] * _k and luz and not _musica_bloqueada:
 		_cortes_hechos += 1
 		_cortar_luz()
-		hud.decir("Público", "¡Uuuuuh! ¡Se cortó la luz!")
+		hud.decir("Público", "¡Uuuuuh! ¡Se cortó la luz, weón!")
 		if alargador_nuevo:
 			hud.decir("Nico", "Saltó el automático. La abuela debe haber prendido el hervidor...")
 		else:
-			hud.decir("Nico", "Saltó el automático. El alargador viejo no da más...")
+			hud.decir("Nico", "Saltó el automático. El alargador viejo no da más, la wea...")
 
 	# Pedidos de chela.
 	_proceso_pedidos(delta)
@@ -1690,7 +1694,7 @@ func _proceso_tocata(delta: float) -> void:
 		ruido -= 7.0 * delta / _k
 		_t_bajo += delta
 		if _t_bajo >= SEG_BAJO_MAX * _k and _volumen_forzado <= 0.0:
-			hud.decir("Guitarrista", "¡Nico, súbele, hueón! ¡No se escucha nada!")
+			hud.decir("Guitarrista", "¡Nico, súbele, weón! ¡No se escucha ni una wea!")
 			_set_volumen(true)
 	else:
 		ruido -= 5.0 * delta / _k
@@ -1722,7 +1726,7 @@ func _proceso_pedidos(delta: float) -> void:
 			a.marca(true)
 			a.bailando = false
 			a.interactuable.texto = "Pasarle una chela ($1.000)"
-			hud.decir("Público", ["¡Nico! ¿Me traí una chela?", "¡Oye! ¡Una chela acá!", "¿Quedan chelas? Te pago altiro."][randi() % 3])
+			hud.decir("Público", ["¡Nico! ¿Me traí una chela?", "¡Oye, weón! ¡Una chela acá!", "¿Quedan chelas? Te pago altiro."][randi() % 3], -1.0, a.mujer)
 			get_tree().create_timer(70.0 * maxf(_k, 0.3)).timeout.connect(_pedido_vencido.bind(a))
 
 
@@ -1731,7 +1735,7 @@ func _pedido_vencido(a) -> void:
 		pedidos.erase(a)
 		a.marca(false)
 		a.interactuable.texto = "Conversar"
-		hud.decir("Público", "Ya fue, voy a comprar a la botillería.")
+		hud.decir("Público", "Ya, filo, voy a comprar a la botillería.", -1.0, a.mujer)
 
 
 func _proceso_entretiempo(delta: float) -> void:
@@ -1742,7 +1746,7 @@ func _proceso_entretiempo(delta: float) -> void:
 		if is_instance_valid(a):
 			a.bailando = false
 	if t_fase >= DURACION_ENTRETIEMPO * _k:
-		hud.decir("Feña", "¡Ya, Nico, partimos! ¡La gente se está yendo!")
+		hud.decir("Feña", "¡Ya, Nico, partimos, weón! ¡La gente se está yendo!")
 		_empezar_set_2()
 
 
@@ -1804,7 +1808,7 @@ func _cobrar(a: Node3D) -> void:
 		if a == vale:
 			hud.decir("Vale", "Hola, Nico. Después hablamos, ¿ya?")
 		else:
-			hud.decir("Asistente", FRASES_COBRO[randi() % FRASES_COBRO.size()])
+			hud.decir("Asistente", FRASES_COBRO[randi() % FRASES_COBRO.size()], -1.0, a.mujer)
 		var ruta: Array = PASILLO.duplicate()
 		ruta.append(LUGARES[_lugar_libre % LUGARES.size()] + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2)))
 		a.mirar_a = MIRAR_ESCENARIO
@@ -1831,7 +1835,7 @@ func _entregar_chela(a: Node3D) -> void:
 	plata += PRECIO_CHELA
 	recaudado_chelas += PRECIO_CHELA
 	hud.aviso("+$1.000 (chela)")
-	hud.decir("Público", ["¡Grande, Nico!", "Baltazar heladita. Gracias.", "Salud por la casa de la abuela.", "¡La del pueblo!"][randi() % 4])
+	hud.decir("Público", ["¡Grande, Nico!", "Baltazar heladita. Gracias.", "Salud por la casa de la abuela.", "¡La del pueblo!"][randi() % 4], -1.0, a.mujer)
 
 
 func _on_ampli() -> void:
@@ -1874,7 +1878,7 @@ func _senal_ruido() -> void:
 				hud.decir("", "Se prendió la luz donde la vecina.")
 			2:
 				_vecina_ventana.visible = true
-				hud.decir(["Feña", "Público"][randi() % 2], "¡Nico, bájale al ampli! ¡La vecina se asomó!")
+				hud.decir(["Feña", "Público"][randi() % 2], "¡Nico, bájale al ampli, weón! ¡La vecina se asomó!")
 			3:
 				sonido.efecto("golpe_seco", pandereta, 2.0, 0.9, 8.0)
 				get_tree().create_timer(0.5).timeout.connect(func(): sonido.efecto("golpe_seco", pandereta, 2.0, 0.85, 8.0))
@@ -1896,11 +1900,11 @@ func _reclamo() -> void:
 	var hora := "%d" % ((int(reloj) / 60) % 24)
 	match reclamos:
 		1:
-			hud.decir("Señora Carmen", "¡Bajen esa música, cabros! ¡Son más de las %s!" % hora)
+			hud.decir("Señora Carmen", "¡Bajen esa música, cabros, por la cresta! ¡Son más de las %s!" % hora)
 			if vecina_amiga:
 				hud.decir("Señora Carmen", "¡Que les traje paciencia, no sordera!")
 		2:
-			hud.decir("Señora Carmen", "¡Última vez que les digo! ¡Voy a llamar a los carabineros!")
+			hud.decir("Señora Carmen", "¡Última vez que les digo, por la cresta! ¡Voy a llamar a los carabineros!")
 			if not _evento_pacos:
 				_evento_pacos = true
 				get_tree().create_timer(25.0 * maxf(_k, 0.2)).timeout.connect(_llegan_pacos)
@@ -1931,14 +1935,14 @@ func _rata() -> void:
 	r.interactuable.activo = true
 	r.interactuable.texto = "Encarar al que se coló"
 	r.interactuable.usado.connect(_on_rata.bind(r))
-	hud.decir("Coca", "¡Nico! ¡Alguien se saltó la pandereta del fondo!")
+	hud.decir("Coca", "¡Nico, weón! ¡Alguien se saltó la pandereta del fondo!")
 
 
 func _on_rata(r: Node3D) -> void:
 	r.marca(false)
 	r.interactuable.activo = false
 	_empezar_dialogo(r)
-	await _linea("Rata", "¡Wena, Nico! No me mirís así, hermano. No ando con ni una.", r)
+	await _linea("Rata", "¡Wena, Nico! No me mirís así, weón. No ando con ni una.", r)
 	await _linea("Rata", "Yo era amigo del Pato, ¿te acordai? El Rata. Le prestaba la guitarra.", r)
 	var e := await _elegir(["Pásame la luca igual.", "Quédate. Pero por el portón la próxima.", "Fuera de aquí."])
 	match e:
@@ -1948,11 +1952,11 @@ func _on_rata(r: Node3D) -> void:
 			recaudado_entradas += PRECIO
 			_rata_adentro(r)
 		1:
-			await _linea("Rata", "Gracias, loco. ¿Sabías que esa noche el Pato quería desenchufar?", r)
+			await _linea("Rata", "Gracias, weón. ¿Cachai que esa noche el Pato quería desenchufar?", r)
 			await _linea("Rata", "Me lo dijo a mí. 'Una más y desenchufamos'. Siempre era una más.", r)
 			_rata_adentro(r)
 		_:
-			await _linea("Rata", "Ya, ya. Me voy. Igual se escucha desde el callejón.", r)
+			await _linea("Rata", "Ya, ya. Me voy, filo. Igual se escucha desde el callejón.", r)
 			r.ir_a([Vector3(-1.5, 0, 14.6)])
 			r.llego.connect(r.queue_free, CONNECT_ONE_SHOT)
 	_terminar_dialogo()
@@ -1973,7 +1977,7 @@ func _fin_set_1() -> void:
 	fase = Fase.ENTRETIEMPO
 	t_fase = 0.0
 	banda.sonando = false
-	hud.decir("Jota", "¡Gracias, patio! ¡Ahora viene la Jauría! ¡Diez minutos!")
+	hud.decir("Jota", "¡Gracias, patio culiao! ¡Ahora viene la Jauría! ¡Diez minutos!")
 	hud.decir("", "Entretiempo.")
 	# Cambio de banda.
 	var abajo := [Vector3(3.1, 0, 9.2), Vector3(2.5, 0, 9.8), Vector3(3.6, 0, 10.0)]
@@ -2057,7 +2061,7 @@ func _perro_al_escenario() -> void:
 	tw.tween_property(_perro, "position", Vector3(4.75, 0, 1.5), 4.0 * maxf(_k, 0.2))
 	tw.tween_property(_perro, "position", Vector3(1.2, 0.4, 2.6), 2.5 * maxf(_k, 0.2))
 	_perro.look_at_from_position(_perro.position, Vector3(4.75, 0, 1.5))
-	hud.decir("Público", "¡Jajaja! ¡Se subió un perro al escenario!")
+	hud.decir("Público", "¡Jajaja! ¡Se subió un quiltro al escenario, weón!")
 	_inter("perro", Vector3(1.2, 0.8, 2.6), Vector3(0.8, 0.8, 0.9), "Sacar al perro", _on_perro)
 
 
@@ -2082,7 +2086,7 @@ func _llegan_pacos() -> void:
 	p.interactuable.usado.connect(_on_pacos.bind(p))
 	p.ir_a([Vector3(4.75, 0, -11.0)])
 	p.marca(true)
-	hud.decir("Público", "Oye... llegaron los pacos.")
+	hud.decir("Público", "Chucha... llegaron los pacos.")
 	p.llego.connect(func(): p.interactuable.activo = true, CONNECT_ONE_SHOT)
 
 
@@ -2146,7 +2150,7 @@ func _aparece_flyer() -> void:
 	flyer.usado.connect(_recuerdo)
 	main.add_child(flyer)
 	hud.decir("Feña", "Oye, Nico... ¿quién dejó eso en el escenario?")
-	hud.decir("Feña", "Nadie se ha subido. Te lo juro.")
+	hud.decir("Feña", "Nadie se ha subido, weón. Te lo juro.")
 
 
 func _recuerdo() -> void:

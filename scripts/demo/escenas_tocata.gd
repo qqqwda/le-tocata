@@ -19,13 +19,13 @@ const BASTIAN_LUGAR := Vector3(4.3, 0, -2.5)
 const FRAN_LUGAR := Vector3(5.2, 0, -2.0)
 
 const PELEA := [
-	["Fran", "¡Le firmaste el flog a la Cata! ¡Con corazón! ¡Con CORAZÓN, Bastián!"],
-	["Bastián", "¡Era un corazón de amigo! ¡Un <3 de amigo!"],
-	["Fran", "¡Y en el Messenger me teníai en 'No disponible' toda la semana!"],
-	["Bastián", "¡Porque estaba haciendo la tarea!"],
-	["Fran", "¡¿Qué tarea?! ¡Si estamos en toma!"],
-	["Bastián", "¡Tú pusiste una canción de Gufi en tu nick y era obvio que era pa'l Seba!"],
-	["Fran", "¡Era pa ti, ahueonao!"],
+	["Fran", "¡Le firmaste el flog a la Cata, weón! ¡Con corazón! ¡Con CORAZÓN, Bastián!"],
+	["Bastián", "¡Era un corazón de amigo, weona! ¡Un <3 de amigo!"],
+	["Fran", "¡Y en el Messenger me teníai en 'No disponible' toda la semana, culiao!"],
+	["Bastián", "¡Porque estaba haciendo la tarea, po!"],
+	["Fran", "¡¿Qué tarea, weón?! ¡Si estamos en toma!"],
+	["Bastián", "¡Y tú pusiste una de Gufi en tu nick y era obvio que era pal Seba, po!"],
+	["Fran", "¡Era pa ti, weón culiao!"],
 ]
 
 var juego: Node
@@ -79,7 +79,7 @@ func _llega_cata() -> void:
 	a.ir_a(ruta)
 	a.mirar_a = juego.MIRAR_ESCENARIO
 	cata = a
-	juego.hud.decir("Cata", "¡Vengo con los Cables! ¡Soy la del flog! ¡No cobro!")
+	juego.hud.decir("Cata", "¡Vengo con los Cables, po! ¡Soy la del flog! ¡No cobro!")
 
 
 ## Una camarita digital plateada en la mano derecha.
@@ -157,11 +157,11 @@ func _hablar_cata() -> void:
 	if cata_foto:
 		var frases := ["La subí. Ya tiene 12 comentarios. Todos preguntan por el de atrás tuyo.",
 			"¿Me firmai el flog? Pon \"pasa x el mío\" con carita.",
-			"Le saqué 80 fotos al baterista. Salió borroso en todas. Igual las subo."]
+			"Le saqué 80 fotos al baterista. Salió como el pico en todas. Igual las subo."]
 		await juego._linea("Cata", frases[randi() % frases.size()], cata)
 		juego._terminar_dialogo()
 		return
-	await juego._linea("Cata", "¡Nico! ¿Me dejai sacarte una pa'l flog? La de ayer ya tiene 43 firmas.", cata)
+	await juego._linea("Cata", "¡Nico! ¿Me dejai sacarte una pal flog? La de ayer ya tiene 43 firmas.", cata)
 	var e: int = await juego._elegir(["Ya, dale.", "No, salgo mal en todas.", "¿Me firmai el mío?"])
 	match e:
 		1:
@@ -171,7 +171,7 @@ func _hablar_cata() -> void:
 	await juego._linea("Cata", "Ya, mira la cámara. Uno, dos...", cata)
 	var tex := await _sacar_foto()
 	juego.hud.foto(tex)
-	await juego._linea("Cata", "Salió bacán. Mira.", cata)
+	await juego._linea("Cata", "Salió la raja. Mira.", cata)
 	await juego._linea("Cata", "...Oye. ¿Quién es el de atrás tuyo?", cata)
 	juego.hud.foto(null)
 	await juego._linea("Nico", "¿Qué? No hay nadie.")
@@ -300,8 +300,8 @@ func _meterse() -> void:
 		a.interactuable.activo = false
 		a.enojada = false
 	juego._empezar_dialogo(fran)
-	await juego._linea("Fran", "¡Nico! ¡Tú dile! ¡Le firmó el flog a la Cata con corazón!", fran)
-	await juego._linea("Bastián", "¡Un corazón de amigo, Nico! ¡Tú sabí que existen los corazones de amigo!", bastian)
+	await juego._linea("Fran", "¡Nico! ¡Dile tú a este weón! ¡Le firmó el flog a la Cata con corazón!", fran)
+	await juego._linea("Bastián", "¡Un corazón de amigo, Nico! ¡Tú sabí que existen, weón!", bastian)
 	var opciones := ["Ya, cálmense. Es una tocata, no una teleserie.", "Bastián, el corazón es corazón."]
 	var con_chela: bool = juego.jugador.cargado != null and juego._carga_tipo == "lata"
 	opciones.append("(Pasarles la chela)" if con_chela else "(Mejor no meterse)")
@@ -314,8 +314,8 @@ func _meterse() -> void:
 			juego.hud.decir("Público", "¡Ooooooh!")
 			_a_bailar()
 		1:
-			await juego._linea("Bastián", "¿Y tú de qué lado estai, Nico?", bastian)
-			await juego._linea("Fran", "¡¿Ves?! ¡Hasta el Nico sabe!", fran)
+			await juego._linea("Bastián", "¿Y tú de qué lado estai, weón?", bastian)
+			await juego._linea("Fran", "¡¿Ves, culiao?! ¡Hasta el Nico sabe!", fran)
 			juego._terminar_dialogo()
 			_fran_se_va()
 		2:
@@ -361,7 +361,7 @@ func _fran_se_va() -> void:
 	fran.velocidad = 1.8
 	fran.ir_a([Vector3(4.75, 0, -9.0), Vector3(4.75, 0, -11.4), Vector3(30.0, 0, -11.4)])
 	fran.llego.connect(fran.queue_free, CONNECT_ONE_SHOT)
-	juego.hud.decir("Fran", "¡No me sigai!", 2.5)
+	juego.hud.decir("Fran", "¡No me sigai, weón!", 2.5)
 	bastian.ir_a([Vector3(4.75, 0, 0.8), Vector3(4.6, 0, 2.4)])
 	bastian.mirar_a = Vector3(6.0, 0, 2.4)
 	bastian.pose = 2
@@ -378,7 +378,7 @@ func _bastian_llora() -> void:
 	juego._empezar_dialogo(bastian)
 	var frases := ["(sollozando) Voy a poner una canción de Tronic en mi nick. Una triste.",
 		"(sollozando) ¿Tú creí que me vuelva a agregar al Messenger?",
-		"(sollozando) Lo peor es que ni conozco a la Cata."]
+		"(sollozando) Lo peor es que ni conozco a la Cata, weón."]
 	await juego._linea("Bastián", frases[randi() % frases.size()], bastian)
 	juego._terminar_dialogo()
 

@@ -267,8 +267,20 @@ func aviso(t: String, dur := 2.5) -> void:
 # ---------------------------------------------------------------- diálogos
 
 ## Subtítulo suelto, no detiene el juego. quien = "" para texto narrativo.
-func decir(quien: String, texto: String, duracion := -1.0) -> void:
-	_cola.append([quien, texto, duracion if duracion > 0.0 else _duracion(texto)])
+## mujer: para la gente sin nombre (el público), si quien habla es mujer; null = al azar.
+func decir(quien: String, texto: String, duracion := -1.0, mujer = null) -> void:
+	_cola.append([quien, texto, duracion if duracion > 0.0 else _duracion(texto), _es_mujer(quien, mujer)])
+
+
+## La gente sin nombre de la tocata: la mitad son mujeres. Su voz grabada de mujer está en
+## audio/voces/mujer/ (y grito/mujer/). Si no se sabe quién habla (un grito de la multitud),
+## se elige al azar.
+const SIN_NOMBRE := ["Público", "Asistente"]
+
+func _es_mujer(quien: String, mujer) -> bool:
+	if not quien in SIN_NOMBRE:
+		return false
+	return bool(mujer) if mujer != null else randf() < 0.5
 
 
 func _duracion(texto: String) -> float:
@@ -276,9 +288,10 @@ func _duracion(texto: String) -> float:
 
 
 ## Muestra una línea en la caja y espera a que el jugador avance (E o Espacio).
-func hablar(quien: String, texto: String, _duracion_ignorada := -1.0) -> void:
-	_preparar_voz(quien)
-	_con_grabacion = _decir_grabado(quien, texto)
+func hablar(quien: String, texto: String, _duracion_ignorada := -1.0, mujer = null) -> void:
+	var es_mujer := _es_mujer(quien, mujer)
+	_preparar_voz("Cabra" if es_mujer else quien)
+	_con_grabacion = _decir_grabado(quien, texto, es_mujer)
 	_mostrar_caja(true)
 	_caja_opciones.text = ""
 	_caja_quien.text = quien if quien != "" else ""
@@ -414,7 +427,7 @@ func _process(delta: float) -> void:
 		var l: Array = _cola.pop_front()
 		_subtitulo.text = ("%s: %s" % [l[0], l[1]]) if l[0] != "" else ("[ %s ]" % l[1])
 		if not _en_linea:
-			_decir_grabado(l[0], l[1])
+			_decir_grabado(l[0], l[1], l[3])
 		_sub_t = l[2] * escala_tiempo
 
 
@@ -501,13 +514,15 @@ func cartel(t: String) -> void:
 var _grabada: AudioStreamPlayer
 var _con_grabacion := false
 
-func _decir_grabado(quien: String, texto: String) -> bool:
+func _decir_grabado(quien: String, texto: String, mujer := false) -> bool:
 	if quien == "" or auto_avanzar:
 		return false
 	var clave := ("%s|%s" % [quien, texto]).md5_text().substr(0, 12)
-	var ruta := "res://audio/voces/%s.mp3" % clave
+	# Mujeres del público: su versión en mujer/ (si falta, la de hombre).
+	var sub := "mujer/" if mujer and ResourceLoader.exists("res://audio/voces/mujer/%s.mp3" % clave) else ""
+	var ruta := "res://audio/voces/%s%s.mp3" % [sub, clave]
 	# Con la banda tocando cerca se grita: versión gritada (eleven_v3) si existe.
-	var gritada := "res://audio/voces/grito/%s.mp3" % clave
+	var gritada := "res://audio/voces/grito/%s%s.mp3" % [sub, clave]
 	var usa_gritada := nivel_grito >= GRITO_GRABADO and ResourceLoader.exists(gritada)
 	if usa_gritada:
 		ruta = gritada
@@ -560,7 +575,7 @@ func _aplicar_grito(p: AudioStreamPlayer, base_db: float, ya_gritada := false) -
 	var voces := "Voces" if AudioServer.get_bus_index("Voces") >= 0 else "Master"
 	if nivel_grito >= GRITO_EFECTO:
 		p.bus = _bus_grito()
-		p.volume_db = base_db + nivel_grito * 5.0
+		p.volume_db = base_db + nivel_grito * 8.0
 		# La versión gritada ya viene aguda y tensa; a la normal se le sube un poco el tono.
 		p.pitch_scale = 1.0 if ya_gritada else 1.0 + nivel_grito * 0.05
 	else:

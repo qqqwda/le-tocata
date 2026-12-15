@@ -201,6 +201,16 @@ func _crear_buses() -> void:
 		var i := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(i, nombre)
 		AudioServer.set_bus_send(i, "Master")
+		if nombre == "Musica":
+			# Cuando alguien habla, la música baja unos 6 dB (compresor con sidechain del bus
+			# Voces, al que también van los gritos), para que en la tocata se entiendan las voces.
+			var duck := AudioEffectCompressor.new()
+			duck.sidechain = &"Voces"
+			duck.threshold = -24.0
+			duck.ratio = 3.0
+			duck.attack_us = 2000.0
+			duck.release_ms = 400.0
+			AudioServer.add_bus_effect(i, duck)
 
 
 func _aplicar_audio() -> void:
