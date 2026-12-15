@@ -621,6 +621,25 @@ func _aplicar_luces(guirnaldas: bool, escenario: bool) -> void:
 
 # ================================================================ diálogo
 
+## Cuánto hay que gritar para hablar, según si toca la banda, a qué volumen y dónde está Nico:
+## patio cerca del escenario 1, fondo del patio 0,85, pasillo/portón 0,6, calle 0,35,
+## dentro de la casa 0,15 (por 0,7 con el volumen bajo). En el recuerdo nadie grita.
+func _nivel_grito() -> float:
+	if banda == null or not banda.sonando or fase == Fase.RECUERDO:
+		return 0.0
+	var p := jugador.global_position
+	var lugar := 0.15
+	if p.y > 2.8:
+		lugar = 0.05                       # segundo piso
+	elif p.z > 0.3:
+		lugar = 1.0 if p.distance_to(ESCENARIO) < 9.0 else 0.85  # patio
+	elif p.x > 4.3 and p.z > -12.5:
+		lugar = 0.6                        # pasillo y portón
+	elif p.z < -10.5:
+		lugar = 0.35                       # calle
+	return lugar * (1.0 if volumen_alto else 0.7)
+
+
 func _empezar_dialogo(npc: Node3D = null) -> void:
 	_en_dialogo += 1
 	jugador.bloqueado = true
@@ -1550,6 +1569,7 @@ func _on_porton() -> void:
 
 func _process(delta: float) -> void:
 	_actualizar_prompt()
+	hud.nivel_grito = _nivel_grito()
 	var suena: bool = banda.sonando
 	for b in jauria + cables:
 		if is_instance_valid(b) and b.instrumento != Asistente.Instrumento.NINGUNO:

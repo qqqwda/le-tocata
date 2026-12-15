@@ -2,3 +2,4 @@
 capturas/
 audio/fuentes_crudas/
 build/
+__pycache__/

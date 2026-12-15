@@ -390,6 +390,13 @@ func _process(delta: float) -> void:
 		_aviso_t -= delta
 		if _aviso_t <= 0.0:
 			_aviso.text = ""
+	# Gritando por encima de la banda, la caja tiembla un poco.
+	if is_nan(_texto_x0):
+		_texto_x0 = _caja_texto.position.x
+	if _en_linea and nivel_grito >= GRITO_GRABADO:
+		_caja_texto.position.x = _texto_x0 + randf_range(-1.0, 1.0) * nivel_grito
+	elif _caja_texto.position.x != _texto_x0:
+		_caja_texto.position.x = _texto_x0
 	if _escribiendo:
 		_t_linea += delta
 		_caja_texto.visible_ratio = minf(1.0, _t_linea / _dur_linea)
@@ -496,17 +503,69 @@ var _con_grabacion := false
 func _decir_grabado(quien: String, texto: String) -> bool:
 	if quien == "" or auto_avanzar:
 		return false
-	var ruta := "res://audio/voces/%s.mp3" % ("%s|%s" % [quien, texto]).md5_text().substr(0, 12)
-	if not ResourceLoader.exists(ruta):
+	var clave := ("%s|%s" % [quien, texto]).md5_text().substr(0, 12)
+	var ruta := "res://audio/voces/%s.mp3" % clave
+	# Con la banda tocando cerca se grita: versión gritada (eleven_v3) si existe.
+	var gritada := "res://audio/voces/grito/%s.mp3" % clave
+	var usa_gritada := nivel_grito >= GRITO_GRABADO and ResourceLoader.exists(gritada)
+	if usa_gritada:
+		ruta = gritada
+	elif not ResourceLoader.exists(ruta):
 		return false
 	if _grabada == null:
 		_grabada = AudioStreamPlayer.new()
-		_grabada.bus = "Voces" if AudioServer.get_bus_index("Voces") >= 0 else "Master"
-		_grabada.volume_db = -2.0
 		add_child(_grabada)
 	_grabada.stream = load(ruta)
+	_aplicar_grito(_grabada, -2.0, usa_gritada)
 	_grabada.play()
 	return true
+
+
+## Qué tan fuerte hay que hablar para que se escuche (lo pone juego.gd cada cuadro):
+## 0 = normal; 1 = al lado del escenario con la banda a todo volumen.
+var nivel_grito := 0.0
+var _texto_x0 := NAN
+const GRITO_GRABADO := 0.55  # desde aquí se usa la versión gritada si existe
+const GRITO_EFECTO := 0.3    # desde aquí la voz pasa por el bus de grito
+
+## Bus "Voces_Grito" (sale a Voces): sin graves, con presencia, comprimido y un pelo saturado.
+func _bus_grito() -> String:
+	var i := AudioServer.get_bus_index("Voces_Grito")
+	if i < 0:
+		AudioServer.add_bus()
+		i = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, "Voces_Grito")
+		AudioServer.set_bus_send(i, "Voces" if AudioServer.get_bus_index("Voces") >= 0 else "Master")
+		var eq := AudioEffectEQ6.new()
+		eq.set_band_gain_db(0, -12.0)  # 32 Hz
+		eq.set_band_gain_db(1, -8.0)   # 100 Hz
+		eq.set_band_gain_db(3, 3.0)    # 1 kHz
+		eq.set_band_gain_db(4, 5.0)    # 3,2 kHz
+		AudioServer.add_bus_effect(i, eq)
+		var dist := AudioEffectDistortion.new()
+		dist.mode = AudioEffectDistortion.MODE_OVERDRIVE
+		dist.drive = 0.18
+		dist.post_gain = -3.0
+		AudioServer.add_bus_effect(i, dist)
+		var comp := AudioEffectCompressor.new()
+		comp.threshold = -18.0
+		comp.ratio = 6.0
+		comp.gain = 4.0
+		AudioServer.add_bus_effect(i, comp)
+	return "Voces_Grito"
+
+
+func _aplicar_grito(p: AudioStreamPlayer, base_db: float, ya_gritada := false) -> void:
+	var voces := "Voces" if AudioServer.get_bus_index("Voces") >= 0 else "Master"
+	if nivel_grito >= GRITO_EFECTO:
+		p.bus = _bus_grito()
+		p.volume_db = base_db + nivel_grito * 5.0
+		# La versión gritada ya viene aguda y tensa; a la normal se le sube un poco el tono.
+		p.pitch_scale = 1.0 if ya_gritada else 1.0 + nivel_grito * 0.05
+	else:
+		p.bus = voces
+		p.volume_db = base_db
+		p.pitch_scale = 1.0
 
 
 func _preparar_voz(quien: String) -> void:
@@ -517,6 +576,7 @@ func _preparar_voz(quien: String) -> void:
 		_voz.max_polyphony = 2
 		add_child(_voz)
 	_voz.stream = Voces.blip(quien)
+	_aplicar_grito(_voz, -14.0)
 	_voz_perfil = Voces.perfil(quien)
 	_voz_letras = 0
 	_voz_contador = 0
@@ -536,7 +596,7 @@ func _sonar_voz() -> void:
 			continue
 		_voz_contador += 1
 		if _voz_contador % int(_voz_perfil[4]) == 0:
-			_voz.pitch_scale = 1.0 + randf_range(-_voz_perfil[3], _voz_perfil[3])
+			_voz.pitch_scale = (1.0 + nivel_grito * 0.08) + randf_range(-_voz_perfil[3], _voz_perfil[3])
 			_voz.play()
 
 

@@ -3,19 +3,77 @@
  "modelo": "eleven_multilingual_v2",
  "codigo_idioma": "",
  "formato": "mp3_44100_64",
- "ajustes": {"estabilidad": 0.45, "parecido": 0.8, "estilo": 0.25, "velocidad": 1.0},
+ "ajustes": {
+  "estabilidad": 0.45,
+  "parecido": 0.8,
+  "estilo": 0.25,
+  "velocidad": 1.0
+ },
  "voces": {
-  "Nico": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre joven, 22 años, cansado, habla bajo"},
-  "Abuela": {"id": "PEGAR_VOICE_ID", "_perfil": "mujer mayor, cálida, lenta", "velocidad": 0.9},
-  "Pato": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre joven, suave, el recuerdo", "estabilidad": 0.6},
-  "Vale": {"id": "PEGAR_VOICE_ID", "_perfil": "mujer joven, tranquila"},
-  "Feña": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre joven, entusiasta, gritón"},
-  "Kevin": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre joven, rápido, flaite", "velocidad": 1.1, "estabilidad": 0.3},
-  "Señora Carmen": {"id": "PEGAR_VOICE_ID", "_perfil": "mujer mayor, enojada"},
-  "Don Lucho": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre mayor, botillero, ronco"},
-  "Don Tito": {"id": "PEGAR_VOICE_ID", "_perfil": "hombre mayor, panadero amable"},
-  "_hombre": {"id": "PEGAR_VOICE_ID", "_perfil": "voz de relleno para hombres sin voz propia"},
-  "_mujer": {"id": "PEGAR_VOICE_ID", "_perfil": "voz de relleno para mujeres sin voz propia"},
-  "_niño": {"id": "PEGAR_VOICE_ID", "_perfil": "cabro chico"}
+  "Nico": {
+   "id": "KV5nwHDHjRG2Z0LShzmb",
+   "_voz": "Joaquín - Conversational",
+   "_perfil": "hombre joven, relajado, casual (chileno)"
+  },
+  "Pato": {
+   "id": "NDx3GTwfaeouBvRv4NrB",
+   "_voz": "Ignacio - Natural Chilean, unhurried pace",
+   "_perfil": "joven, calmado, sin apuro (el recuerdo)",
+   "estabilidad": 0.6
+  },
+  "Feña": {
+   "id": "9CMcuydXvo9gGwBiQvfs",
+   "_voz": "Bastian Reyes - Young",
+   "_perfil": "joven, fresco, dinámico",
+   "estabilidad": 0.35
+  },
+  "Kevin": {
+   "id": "Tm8bVnJtlhPQUOb8KzSd",
+   "_voz": "Fer - Chilean, Laid-back & Natural",
+   "_perfil": "joven, rápido, suelto",
+   "velocidad": 1.1,
+   "estabilidad": 0.3
+  },
+  "Vale": {
+   "id": "uQKt669VHGzAA4LAJAaT",
+   "_voz": "Javiera",
+   "_perfil": "joven, calmada, clara"
+  },
+  "Abuela": {
+   "id": "aYQAm4rWuigkeuRA5i92",
+   "_voz": "Grandma Aurora - Warm, Deep & Loving",
+   "_perfil": "abuela cálida (latina, no hay abuelas chilenas)",
+   "velocidad": 0.92
+  },
+  "Señora Carmen": {
+   "id": "wAYEahsBfCwardPsJGC0",
+   "_voz": "Amparo P - Mature",
+   "_perfil": "mujer de 72 años, expresiva"
+  },
+  "Don Lucho": {
+   "id": "0mAmJOs5QSoLsncK0QRu",
+   "_voz": "Martín Solís",
+   "_perfil": "adulto mayor, grave, sin apuro"
+  },
+  "Don Tito": {
+   "id": "aI9919Z6KR2NIkiqeIWg",
+   "_voz": "Ivan",
+   "_perfil": "mayor, cálido"
+  },
+  "_hombre": {
+   "id": "noaVHWy2woNTVUCZEZEI",
+   "_voz": "Carlos - Conversational Chilean Spanish",
+   "_perfil": "relleno hombres"
+  },
+  "_mujer": {
+   "id": "6Gr4AVmTax1pMJO0lHRK",
+   "_voz": "Catalina - Chilean Spanish",
+   "_perfil": "relleno mujeres"
+  },
+  "_niño": {
+   "id": "fXWh1uWJcqhsBnk5RY7Q",
+   "_voz": "Claudia - Chilean Spanish, Cheerful",
+   "_perfil": "relleno cabros chicos"
+  }
  }
 }

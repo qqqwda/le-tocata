@@ -90,6 +90,13 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
     - La clave va en `ELEVENLABS_API_KEY`, **nunca en el repo**.
     - Comandos: `costo`, `buscar` (biblioteca compartida con acento chileno), `agregar`, `mis_voces`, `muestra`, `generar` y `limpiar`.
     - Si editas una línea, solo esa pide audio nuevo.
+    - **Gritos**: con la banda tocando, `juego._nivel_grito()` fija `hud.nivel_grito` según dónde está Nico:
+      - patio 1 (0,85 al fondo), pasillo/portón 0,6, calle 0,35, casa 0,15;
+      - todo por 0,7 con el volumen bajo, y 0 sin música o en el recuerdo.
+      - Desde 0,55 se usa `audio/voces/grito/<clave>.mp3` (eleven_v3 con `[shouting]`, generado con `generar --grito`) y la caja tiembla.
+      - Desde 0,3 la voz y los blips pasan por el bus `Voces_Grito` (EQ, saturación y compresión).
+      - Las líneas que se gritan las elige `lineas_con_musica()`: la sección "la tocata" de juego.gd, escenas_tocata.gd, absurdos.gd y borrachera.gd.
+    - Las acotaciones "(sollozando)" no se leen: eleven_v3 las recibe como indicación de actuación.
     - Es la única excepción a la regla CC0: son voces generadas con licencia de ElevenLabs según el plan de la cuenta. Anótalo en `audio/voces/LICENCIAS.md`.
   - **Buses**: `Musica`, `Ambiente`, `Efectos` y `Voces`, creados por Config, cada uno con su volumen en Configuración.
 - **Guiños del 2006**: las pintadas (`pintadas()` en `texturas.py`: "NO + LUCRO", pingüinos, Tronic y Gufi, "PATO VIVE", el fin de las micros amarillas) y las líneas de `CONVERSAS`/`calle.gd` (fotolog, tomas, Transantiago, pokemones). Las bandas reales solo se nombran en diálogos y rayados, nunca como marca comercial.

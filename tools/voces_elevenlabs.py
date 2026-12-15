@@ -18,8 +18,10 @@ Comandos:
                                          agrega una voz de la biblioteca a "Mis voces"
   python tools/voces_elevenlabs.py mis_voces             lista las voces de tu cuenta
   python tools/voces_elevenlabs.py muestra               genera 4 líneas de prueba (Abuela, Nico, Feña, Pato)
-  python tools/voces_elevenlabs.py generar [--solo Nico] [--max 50] [--si]
-                                         genera las líneas que faltan (pregunta antes de gastar)
+  python tools/voces_elevenlabs.py generar [--solo Nico] [--max 50] [--si] [--grito]
+                                         genera las líneas que faltan (pregunta antes de gastar).
+                                         Con --grito: versiones gritadas (eleven_v3) de las líneas
+                                         que se dicen con la banda tocando, en audio/voces/grito/.
   python tools/voces_elevenlabs.py limpiar               borra los MP3 de líneas que ya no existen
 
 Después de generar, el script importa los MP3 con Godot (--headless --import) para que el
@@ -97,24 +99,60 @@ def _es_nombre(q):
             and not any(c in q for c in ".?!($,"))
 
 
+ORIGEN = {}  # clave -> {(archivo, línea)}: de dónde sale cada diálogo
+
+
+def _secciones(archivo, desde, hasta):
+    """Rangos de líneas de un .gd entre dos encabezados '# ===== <nombre>'."""
+    src = open(os.path.join(RAIZ, "scripts", "demo", archivo), encoding="utf-8").read().split("\n")
+    marcas = [(i + 1, l) for i, l in enumerate(src) if l.startswith("# =====")]
+    ini = next(n for n, l in marcas if l.rstrip().endswith(desde))
+    fin = next((n for n, l in marcas if n > ini and l.rstrip().endswith(hasta)), len(src))
+    return ini, fin
+
+
+def lineas_con_musica(lineas):
+    """Las líneas que se dicen con la banda tocando: la tocata de juego.gd, las escenas de la
+    tocata (Cata, la pareja), los absurdos (Kevin, stage dive, pogo) y la borrachera."""
+    ini, fin = _secciones("juego.gd", "la tocata", "lo raro")
+    enteros = {"escenas_tocata.gd", "absurdos.gd", "borrachera.gd"}
+    fuera = {"Paramédico", "Paramédica", "Conductor"}  # la ambulancia es en la calle
+    out = {}
+    for k, v in lineas.items():
+        if v[0] in fuera:
+            continue
+        for arch, n in ORIGEN.get(k, ()):
+            if arch in enteros or (arch == "juego.gd" and ini <= n < fin):
+                out[k] = v
+                break
+    return out
+
+
 def extraer():
     """Devuelve {clave: (quien, texto)} con todas las líneas habladas que se pueden voicear."""
     lineas = {}
     pares = []
+    ORIGEN.clear()
+    estado = {"ruta": "", "src": "", "pos": 0}
 
     def agregar(quien, texto):
         if not quien or "%" in texto or not texto.strip():
             return
         clave = hashlib.md5(f"{quien}|{texto}".encode("utf-8")).hexdigest()[:12]
         lineas[clave] = (quien, texto)
+        n = estado["src"].count("\n", 0, estado["pos"]) + 1
+        ORIGEN.setdefault(clave, set()).add((os.path.basename(estado["ruta"]), n))
 
     for ruta in glob.glob(os.path.join(RAIZ, "scripts", "**", "*.gd"), recursive=True):
         src = open(ruta, encoding="utf-8").read()
+        estado["ruta"], estado["src"] = ruta, src
         # 1) _linea("Quién", "texto"), decir(...), hablar(...)
         for m in re.finditer(r'(?:_linea|decir|hablar)\(\s*' + _CADENA + r'\s*,\s*' + _CADENA, src):
+            estado["pos"] = m.start()
             agregar(_desescapar(m.group(1)), _desescapar(m.group(2)))
         # 2) _linea("Quién", ["a", "b"][randi() % 2])
         for m in re.finditer(r'(?:_linea|decir|hablar)\(\s*' + _CADENA + r'\s*,\s*\[', src):
+            estado["pos"] = m.start()
             for t in _cadenas(_bloque(src, m.end() - 1)):
                 agregar(_desescapar(m.group(1)), t)
         # 3) _linea("Quién", frases[randi() % ...]): busca la definición de esa variable más arriba.
@@ -123,6 +161,7 @@ def extraer():
             defs = list(re.finditer(r'\b' + nombre + r'\b\s*(?::[^=\n]*)?:?=\s*\[', src[:m.start()]))
             if defs:
                 d = defs[-1]
+                estado["pos"] = m.start()
                 for t in _cadenas(_bloque(src, d.end() - 1)):
                     agregar(_desescapar(m.group(1)), t)
         # 4) Pares ["Quién", "texto"] (conversas de calle.gd, peleas, etc.). Solo en los scripts de
@@ -131,11 +170,12 @@ def extraer():
             for m in re.finditer(r'\[\s*' + _CADENA + r'\s*,\s*' + _CADENA + r'\s*\]', src):
                 quien, texto = _desescapar(m.group(1)), _desescapar(m.group(2))
                 if _es_nombre(quien) and " " in texto:
-                    pares.append((quien, texto))
+                    pares.append((quien, texto, ruta, src, m.start()))
     # Los pares valen si el que habla es un personaje conocido (habla en otra parte) o es de la calle.
     conocidos = {q for q, _ in lineas.values()}
-    for quien, texto in pares:
+    for quien, texto, ruta, src, pos in pares:
         if quien in conocidos or quien in DE_LA_CALLE:
+            estado["ruta"], estado["src"], estado["pos"] = ruta, src, pos
             agregar(quien, texto)
     return lineas
 
@@ -189,7 +229,22 @@ def _get(ruta, **params):
     return r.json()
 
 
-def tts(voice_id, texto, reparto, ajustes):
+def _para_hablar(texto, v3=False):
+    """Quita las acotaciones "(desde el suelo)" para que no se lean. eleven_v3 las recibe como
+    indicación de actuación entre corchetes."""
+    if v3:
+        texto = re.sub(r"\(([^)]*)\)", r"[\1]", texto)
+    else:
+        texto = re.sub(r"\s*\([^)]*\)\s*", " ", texto)
+    if "♪" in texto:
+        texto = texto.replace("♪", "").strip()
+        if v3:
+            texto = "[singing] " + texto
+    return texto.strip() or "..."
+
+
+def tts(voice_id, texto, reparto, ajustes, grito=False):
+    texto = _para_hablar(texto, grito)
     cuerpo = {
         "text": texto,
         "model_id": reparto.get("modelo", "eleven_multilingual_v2"),
@@ -201,6 +256,11 @@ def tts(voice_id, texto, reparto, ajustes):
             "speed": ajustes.get("velocidad", 1.0),
         },
     }
+    if grito:
+        # eleven_v3 entiende etiquetas de actuación: grita por encima de la banda.
+        cuerpo["text"] = "[shouting] " + texto
+        cuerpo["model_id"] = reparto.get("modelo_grito", "eleven_v3")
+        cuerpo["voice_settings"] = {"stability": 0.5, "similarity_boost": 0.8}
     if reparto.get("codigo_idioma"):
         cuerpo["language_code"] = reparto["codigo_idioma"]
     for intento in range(4):
@@ -283,9 +343,10 @@ def cmd_mis_voces():
         print(f"- {v.get('name')}  voice_id={v.get('voice_id')}  {lab.get('gender', '')} {lab.get('accent', '')}")
 
 
-def _generar(pendientes, reparto):
-    os.makedirs(SALIDA, exist_ok=True)
-    indice_ruta = os.path.join(SALIDA, "indice.json")
+def _generar(pendientes, reparto, grito=False):
+    carpeta = os.path.join(SALIDA, "grito") if grito else SALIDA
+    os.makedirs(carpeta, exist_ok=True)
+    indice_ruta = os.path.join(carpeta, "indice.json")
     indice = json.load(open(indice_ruta, encoding="utf-8")) if os.path.exists(indice_ruta) else {}
     hechas = 0
     for clave, (quien, texto) in pendientes:
@@ -293,10 +354,10 @@ def _generar(pendientes, reparto):
         if not vid:
             continue
         print(f"  {quien}: {texto[:70]}")
-        audio = tts(vid, texto, reparto, aj)
+        audio = tts(vid, texto, reparto, aj, grito)
         if audio is None:
             continue
-        open(os.path.join(SALIDA, clave + ".mp3"), "wb").write(audio)
+        open(os.path.join(carpeta, clave + ".mp3"), "wb").write(audio)
         indice[clave] = {"quien": quien, "texto": texto}
         hechas += 1
     json.dump(indice, open(indice_ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
@@ -333,12 +394,16 @@ def cmd_generar(args):
     lineas = extraer()
     solo = _arg(args, "--solo")
     maximo = int(_arg(args, "--max", "0") or 0)
+    grito = "--grito" in args
+    carpeta = os.path.join(SALIDA, "grito") if grito else SALIDA
+    if grito:
+        lineas = lineas_con_musica(lineas)
     pend = []
     sin_voz = set()
     for k, (q, t) in sorted(lineas.items(), key=lambda x: x[1]):
         if solo and q != solo:
             continue
-        if os.path.exists(os.path.join(SALIDA, k + ".mp3")):
+        if os.path.exists(os.path.join(carpeta, k + ".mp3")):
             continue
         if voz_de(reparto, q)[0] is None:
             sin_voz.add(q)
@@ -354,7 +419,7 @@ def cmd_generar(args):
         return
     if "--si" not in args and input("¿Seguir? [s/N] ").strip().lower() != "s":
         return
-    _generar(pend, reparto)
+    _generar(pend, reparto, grito)
 
 
 def cmd_limpiar():
@@ -362,12 +427,15 @@ def cmd_limpiar():
     if not os.path.isdir(SALIDA):
         return
     borradas = 0
-    for f in os.listdir(SALIDA):
-        if f.endswith(".mp3") and os.path.splitext(f)[0] not in lineas:
-            os.remove(os.path.join(SALIDA, f))
-            if os.path.exists(os.path.join(SALIDA, f + ".import")):
-                os.remove(os.path.join(SALIDA, f + ".import"))
-            borradas += 1
+    for carpeta in (SALIDA, os.path.join(SALIDA, "grito")):
+        if not os.path.isdir(carpeta):
+            continue
+        for f in os.listdir(carpeta):
+            if f.endswith(".mp3") and os.path.splitext(f)[0] not in lineas:
+                os.remove(os.path.join(carpeta, f))
+                if os.path.exists(os.path.join(carpeta, f + ".import")):
+                    os.remove(os.path.join(carpeta, f + ".import"))
+                borradas += 1
     print(f"Borrados {borradas} audios de líneas que ya no existen.")
 
 
