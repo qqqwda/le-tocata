@@ -517,7 +517,7 @@ func _decir_grabado(quien: String, texto: String) -> bool:
 		_grabada = AudioStreamPlayer.new()
 		add_child(_grabada)
 	_grabada.stream = load(ruta)
-	_aplicar_grito(_grabada, -2.0, usa_gritada)
+	_aplicar_grito(_grabada, 2.0, usa_gritada)
 	_grabada.play()
 	return true
 

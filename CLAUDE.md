@@ -90,6 +90,7 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
     - La clave va en `ELEVENLABS_API_KEY`, **nunca en el repo**.
     - Comandos: `costo`, `buscar` (biblioteca compartida con acento chileno), `agregar`, `mis_voces`, `muestra`, `generar` y `limpiar`.
     - Si editas una línea, solo esa pide audio nuevo.
+    - Los originales de ElevenLabs quedan en `audio/fuentes_crudas/voces/` (ignorada por git). A `audio/voces/` va la versión normalizada a −14 LUFS (el nivel de las canciones) con ffmpeg y con el `tempo` del reparto. Si cambias el `tempo`, corre `procesar`.
     - **Gritos**: con la banda tocando, `juego._nivel_grito()` fija `hud.nivel_grito` según dónde está Nico:
       - patio 1 (0,85 al fondo), pasillo/portón 0,6, calle 0,35, casa 0,15;
       - todo por 0,7 con el volumen bajo, y 0 sin música o en el recuerdo.

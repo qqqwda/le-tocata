@@ -23,6 +23,8 @@ Comandos:
                                          Con --grito: versiones gritadas (eleven_v3) de las líneas
                                          que se dicen con la banda tocando, en audio/voces/grito/.
   python tools/voces_elevenlabs.py limpiar               borra los MP3 de líneas que ya no existen
+  python tools/voces_elevenlabs.py procesar              rehace volumen y tempo de todos los audios
+                                         desde los originales (audio/fuentes_crudas/voces/)
 
 Después de generar, el script importa los MP3 con Godot (--headless --import) para que el
 juego los encuentre.
@@ -42,6 +44,10 @@ import requests
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "audio", "voces")
 REPARTO = os.path.join(RAIZ, "tools", "voces_reparto.json")
+# Los MP3 tal como llegan de ElevenLabs (ignorados por git). audio/voces/ tiene la versión
+# procesada (normalizada a LUFS_VOZ y, si se pide, más rápida), que es la que usa el juego.
+CRUDAS = os.path.join(RAIZ, "audio", "fuentes_crudas", "voces")
+LUFS_VOZ = -14.0  # mismo nivel promedio que las canciones de las bandas
 API = "https://api.elevenlabs.io"
 GODOT = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WinGet", "Packages",
                      "GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe",
@@ -357,13 +363,53 @@ def _generar(pendientes, reparto, grito=False):
         audio = tts(vid, texto, reparto, aj, grito)
         if audio is None:
             continue
-        open(os.path.join(carpeta, clave + ".mp3"), "wb").write(audio)
+        cruda = os.path.join(CRUDAS, "grito" if grito else "", clave + ".mp3")
+        os.makedirs(os.path.dirname(cruda), exist_ok=True)
+        open(cruda, "wb").write(audio)
+        _procesar(cruda, os.path.join(carpeta, clave + ".mp3"), reparto)
         indice[clave] = {"quien": quien, "texto": texto}
         hechas += 1
     json.dump(indice, open(indice_ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
     print(f"Generadas {hechas} líneas.")
     if hechas:
         _importar()
+
+
+def _procesar(cruda, destino, reparto):
+    """Normaliza el volumen (loudnorm con límite de pico) y aplica el tempo del reparto."""
+    tempo = float(reparto.get("tempo", 1.0))
+    filtro = f"loudnorm=I={LUFS_VOZ}:TP=-1.5:LRA=11"
+    if abs(tempo - 1.0) > 0.001:
+        filtro = f"atempo={tempo}," + filtro
+    r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", cruda, "-af", filtro,
+                        "-ar", "44100", "-b:a", "96k", destino], capture_output=True, text=True)
+    if r.returncode != 0:
+        print("  ffmpeg falló:", r.stderr[:200])
+        import shutil
+        shutil.copyfile(cruda, destino)
+
+
+def cmd_procesar():
+    """Vuelve a procesar todos los audios desde los originales (p. ej. tras cambiar "tempo")."""
+    reparto = cargar_reparto()
+    hechos = 0
+    for sub in ("", "grito"):
+        destino_dir = os.path.join(SALIDA, sub)
+        crudas_dir = os.path.join(CRUDAS, sub)
+        if not os.path.isdir(destino_dir):
+            continue
+        os.makedirs(crudas_dir, exist_ok=True)
+        for f in sorted(os.listdir(destino_dir)):
+            if not f.endswith(".mp3"):
+                continue
+            cruda = os.path.join(crudas_dir, f)
+            if not os.path.exists(cruda):  # audios de antes: el que está es el original
+                import shutil
+                shutil.copyfile(os.path.join(destino_dir, f), cruda)
+            _procesar(cruda, os.path.join(destino_dir, f), reparto)
+            hechos += 1
+    print(f"Procesados {hechos} audios (volumen {LUFS_VOZ} LUFS, tempo {reparto.get('tempo', 1.0)}).")
+    _importar()
 
 
 def _importar():
@@ -456,4 +502,4 @@ if __name__ == "__main__":
     {"costo": lambda: cmd_costo(), "acentos": lambda: cmd_acentos(), "buscar": lambda: cmd_buscar(resto),
      "agregar": lambda: cmd_agregar(resto), "mis_voces": lambda: cmd_mis_voces(),
      "muestra": lambda: cmd_muestra(), "generar": lambda: cmd_generar(resto),
-     "limpiar": lambda: cmd_limpiar()}.get(c, lambda: print(__doc__))()
+     "limpiar": lambda: cmd_limpiar(), "procesar": lambda: cmd_procesar()}.get(c, lambda: print(__doc__))()

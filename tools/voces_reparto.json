@@ -75,5 +75,7 @@
    "_voz": "Claudia - Chilean Spanish, Cheerful",
    "_perfil": "relleno cabros chicos"
   }
- }
+ },
+ "tempo": 1.0,
+ "_nota_tempo": "tempo: velocidad de habla aplicada con ffmpeg (1.0 = original, 1.1 = 10% más rápido, sin cambiar el tono). Tras cambiarlo: python tools/voces_elevenlabs.py procesar"
 }
