@@ -36,6 +36,10 @@ var vol_musica := 0.8
 var vol_ambiente := 0.8
 var vol_efectos := 0.9
 var vol_voces := 0.7
+## Diálogos en la tocata: cuántos dB suben las voces al lado del escenario (menos lejos de la banda).
+var voz_tocata_db := 8.0
+## Cuántos dB bajan la música y el ambiente (el público) mientras alguien habla.
+var bajar_al_hablar_db := 6.0
 
 # ---------------------------------------------------------------- partidas
 ## Partida que hay que retomar al cargar main.tscn ({} = partida nueva).
@@ -69,7 +73,8 @@ func guardar() -> void:
 
 func _claves() -> Array[String]:
 	return ["pantalla_completa", "tamano", "escala", "vsync", "limite_fps", "sombras", "niebla", "brillo", "grano",
-		"fov", "sensibilidad", "invertir_y", "vol_general", "vol_musica", "vol_ambiente", "vol_efectos", "vol_voces"]
+		"fov", "sensibilidad", "invertir_y", "vol_general", "vol_musica", "vol_ambiente", "vol_efectos", "vol_voces",
+		"voz_tocata_db", "bajar_al_hablar_db"]
 
 
 ## Aplica todo y avisa (la escena actual ajusta cámara, niebla y post-proceso).
@@ -201,16 +206,10 @@ func _crear_buses() -> void:
 		var i := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(i, nombre)
 		AudioServer.set_bus_send(i, "Master")
-		if nombre == "Musica":
-			# Cuando alguien habla, la música baja unos 6 dB (compresor con sidechain del bus
-			# Voces, al que también van los gritos), para que en la tocata se entiendan las voces.
-			var duck := AudioEffectCompressor.new()
-			duck.sidechain = &"Voces"
-			duck.threshold = -24.0
-			duck.ratio = 3.0
-			duck.attack_us = 2000.0
-			duck.release_ms = 400.0
-			AudioServer.add_bus_effect(i, duck)
+		if nombre in AGACHAN:
+			# Lo mueve agachar(): baja mientras alguien habla. (Un compresor con sidechain bajaba
+			# 20 dB en vez de 6: el de Godot es mucho más bruto de lo que dicen sus números.)
+			AudioServer.add_bus_effect(i, AudioEffectAmplify.new())
 
 
 func _aplicar_audio() -> void:
@@ -223,6 +222,19 @@ func _aplicar_audio() -> void:
 		var v: float = valores[nombre]
 		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
 		AudioServer.set_bus_mute(i, v <= 0.001)
+
+
+## Buses que bajan mientras alguien habla (la música de la banda y el público).
+const AGACHAN := ["Musica", "Ambiente"]
+
+## cuanto: 0 = nadie habla, 1 = alguien habla (hud.gd lo va suavizando).
+func agachar(cuanto: float) -> void:
+	for nombre in AGACHAN:
+		var i := AudioServer.get_bus_index(nombre)
+		if i >= 0 and AudioServer.get_bus_effect_count(i) > 0:
+			var a := AudioServer.get_bus_effect(i, 0) as AudioEffectAmplify
+			if a:
+				a.volume_db = -bajar_al_hablar_db * clampf(cuanto, 0.0, 1.0)
 
 
 ## Bus que le toca a un sonido según su nombre de archivo.

@@ -393,6 +393,7 @@ func limpiar_subtitulos() -> void:
 
 
 func _process(delta: float) -> void:
+	_agachar_entorno(delta)
 	# La alerta de ruido pulsa (más rápido mientras más cerca del reclamo).
 	_t_alerta += delta * (4.0 if _nivel_ruido >= 3 else 2.5)
 	var pulso := 0.55 + 0.45 * absf(sin(_t_alerta * PI * 0.5))
@@ -544,7 +545,7 @@ var _temblor := 0.0
 const GRITO_GRABADO := 0.55  # desde aquí se usa la versión gritada si existe
 const GRITO_EFECTO := 0.3    # desde aquí la voz pasa por el bus de grito
 
-## Bus "Voces_Grito" (sale a Voces): sin graves, con presencia, comprimido y un pelo saturado.
+## Bus "Voces_Grito" (sale a Voces): sin graves, con presencia, un pelo saturado y limitado.
 func _bus_grito() -> String:
 	var i := AudioServer.get_bus_index("Voces_Grito")
 	if i < 0:
@@ -563,11 +564,10 @@ func _bus_grito() -> String:
 		dist.drive = 0.18
 		dist.post_gain = -3.0
 		AudioServer.add_bus_effect(i, dist)
-		var comp := AudioEffectCompressor.new()
-		comp.threshold = -18.0
-		comp.ratio = 6.0
-		comp.gain = 4.0
-		AudioServer.add_bus_effect(i, comp)
+		# Limitador y no compresor: el AudioEffectCompressor de Godot le quitaba ~27 dB a la voz.
+		var lim := AudioEffectHardLimiter.new()
+		lim.ceiling_db = -0.5
+		AudioServer.add_bus_effect(i, lim)
 	return "Voces_Grito"
 
 
@@ -575,13 +575,29 @@ func _aplicar_grito(p: AudioStreamPlayer, base_db: float, ya_gritada := false) -
 	var voces := "Voces" if AudioServer.get_bus_index("Voces") >= 0 else "Master"
 	if nivel_grito >= GRITO_EFECTO:
 		p.bus = _bus_grito()
-		p.volume_db = base_db + nivel_grito * 8.0
+		# Cuánto suben las voces con la banda: Configuración → "Voces en la tocata".
+		var cfg := get_node_or_null("/root/Config")
+		p.volume_db = base_db + nivel_grito * (cfg.voz_tocata_db if cfg else 8.0)
 		# La versión gritada ya viene aguda y tensa; a la normal se le sube un poco el tono.
 		p.pitch_scale = 1.0 if ya_gritada else 1.0 + nivel_grito * 0.05
 	else:
 		p.bus = voces
 		p.volume_db = base_db
 		p.pitch_scale = 1.0
+
+
+## Mientras suena una voz grabada, la música y el público bajan (Configuración → "Bajar
+## entorno al hablar"). Baja rápido y vuelve despacio, para que no "bombee" entre frases.
+var _agachado := 0.0
+
+func _agachar_entorno(delta: float) -> void:
+	var hablando := _grabada != null and _grabada.playing
+	var antes := _agachado
+	_agachado = move_toward(_agachado, 1.0 if hablando else 0.0, delta * (6.0 if hablando else 1.5))
+	if _agachado != antes:
+		var cfg := get_node_or_null("/root/Config")
+		if cfg:
+			cfg.agachar(_agachado)
 
 
 func _preparar_voz(quien: String) -> void:

@@ -109,8 +109,14 @@
    "_voz": "Carlos"
   },
   "Abuela": {
-   "id": "PeRxbnxvwcESkQcDM8Fi",
-   "_voz": "Marcela"
+   "id": "aYQAm4rWuigkeuRA5i92",
+   "_voz": "Grandma Aurora - Warm, Deep & Loving",
+   "_perfil": "abuela cálida (con eleven_v3 Marcela se iba al acento de España)",
+   "modelo": "eleven_multilingual_v2",
+   "estabilidad": 0.45,
+   "parecido": 0.8,
+   "estilo": 0.25,
+   "velocidad": 0.92
   },
   "Señora Carmen": {
    "id": "rydssQ600JSAmdsCmuQu",

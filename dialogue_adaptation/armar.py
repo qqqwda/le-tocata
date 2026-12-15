@@ -35,7 +35,7 @@ VOCES = {
     "???": "noaVHWy2woNTVUCZEZEI",           # Carlos (el cabro fantasma)
     "Guitarrista": "noaVHWy2woNTVUCZEZEI",   # Carlos
     "Público": "noaVHWy2woNTVUCZEZEI",       # Carlos (mujeres del público: Catalina cálida)
-    "Abuela": "PeRxbnxvwcESkQcDM8Fi",        # Marcela
+    "Abuela": "aYQAm4rWuigkeuRA5i92",        # Grandma Aurora (multilingual_v2, sin etiquetas)
     "Señora Carmen": "rydssQ600JSAmdsCmuQu", # Katty
     "Vale": "uQKt669VHGzAA4LAJAaT",          # Javiera
     "Cata": "fXWh1uWJcqhsBnk5RY7Q",          # Claudia

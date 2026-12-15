@@ -301,7 +301,7 @@ def tts(voice_id, texto, reparto, ajustes, grito=False):
     """texto ya viene listo (texto_tts). Devuelve (audio, error)."""
     cuerpo = {
         "text": texto,
-        "model_id": reparto.get("modelo", "eleven_multilingual_v2"),
+        "model_id": ajustes.get("modelo") or reparto.get("modelo", "eleven_multilingual_v2"),
         "voice_settings": {
             "stability": ajustes.get("estabilidad", 0.45),
             "similarity_boost": ajustes.get("parecido", 0.8),
@@ -312,6 +312,9 @@ def tts(voice_id, texto, reparto, ajustes, grito=False):
     }
     if grito:
         cuerpo["model_id"] = reparto.get("modelo_grito", "eleven_v3")
+    if cuerpo["model_id"] != "eleven_v3":
+        # Los otros modelos leerían las etiquetas [..] en voz alta.
+        cuerpo["text"] = re.sub(r"\s*\[[^\]]*\]\s*", " ", texto).strip()
     if cuerpo["model_id"] == "eleven_v3":
         # v3: estabilidad solo 0 / 0.5 / 1 (creativo / natural / robusto); sin style ni speed.
         cuerpo["voice_settings"] = {"stability": ajustes.get("estabilidad", 0.5),
@@ -431,7 +434,7 @@ def _generar(pendientes, reparto, grito=False, mujer=False):
         os.makedirs(os.path.dirname(cruda), exist_ok=True)
         open(cruda, "wb").write(audio)
         _procesar(cruda, os.path.join(carpeta, clave + ".mp3"), reparto)
-        indice[clave] = {"quien": quien, "texto": texto, "firma": _firma(vid, habla, reparto, grito)}
+        indice[clave] = {"quien": quien, "texto": texto, "firma": _firma(vid, habla, reparto, grito, aj)}
         hechas += 1
         if hechas % 20 == 0:
             json.dump(indice, open(indice_ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
@@ -503,9 +506,10 @@ def cmd_muestra():
         print(f"  {q}: audio/voces/{k}.mp3")
 
 
-def _firma(vid, habla, reparto, grito):
+def _firma(vid, habla, reparto, grito, aj=None):
     """Lo que define cómo suena una línea: si cambia (voz, etiquetas, modelo), se regenera."""
-    modelo = reparto.get("modelo_grito", "eleven_v3") if grito else reparto.get("modelo")
+    modelo = (reparto.get("modelo_grito", "eleven_v3") if grito
+              else (aj or {}).get("modelo") or reparto.get("modelo"))
     return hashlib.md5(f"{vid}|{modelo}|{habla}".encode("utf-8")).hexdigest()[:12]
 
 
@@ -530,13 +534,13 @@ def cmd_generar(args):
                 continue
             if mujer and q not in SIN_NOMBRE:
                 continue
-            vid = voz_de(reparto, q + " (mujer)" if mujer else q)[0]
+            vid, aj = voz_de(reparto, q + " (mujer)" if mujer else q)
             if vid is None:
                 sin_voz.add(q)
                 continue
             # Se salta si ya existe con la misma voz y el mismo texto_tts (permite reanudar).
             if (not forzar and os.path.exists(os.path.join(carpeta, k + ".mp3"))
-                    and indice.get(k, {}).get("firma") == _firma(vid, texto_tts(q, t, grito), reparto, grito)):
+                    and indice.get(k, {}).get("firma") == _firma(vid, texto_tts(q, t, grito), reparto, grito, aj)):
                 continue
             pend.append((k, (q, t)))
         tandas.append((mujer, pend))

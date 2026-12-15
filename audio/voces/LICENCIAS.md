@@ -36,7 +36,7 @@ del proyecto.
 | ??? | Carlos (el cabro fantasma) |
 | Guitarrista | Carlos |
 | Público | Carlos |
-| Abuela | Marcela |
+| Abuela | Grandma Aurora - Warm, Deep & Loving (eleven_multilingual_v2) |
 | Señora Carmen | Katty |
 | Vale | Javiera |
 | Cata | Claudia |

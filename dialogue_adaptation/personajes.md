@@ -5,7 +5,7 @@ Solo voces de la lista chilena. Formato: Nombre — edad aprox. — personalidad
 ## Principales
 - **Nico** (87 líneas) — 22 — organizador, cansado, carga la culpa por el Pato — "weón" de muletilla con amigos, "chucha" cuando se le cae algo; con la abuela y los viejos, nada — Joaquín (`HqDjrw2JtdcxsDBOK5ZW`)
 - **Pato** (9) — 19 en 2001 — tranquilo, soñador, el amigo muerto — habla bajito, "ya po", "filete"; sin garabatos (el recuerdo es solemne) — Fer (`Tm8bVnJtlhPQUOb8KzSd`)
-- **Abuela** (31) — 75 — cálida, lúcida, firme — de "mijo", "anda, anda"; jamás un garabato — Marcela (`PeRxbnxvwcESkQcDM8Fi`) ⚠ en la lista no hay voz de anciana; la actual (Grandma Aurora) suena más vieja
+- **Abuela** (31) — 75 — cálida, lúcida, firme — de "mijo", "anda, anda"; jamás un garabato — Grandma Aurora (`aYQAm4rWuigkeuRA5i92`), con `eleven_multilingual_v2` y sin etiquetas. Se probó Marcela con eleven_v3, pero a veces sonaba española
 - **Vale** (9) — 22 — ex del Pato, serena, directa — chilena suave, casi sin garabatos — Javiera (`uQKt669VHGzAA4LAJAaT`)
 
 ## La Jauría

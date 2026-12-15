@@ -40,6 +40,8 @@ func _ready() -> void:
 	_deslizador(caja, "Ambiente", 0.0, 1.0, c.vol_ambiente, func(v): c.vol_ambiente = v)
 	_deslizador(caja, "Efectos", 0.0, 1.0, c.vol_efectos, func(v): c.vol_efectos = v)
 	_deslizador(caja, "Voces de diálogo", 0.0, 1.0, c.vol_voces, func(v): c.vol_voces = v)
+	_deslizador(caja, "Voces en la tocata", 0.0, 15.0, c.voz_tocata_db, func(v): c.voz_tocata_db = v, "+%.0f dB")
+	_deslizador(caja, "Bajar entorno al hablar", 0.0, 20.0, c.bajar_al_hablar_db, func(v): c.bajar_al_hablar_db = v, "-%.0f dB")
 	caja.add_child(UI.etiqueta("Controles", 10, UI.GRIS))
 	_deslizador(caja, "Campo de visión", 60.0, 95.0, c.fov, func(v): c.fov = v)
 	_deslizador(caja, "Sensibilidad del mouse", 0.3, 2.5, c.sensibilidad, func(v): c.sensibilidad = v)
@@ -73,7 +75,7 @@ func _opcion(caja: VBoxContainer, texto: String, opciones: Array, actual: int, a
 	return o
 
 
-func _deslizador(caja: VBoxContainer, texto: String, minimo: float, maximo: float, actual: float, al_cambiar: Callable) -> void:
+func _deslizador(caja: VBoxContainer, texto: String, minimo: float, maximo: float, actual: float, al_cambiar: Callable, formato := "%.2f") -> void:
 	var f := _fila(caja, texto)
 	var s := HSlider.new()
 	s.min_value = minimo
@@ -82,10 +84,10 @@ func _deslizador(caja: VBoxContainer, texto: String, minimo: float, maximo: floa
 	s.value = actual
 	s.custom_minimum_size = Vector2(110, 14)
 	s.focus_mode = Control.FOCUS_ALL
-	var valor := UI.etiqueta("%.2f" % actual, 10, UI.GRIS)
+	var valor := UI.etiqueta(formato % actual, 10, UI.GRIS)
 	s.value_changed.connect(func(v):
 		al_cambiar.call(v)
-		valor.text = "%.2f" % v
+		valor.text = formato % v
 		_aplicar())
 	s.mouse_entered.connect(s.grab_focus)
 	f.add_child(s)

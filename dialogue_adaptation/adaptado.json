@@ -2082,7 +2082,7 @@
  {
   "id": "36fed1f412a8",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:714",
   "texto_original": "Nicolás. ¿Recién te levantaste? Son las cinco y media de la tarde, mijo.",
   "texto_chileno": "Nicolás. ¿Recién te levantaste? Son las cinco y media de la tarde, mijo.",
@@ -2108,7 +2108,7 @@
  {
   "id": "fe6116148c6a",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:716",
   "texto_original": "Hoy es la primera, ¿cierto? La primera de las últimas.",
   "texto_chileno": "Hoy es la primera, ¿cierto? La primera de las últimas.",
@@ -2134,7 +2134,7 @@
  {
   "id": "6116a02459e4",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:718",
   "texto_original": "Desde el Pato. Puedes decir su nombre, mijo. No se va a romper nada.",
   "texto_chileno": "Desde el Pato. Puedes decir su nombre, mijo. No se va a romper nada.",
@@ -2160,7 +2160,7 @@
  {
   "id": "915531b612ca",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:722",
   "texto_original": "Así me gusta. Ese cabro comía más pan que tú y yo juntos.",
   "texto_chileno": "Así me gusta. Ese cabro comía más pan que tú y yo juntos.",
@@ -2173,7 +2173,7 @@
  {
   "id": "82143f12945c",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:724",
   "texto_original": "Ya. Pero algún día vas a tener que hablarlo. Antes que entreguemos la casa.",
   "texto_chileno": "Ya. Pero algún día vas a tener que hablarlo. Antes que entreguemos la casa.",
@@ -2186,7 +2186,7 @@
  {
   "id": "978bf47a0c70",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:725",
   "texto_original": "Antes que llegue tu gente, anda donde el Tito y tráeme pan. Media docena de marraquetas.",
   "texto_chileno": "Antes que llegue tu gente, anda donde el Tito y tráeme pan. Media docena de marraquetas.",
@@ -2199,7 +2199,7 @@
  {
   "id": "0b34a61f56dc",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:726",
   "texto_original": "El almacén, cruzando el pasaje, a la izquierda. Ya sabes.",
   "texto_chileno": "El almacén, cruzando el pasaje, a la izquierda. Ya sabes.",
@@ -2251,7 +2251,7 @@
  {
   "id": "39ad63ddcfdf",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:887",
   "texto_original": "...¿Pato? ¿Eres tú, mijito? Cierra la puerta, que entra el frío.",
   "texto_chileno": "...¿Pato? ¿Eres tú, mijito? Cierra la puerta, que entra el frío.",
@@ -2277,7 +2277,7 @@
  {
   "id": "12566866b120",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:889",
   "texto_original": "Ah. Claro. El Nico. Anda, anda, que te están esperando.",
   "texto_chileno": "Ah. Claro. El Nico. Anda, anda, que te están esperando.",
@@ -2290,7 +2290,7 @@
  {
   "id": "b28ee59ce04d",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:891",
   "texto_original": "Hace rato que alguien camina en el segundo piso. Pensé que eras tú.",
   "texto_chileno": "Hace rato que alguien camina en el segundo piso. Pensé que eras tú.",
@@ -2303,7 +2303,7 @@
  {
   "id": "6f6af9c34315",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:893",
   "texto_original": "Duérmete temprano, mijo.",
   "texto_chileno": "Duérmete temprano, mijo.",
@@ -2316,7 +2316,7 @@
  {
   "id": "811434cb1eb0",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:899",
   "texto_original": "¿Ya sacaste las sillas, mijo?",
   "texto_chileno": "¿Ya sacaste las sillas, mijo?",
@@ -2329,7 +2329,7 @@
  {
   "id": "0bebb2a465b2",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:899",
   "texto_original": "Ponte un chaleco, que en la noche hiela.",
   "texto_chileno": "Ponte un chaleco, que en la noche hiela.",
@@ -2342,7 +2342,7 @@
  {
   "id": "07a542f3175f",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:899",
   "texto_original": "No dejes que se metan a la cocina con las botellas.",
   "texto_chileno": "No dejes que se metan a la cocina con las botellas.",
@@ -2355,7 +2355,7 @@
  {
   "id": "e4b9ca3f5e94",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:899",
   "texto_original": "Anda, anda. Yo estoy bien aquí con mi tecito.",
   "texto_chileno": "Anda, anda. Yo estoy bien aquí con mi tecito.",
@@ -2381,7 +2381,7 @@
  {
   "id": "e74bacaa363d",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:909",
   "texto_original": "Gracias, mijo. Siéntate un ratito, aunque sea.",
   "texto_chileno": "Gracias, mijo. Siéntate un ratito, aunque sea.",
@@ -2394,7 +2394,7 @@
  {
   "id": "e166badef386",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:910",
   "texto_original": "¿Sabes por qué la vendo? No es por la plata. Es que esta casa ya no me cabe.",
   "texto_chileno": "¿Sabes por qué la vendo? No es por la plata. Es que esta casa ya no me cabe.",
@@ -2407,7 +2407,7 @@
  {
   "id": "cdf6c0d901bc",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:911",
   "texto_original": "Tu abuelo levantó la pieza del fondo con sus manos. Y el pasto del patio lo pusieron ustedes, con el Pato.",
   "texto_chileno": "Tu abuelo levantó la pieza del fondo con sus manos. Y el pasto del patio lo pusieron ustedes, con el Pato.",
@@ -2433,7 +2433,7 @@
  {
   "id": "86b6d8be1968",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:913",
   "texto_original": "Y se embarró igual.",
   "texto_chileno": "Y se embarró igual.",
@@ -2446,7 +2446,7 @@
  {
   "id": "f503833dc872",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:914",
   "texto_original": "Ahora saca las sillas de la bodega y limpia ese patio, que da vergüenza. La bodega está abierta, como siempre.",
   "texto_chileno": "Ahora saca las sillas de la bodega y limpia ese patio, que da vergüenza. La bodega está abierta, como siempre.",
@@ -2459,7 +2459,7 @@
  {
   "id": "7e265cf82c71",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:915",
   "texto_original": "Ahí están las cosas del Pato también... por si las quieres ver. Y pásate donde la Carmen, que anda con el genio malo.",
   "texto_chileno": "Ahí están las cosas del Pato también... por si las quieres ver. Y pásate donde la Carmen, que anda con el genio malo.",
@@ -3369,7 +3369,7 @@
  {
   "id": "9b856da103eb",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1501",
   "texto_original": "Te guardé un pan con palta. Siéntate.",
   "texto_chileno": "Te guardé un pan con palta. Siéntate.",
@@ -3382,7 +3382,7 @@
  {
   "id": "ae8074d4bd05",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1502",
   "texto_original": "Mijo... esa noche yo estaba durmiendo. Desperté con la sirena.",
   "texto_chileno": "Mijo... esa noche yo estaba durmiendo. Desperté con la sirena.",
@@ -3395,7 +3395,7 @@
  {
   "id": "c07558d8ed75",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1503",
   "texto_original": "Por años pensé que ibas a odiar esta casa. Y mírate: aquí sigues.",
   "texto_chileno": "Por años pensé que ibas a odiar esta casa. Y mírate: aquí sigues.",
@@ -3421,7 +3421,7 @@
  {
   "id": "df30bd8156e6",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1507",
   "texto_original": "Fue la lluvia, fue un alargador viejo, fue mala suerte. Y él te dijo que sí.",
   "texto_chileno": "Fue la lluvia, fue un alargador viejo, fue mala suerte. Y él te dijo que sí.",
@@ -3434,7 +3434,7 @@
  {
   "id": "fad3ba920d29",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1508",
   "texto_original": "Eran dos cabros chicos, Nico. Dos cabros chicos.",
   "texto_chileno": "Eran dos cabros chicos, Nico. Dos cabros chicos.",
@@ -3447,7 +3447,7 @@
  {
   "id": "d24df51af630",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1510",
   "texto_original": "Yo tampoco. Pero las casas no son pa siempre. Las tocatas sí, un poquito.",
   "texto_chileno": "Yo tampoco. Pero las casas no son pa siempre. Las tocatas sí, un poquito.",
@@ -3460,7 +3460,7 @@
  {
   "id": "a72471633bbe",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1512",
   "texto_original": "¿Ese es el cuaderno del Pato? Escribía aquí, en esta mesa, mientras yo cocinaba.",
   "texto_chileno": "¿Ese es el cuaderno del Pato? Escribía aquí, en esta mesa, mientras yo cocinaba.",
@@ -3473,7 +3473,7 @@
  {
   "id": "3ba6f863f9e0",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1513",
   "texto_original": "Siempre me leía las letras. Esa última nunca me la quiso leer.",
   "texto_chileno": "Siempre me leía las letras. Esa última nunca me la quiso leer.",
@@ -3486,7 +3486,7 @@
  {
   "id": "43dde696239e",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1515",
   "texto_original": "Y usa el alargador nuevo, ¿ya? Pa eso lo compré.",
   "texto_chileno": "Y usa el alargador nuevo, ¿ya? Pa eso lo compré.",
@@ -3499,7 +3499,7 @@
  {
   "id": "a18c2a8cb5c0",
   "personaje": "Abuela",
-  "voice_id": "PeRxbnxvwcESkQcDM8Fi",
+  "voice_id": "aYQAm4rWuigkeuRA5i92",
   "contexto": "juego.gd:1516",
   "texto_original": "Me voy a acostar. Si llegan los carabineros, despiértame. A mí me tienen miedo.",
   "texto_chileno": "Me voy a acostar. Si llegan los carabineros, despiértame. A mí me tienen miedo.",
