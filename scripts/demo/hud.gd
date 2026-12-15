@@ -391,12 +391,13 @@ func _process(delta: float) -> void:
 		if _aviso_t <= 0.0:
 			_aviso.text = ""
 	# Gritando por encima de la banda, la caja tiembla un poco.
-	if is_nan(_texto_x0):
-		_texto_x0 = _caja_texto.position.x
-	if _en_linea and nivel_grito >= GRITO_GRABADO:
-		_caja_texto.position.x = _texto_x0 + randf_range(-1.0, 1.0) * nivel_grito
-	elif _caja_texto.position.x != _texto_x0:
-		_caja_texto.position.x = _texto_x0
+		# Se suma y se resta un desplazamiento chico (nunca una posición absoluta, que quedaría
+	# vieja si la ventana cambia de tamaño).
+	var temblor := randf_range(-1.0, 1.0) * nivel_grito if _en_linea and nivel_grito >= GRITO_GRABADO else 0.0
+	if temblor != _temblor:
+		_caja_texto.offset_left += temblor - _temblor
+		_caja_texto.offset_right += temblor - _temblor
+		_temblor = temblor
 	if _escribiendo:
 		_t_linea += delta
 		_caja_texto.visible_ratio = minf(1.0, _t_linea / _dur_linea)
@@ -524,7 +525,7 @@ func _decir_grabado(quien: String, texto: String) -> bool:
 ## Qué tan fuerte hay que hablar para que se escuche (lo pone juego.gd cada cuadro):
 ## 0 = normal; 1 = al lado del escenario con la banda a todo volumen.
 var nivel_grito := 0.0
-var _texto_x0 := NAN
+var _temblor := 0.0
 const GRITO_GRABADO := 0.55  # desde aquí se usa la versión gritada si existe
 const GRITO_EFECTO := 0.3    # desde aquí la voz pasa por el bus de grito
 
