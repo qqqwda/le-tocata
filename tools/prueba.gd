@@ -71,8 +71,9 @@ func _correr() -> void:
 	_revisar(juego.fase == F.BANDA, "no llegó la banda (fase %d)" % juego.fase)
 
 	# ---------------------------------------------------------------- banda y prueba
-	await _seg(1.0)
-	_mirar(Vector3(5.0, 1.6, -14.0), Vector3(9.0, 1.2, -17.5))
+	await _hasta(func(): return juego.get_tree().get_nodes_in_group("cargables").size() >= 3, 20.0, "no bajaron los equipos de la micro")
+	await _seg(0.5)
+	_mirar(Vector3(12.0, 1.6, -11.0), Vector3(21.0, 1.2, -11.5))
 	await _foto("llega_jauria")
 	for tipo in ["bombo", "ampli", "estuche"]:
 		_tomar_cargable(tipo)
@@ -114,7 +115,7 @@ func _correr() -> void:
 			var primero = juego.fila[0]
 			if primero.has_meta("colado"):
 				await juego.absurdos._on_colado(primero)
-				await _hasta(func(): return primero.global_position.y > 2.5, 10.0, "el Kevin no salió volando")
+				await _hasta(func(): return juego.absurdos.altura_vuelo > 2.5, 10.0, "el Kevin no salió volando")
 				await _foto("kevin_vuela")
 				_revisar(juego.absurdos.colado_hecho, "no se hizo la escena del colado")
 			else:

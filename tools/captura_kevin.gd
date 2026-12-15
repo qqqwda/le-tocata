@@ -23,19 +23,21 @@ func _correr() -> void:
 	await create_timer(5.0).timeout
 	var juego := current_scene.get_node("Juego")
 	var j: Node3D = juego.jugador
+	juego.pausa.set_process_unhandled_input(false)  # que un Esc no pause la captura
 	j.global_position = Vector3(4.75, 0.1, -10.2)
 	j.rotation.y = 0.0
 	juego.absurdos._llega_colado()
 	var a: Node3D = juego.absurdos.colado
+	a.ir_a([])
 	a.global_position = Vector3(7.0, 0, -13.4)
 	juego.fila.erase(a)
 	a.marca(false)
 	juego.absurdos._en_la_calle(a)
 	var t := 0.0
 	var n := 0
-	while t < 7.2:
-		await create_timer(0.3).timeout
-		t += 0.3
+	while t < 20.0:
+		await create_timer(0.5).timeout
+		t += 0.5
 		await _foto("vuelo_%02d" % n)
 		n += 1
 	if antes.is_empty():

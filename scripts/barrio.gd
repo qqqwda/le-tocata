@@ -1239,8 +1239,10 @@ func _autos_en_calle() -> void:
 	# Solo en la vereda de enfrente: por nuestro lado pasa la micro.
 	var x := -62.0
 	while x < 62.0:
-		var libre := absf(x - (-10.5)) > 4.5 and absf(x) > 5.0 and absf(x + 32.0) > 5.0 and absf(x - 9.0) > 5.5  # 9: furgón de la banda
-		if libre and rng.randf() < 0.45:
+		# (x - 9 conserva la secuencia aleatoria de cuando ahí iba el furgón de la banda.)
+		var libre := absf(x - (-10.5)) > 4.5 and absf(x) > 5.0 and absf(x + 32.0) > 5.0 and absf(x - 9.0) > 5.5
+		# Frente a la botillería no se estaciona nadie.
+		if libre and rng.randf() < 0.45 and absf(x) > 10.0:
 			_auto(a, Vector3(x, 0, -16.1), -PI * 0.5 + rng.randf_range(-0.04, 0.04), rng.randf() < 0.1)
 		x += rng.randf_range(6.5, 10.0)
 

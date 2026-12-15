@@ -24,7 +24,6 @@ func _reconstruir() -> void:
 	_cocina()
 	_interior()
 	_bodega()
-	_furgon()
 	_basurero()
 	_ovejas()
 	for foco in [Vector3(-7, 4.7, -12.7), Vector3(9, 4.7, -12.7), Vector3(-3, 4.2, 15.4)]:
@@ -448,41 +447,6 @@ func _silla_plastica(col: Color) -> Node3D:
 	return s
 
 
-## Furgón de la banda (aparece cuando llega la Jauría). Va en la pista de enfrente.
-func _furgon() -> void:
-	var f := Node3D.new()
-	f.name = "Furgon_Banda"
-	f.position = Vector3(9.0, 0, -16.1)
-	f.rotation.y = -PI * 0.5
-	f.visible = false
-	_raiz.add_child(f)
-	var blanco := _m_color(Color(0.82, 0.82, 0.78))
-	var negro := _m_color(Color(0.05, 0.05, 0.06))
-	_caja(f, Vector3(0, 1.2, -0.3), Vector3(1.9, 1.9, 3.6), blanco, true)
-	_caja(f, Vector3(0, 0.85, 1.9), Vector3(1.85, 1.15, 0.9), blanco, true)
-	_caja(f, Vector3(0, 1.45, 1.75), Vector3(1.75, 0.5, 0.7), M_VIDRIO, false, Vector3(-0.35, 0, 0))
-	for s in [-0.96, 0.96]:
-		_caja(f, Vector3(s, 1.45, 1.4), Vector3(0.02, 0.45, 0.6), M_VIDRIO)
-		for z in [-1.4, 1.5]:
-			_cilindro(f, Vector3(s * 0.92, 0.34, z), 0.34, 0.34, 0.24, negro, 10, false, Vector3(0, 0, PI * 0.5))
-	_caja(f, Vector3(0, 0.3, -0.3), Vector3(1.92, 0.2, 4.4), _m_color(Color(0.3, 0.3, 0.32)))
-	for s in [-0.7, 0.7]:
-		_caja(f, Vector3(s, 0.85, 2.36), Vector3(0.25, 0.14, 0.02), M_FARO)
-	# Nombre pintado a mano en el costado (los dos lados).
-	for lado in [-1.0, 1.0]:
-		var l := Label3D.new()
-		l.text = "JAURÍA\nfletes y mudanzas"
-		l.font_size = 64
-		l.pixel_size = 0.006
-		l.modulate = Color(0.55, 0.1, 0.1)
-		l.outline_size = 0
-		l.position = Vector3(0.962 * lado, 1.35, -0.4)
-		l.rotation.y = PI * 0.5 * lado
-		l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		f.add_child(l)
-
-
-## Tarro de basura en nuestra vereda (fuera de la ruta del público).
 func _basurero() -> void:
 	var t := Node3D.new()
 	t.name = "Tarro_Basura"

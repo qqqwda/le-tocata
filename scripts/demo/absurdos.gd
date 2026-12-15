@@ -1,6 +1,7 @@
 extends Node
 ## Las cosas ridículas de la noche. El terror va a fuego lento; esto lo corta de vez en cuando.
-## - El Colado (primer set, obligatorio): no quiere pagar, arranca y lo atropella la micro.
+## - El Colado (primer set, obligatorio): no quiere pagar, arranca, lo atropella un auto y se lo
+##   lleva la ambulancia.
 ##   El jugador lo tiene que atender sí o sí (es el primero de la fila) y la cámara se gira a
 ##   mirarlo justo antes del choque, para que nadie se lo pierda.
 ## - Cada tanto, un absurdo al azar: un stage dive que nadie ataja, el pogo que bota la mesa,
@@ -8,7 +9,6 @@ extends Node
 ## La crea juego.gd (absurdos.juego = self).
 
 const Asistente := preload("res://scripts/demo/asistente.gd")
-const MICRO := preload("res://scripts/barrio/micro.gd")
 
 ## Copia de juego.Fase (mismo orden).
 enum F { INTRO, TARDE, BANDA, PRUEBA, CENA, TOCATA, ENTRETIEMPO, TOCATA2, RECUERDO, FINAL, TERMINADO }
@@ -19,6 +19,10 @@ var colado_hecho := false
 var colado_volvio := false
 var _hechos := {}
 var _prox := 120.0
+
+
+## Lo más alto que llegó el Kevin volando (lo revisa tools/prueba.gd).
+var altura_vuelo := 0.0
 
 
 func _k() -> float:
@@ -113,192 +117,198 @@ func _en_la_calle(a: Node3D) -> void:
 	a.mirar_hacia(juego.jugador.global_position)
 	a.hablando = true
 	juego.hud.decir("Kevin", "¡Nunca me vai a pillar, Ni...")
-	# La micro, a toda velocidad desde el poniente.
-	var m := MICRO.new()
-	m.set_physics_process(false)
-	juego.main.add_child(m)
-	m.visible = true
-	m.position = Vector3(a.global_position.x - 34.0, 0, -13.4)
-	m.rotation.y = 0.0
-	# Que el jugador lo vea sí o sí: se le gira la cabeza hacia el Kevin.
-	_mirar(a.global_position + Vector3(-3.0, 1.0, 0))
-	var choque_x := a.global_position.x - 5.2
+	# Un auto, a toda velocidad desde el poniente.
+	var m := _auto_que_viene(a.global_position.x - 34.0)
+	# Que el jugador lo vea sí o sí: Nico sale a la vereda y mira hacia el Kevin.
+	_a_la_vereda(a)
+	var choque_x := a.global_position.x - 2.3
 	var son: Node = juego.get("sonido")
 	if son:
-		son.loop_en("micro_motor", m, 2.0, 8.0)
-		son.efecto("bocina_micro", m.global_position + Vector3(4, 1.5, 0), 4.0, 1.0, 10.0)
+		son.efecto("auto_pasa", m.global_position + Vector3(6, 0.8, 0), 2.0, 1.1, 10.0)
+		son.efecto("bocina_micro", m.global_position + Vector3(4, 1.0, 0), 2.0, 1.35, 10.0)
 		get_tree().create_timer(0.9 * maxf(_k(), 0.2)).timeout.connect(
 			func(): son.efecto("frenazo", Vector3(choque_x, 0.5, -13.4), 2.0, 1.0, 10.0))
 	var tw := create_tween()
 	tw.tween_property(m, "position:x", choque_x, 1.6 * maxf(_k(), 0.2))
 	await tw.finished
-	_vuela(a)
+	juego.hud.limpiar_subtitulos()
 	if son:
 		son.efecto("golpe_seco", a.global_position + Vector3(0, 1, 0), 4.0, 1.0, 8.0)
-		son.efecto("micro_frenos", m.global_position + Vector3(0, 1, 0), 0.0, 1.0, 8.0)
 	juego.hud.destello()
 	var tw2 := create_tween()
-	tw2.tween_property(m, "position:x", choque_x + 6.0, 0.8 * maxf(_k(), 0.2)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	await tw2.finished
-	juego.hud.decir("Chofer", "¡¿QUÉ TE PASA, HUEÓN?! ¡¿NO VEÍ QUE VIENE LA MICRO?!")
-	await juego.get_tree().create_timer(2.5 * _k()).timeout
+	tw2.tween_property(m, "position:x", choque_x + 2.5, 0.6 * maxf(_k(), 0.2)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	await _vuela(a)
+	# El auto se va recién cuando se llevaron al Kevin.
 	var tw3 := create_tween()
-	tw3.tween_property(m, "position:x", m.position.x + 120.0, 9.0 * maxf(_k(), 0.2)).set_ease(Tween.EASE_IN)
+	tw3.tween_property(m, "position:x", m.position.x + 120.0, 7.0 * maxf(_k(), 0.2)).set_ease(Tween.EASE_IN)
 	tw3.tween_callback(m.queue_free)
 
 
+## Un auto del barrio (el mismo constructor que los estacionados), sin colisión.
+func _auto_que_viene(x: float) -> Node3D:
+	var cont := Node3D.new()
+	cont.name = "Auto_Kevin"
+	cont.position = Vector3(x, 0, -13.4)
+	juego.main.add_child(cont)
+	var barrio: Node = juego.main.get_node_or_null("Barrio")
+	if barrio and barrio.has_method("_auto"):
+		barrio.call("_auto", cont, Vector3.ZERO, PI * 0.5, false)
+		for n in cont.find_children("*", "CollisionObject3D", true, false):
+			(n as CollisionObject3D).collision_layer = 0
+			(n as CollisionObject3D).collision_mask = 0
+	return cont
+
+
+## El Kevin sale volando unos pocos metros, dando vueltas en el aire en cámara lenta (lo más
+## dramático posible), cae en la calle y llega una ambulancia a buscarlo.
 func _vuela(a: Node3D) -> void:
 	a.hablando = false
+	var k := maxf(_k(), 0.2)
 	var inicio: Vector3 = a.global_position
-	# Sale disparado por encima de las casas de enfrente, hacia la cordillera, fuera del mapa.
-	var avance := Vector3(28.0, 0, -170.0)
-	var dur := 4.2 * maxf(_k(), 0.3)
+	var fin := Vector3(inicio.x + 6.5, 0.0, -14.3)
 	var giro_ini: Vector3 = a.rotation
-	juego.hud.decir("Kevin", "¡¡AAAAAAAAAAAAAAAAAAAAAH!!")
-	var cine := _Cinematica.new(self, a)
-	# Una luz suave lo acompaña para que se vea contra el cielo de noche (sin sombra, lejos del jugador).
-	var luz := OmniLight3D.new()
-	luz.light_color = Color(1.0, 0.85, 0.65)
-	luz.light_energy = 2.5
-	luz.omni_range = 5.0
-	luz.shadow_enabled = false
-	juego.main.add_child(luz)
+	juego.hud.decir("Kevin", "¡¡AAAAAAAAAAAAAAAAAAAAAH!!", 2.5)
+	var dur := 2.8 * k
 	var t := 0.0
 	while t < 1.0 and is_instance_valid(a):
-		var dt := get_process_delta_time()
-		t = minf(t + dt / dur, 1.0)
-		var h := 60.0 * (1.0 - pow(1.0 - t, 2.2))
-		a.global_position = inicio + avance * pow(t, 1.15) + Vector3(0, h, 0)
-		a.rotation = giro_ini + Vector3(TAU * 4.0, TAU * 2.5, TAU * 1.5) * t
-		luz.global_position = a.global_position + Vector3(-1.2, 1.6, 1.5)
-		cine.seguir(a.global_position + Vector3(0, 0.9, 0), dt, t < 0.62)
+		t = minf(t + get_process_delta_time() / dur, 1.0)
+		# Más lento arriba: el momento dramático dura.
+		var s := t - sin(TAU * t) / TAU * 0.75
+		a.global_position = inicio.lerp(fin, s) + Vector3(0, sin(s * PI) * 3.6, 0)
+		a.rotation = giro_ini + Vector3(TAU * 3.0, TAU * 1.25, TAU * 0.5) * s
+		altura_vuelo = maxf(altura_vuelo, a.global_position.y)
+		_seguir_con_la_mirada(a.global_position + Vector3(0, 0.8, 0), get_process_delta_time())
 		await get_tree().process_frame
-	# Se pierde en el cielo como una estrellita.
-	var ultimo: Vector3 = a.global_position + Vector3(0, 0.9, 0) if is_instance_valid(a) else cine.cam.global_position
-	if is_instance_valid(a):
-		a.visible = false
-	luz.queue_free()
-	await cine.estrellita(ultimo)
-	cine.terminar()
-	juego.hud.decir("", "...")
-	juego.hud.decir("Kevin", "(muy, muy a lo lejos) ¡¡ESTOY BIEEEEN!!")
-	juego.hud.decir("Público", "¡JAJAJAJAJA! ¡OTRA, OTRA!")
+	_soltar_jugador()
+	if not is_instance_valid(a):
+		return
+	# Cae de guata en el pavimento.
+	a.global_position = fin + Vector3(0, 0.12, 0)
+	a.rotation = Vector3(PI * 0.5, randf() * TAU, 0)
+	var son: Node = juego.get("sonido")
+	if son:
+		son.efecto("golpe_seco", fin + Vector3(0, 0.3, 0), 3.0, 0.8, 8.0)
+	await get_tree().create_timer(1.0 * k).timeout
+	juego.hud.limpiar_subtitulos()
+	juego.hud.decir("Conductor", "¡¿QUÉ TE PASA, HUEÓN?! ¡¿NO VEÍ QUE VENÍA EL AUTO?!", 2.5)
+	juego.hud.decir("Kevin", "(desde el suelo) ...Estoy bien. ...¿Alguien vio mi gorro?", 2.5)
+	await _ambulancia(a, fin, k)
+	juego.hud.decir("Público", "¡JAJAJAJA! ¡Se lo llevó la ambulancia!")
 
 
-## Cámara que persigue al Kevin por el aire y después devuelve el control al jugador.
-class _Cinematica:
-	var dueno: Node
-	var juego: Node
-	var cam: Camera3D
-	var cam_jugador: Camera3D
-	var _mezcla := 0.15
+## La ambulancia llega por el pasaje con la sirena, dos paramédicos suben al Kevin y se van.
+func _ambulancia(a: Node3D, donde: Vector3, k: float) -> void:
+	var amb := _hacer_ambulancia()
+	juego.main.add_child(amb)
+	var carril := -15.4
+	amb.position = Vector3(donde.x + 70.0, 0, carril)
+	amb.rotation.y = PI  # viene del oriente, avanza hacia -x
+	var son: Node = juego.get("sonido")
+	var sirena: Node = null
+	if son:
+		sirena = son.loop_en("sirena_carabineros", amb, 2.0, 12.0)
+		if sirena:
+			sirena.pitch_scale = 1.12
+	var parada := donde.x + 1.5
+	var tw := create_tween()
+	tw.tween_property(amb, "position:x", parada, 4.0 * k).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	await tw.finished
+	if sirena and is_instance_valid(sirena):
+		sirena.volume_db = -10.0
+	# Bajan dos paramédicos.
+	var paramedicos: Array = []
+	for i in 2:
+		var p := Asistente.new()
+		p.estilo = Asistente.Estilo.NORMAL
+		p.nombre = "Paramédico"
+		p.mujer = i == 1
+		p.color_ropa = Color(0.9, 0.45, 0.12)  # traje naranjo
+		p.sin_interaccion = true
+		p.mirar_jugador = false
+		p.velocidad = 2.0
+		p.position = Vector3(parada - 0.6 + i * 1.2, 0, carril + 1.3)
+		juego.main.add_child(p)
+		p.ir_a([donde + Vector3(-0.5 + i * 1.0, 0, -0.5)])
+		paramedicos.append(p)
+	await paramedicos[0].llego
+	juego.hud.limpiar_subtitulos()
+	juego.hud.decir("Paramédico", "A ver, campeón. ¿Cuántos dedos ve?", 2.0)
+	juego.hud.decir("Kevin", "...¿Siete?", 1.2)
+	juego.hud.decir("Paramédica", "Pa dentro.", 1.2)
+	await get_tree().create_timer(2.6 * k).timeout
+	# Lo suben (a la camilla imaginaria) y vuelven a la ambulancia.
+	a.visible = false
+	for p in paramedicos:
+		if is_instance_valid(p):
+			p.ir_a([Vector3(parada, 0, carril + 1.0)])
+	await paramedicos[1].llego
+	for p in paramedicos:
+		if is_instance_valid(p):
+			p.queue_free()
+	if sirena and is_instance_valid(sirena):
+		sirena.volume_db = 2.0
+	juego.hud.limpiar_subtitulos()
+	juego.hud.decir("Kevin", "(desde la ambulancia) ¡¡NICOOO, GUÁRDAME UNA CHELAAA!!", 2.5)
+	var tw2 := create_tween()
+	tw2.tween_property(amb, "position:x", parada - 120.0, 7.0 * k).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw2.tween_callback(amb.queue_free)
+	await get_tree().create_timer(2.5 * k).timeout
 
-	func _init(d: Node, a: Node3D) -> void:
-		dueno = d
-		juego = d.juego
-		var j: Node3D = juego.jugador
-		j.bloqueado = true
-		cam_jugador = j.get_node_or_null("Cabeza/Camara")
-		cam = Camera3D.new()
-		cam.name = "Camara_Vuelo"
-		cam.far = 900.0
-		juego.main.add_child(cam)
-		if cam_jugador:
-			cam.fov = cam_jugador.fov
-			cam.global_transform = cam_jugador.global_transform
-		cam.current = true
-		juego.hud.cine(true)
 
-	## Lo sigue desde atrás y abajo, con algo de retraso, para que se vea subir contra el cielo.
-	## Al final (pegado = false) la cámara se queda quieta y lo ve perderse hacia la cordillera.
-	func seguir(objetivo: Vector3, dt: float, pegado: bool) -> void:
-		if not pegado:
-			cam.look_at(objetivo)
-			return
-		var deseado := objetivo + Vector3(-1.5, -0.5, 2.6)
-		deseado.y = maxf(deseado.y, 1.7)
-		# Mientras va bajo, la cámara no sale del pasaje (si no, se mete en las casas).
-		if deseado.y < 9.0:
-			deseado.z = clampf(deseado.z, -15.5, -11.5)
-		cam.global_position = cam.global_position.lerp(deseado, _mezcla)
-		_mezcla = minf(_mezcla + dt * 2.5, 1.0)
-		if cam.global_position.distance_to(objetivo) > 0.5:
-			cam.look_at(objetivo)
+## Furgón blanco de ambulancia con franja naranja, letrero y balizas que parpadean
+## (solo emisión, sin luces de verdad: no agrega parpadeo al piso).
+func _hacer_ambulancia() -> Node3D:
+	var r := Node3D.new()
+	r.name = "Ambulancia"
+	var blanco := _m(Color(0.92, 0.92, 0.9))
+	_bloque(r, Vector3(0, 1.25, 0), Vector3(5.0, 2.1, 2.1), blanco)
+	_bloque(r, Vector3(0, 0.95, 1.06), Vector3(5.0, 0.22, 0.02), _m(Color(0.95, 0.45, 0.1)))
+	_bloque(r, Vector3(0, 0.95, -1.06), Vector3(5.0, 0.22, 0.02), _m(Color(0.95, 0.45, 0.1)))
+	_bloque(r, Vector3(2.05, 1.65, 0), Vector3(0.9, 0.7, 1.9), _m(Color(0.15, 0.2, 0.25)))  # parabrisas
+	for x in [-1.7, 1.7]:
+		for z in [-1.0, 1.0]:
+			_bloque(r, Vector3(x, 0.35, z), Vector3(0.7, 0.7, 0.25), _m(Color(0.05, 0.05, 0.05)))
+	for z in [-1.07, 1.07]:
+		var l := Label3D.new()
+		l.text = "AMBULANCIA"
+		l.font_size = 64
+		l.pixel_size = 0.006
+		l.modulate = Color(0.9, 0.3, 0.1)
+		l.shaded = true
+		l.position = Vector3(-0.3, 1.55, z)
+		l.rotation.y = 0.0 if z > 0.0 else PI
+		r.add_child(l)
+	var roja := _m(Color(1, 0.1, 0.1), 3.0)
+	var azul := _m(Color(0.2, 0.4, 1.0), 3.0)
+	var b1 := _bloque(r, Vector3(1.6, 2.4, -0.5), Vector3(0.3, 0.15, 0.5), roja)
+	var b2 := _bloque(r, Vector3(1.6, 2.4, 0.5), Vector3(0.3, 0.15, 0.5), azul)
+	var tw := r.create_tween().set_loops()
+	tw.tween_callback(func(): b1.visible = true; b2.visible = false)
+	tw.tween_interval(0.25)
+	tw.tween_callback(func(): b1.visible = false; b2.visible = true)
+	tw.tween_interval(0.25)
+	return r
 
-	func estrellita(pos: Vector3) -> void:
-		var e := MeshInstance3D.new()
-		var q := QuadMesh.new()
-		q.size = Vector2(1, 1)
-		e.mesh = q
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		m.no_depth_test = true
-		m.disable_fog = true
-		m.albedo_texture = _textura_estrella()
-		e.material_override = m
-		e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		juego.main.add_child(e)
-		e.global_position = pos
-		var tam := cam.global_position.distance_to(pos) * 0.2
-		e.scale = Vector3.ONE * 0.01
-		cam.look_at(pos)
-		_ting()
-		var tw := dueno.create_tween()
-		tw.tween_property(e, "scale", Vector3.ONE * tam, 0.15)
-		tw.tween_property(e, "scale", Vector3.ONE * tam * 0.6, 0.25)
-		tw.tween_property(e, "scale", Vector3.ONE * 0.01, 0.35)
-		await tw.finished
-		e.queue_free()
-		await dueno.get_tree().create_timer(0.6).timeout
 
-	func terminar() -> void:
-		juego.hud.cine(false)
-		if cam_jugador and is_instance_valid(cam_jugador):
-			cam_jugador.current = true
-		juego.jugador.bloqueado = false
-		cam.queue_free()
+func _m(c: Color, emision := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	if emision > 0.0:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = emision
+	return m
 
-	## Destello de 4 puntas, en pixel art.
-	func _textura_estrella() -> ImageTexture:
-		var img := Image.create(15, 15, false, Image.FORMAT_RGBA8)
-		var c := Color(1.0, 0.97, 0.75)
-		for i in 15:
-			var d := absi(i - 7)
-			if d <= 6:
-				img.set_pixel(7, i, c)
-				img.set_pixel(i, 7, c)
-			if d <= 1:
-				img.set_pixel(6, i, c if d == 0 else Color(1, 1, 1, 0))
-				img.set_pixel(8, i, c if d == 0 else Color(1, 1, 1, 0))
-		for p in [Vector2i(6, 6), Vector2i(8, 6), Vector2i(6, 8), Vector2i(8, 8)]:
-			img.set_pixelv(p, Color(1, 1, 1))
-		img.set_pixel(7, 7, Color(1, 1, 1))
-		return ImageTexture.create_from_image(img)
 
-	## "Ting" sintetizado: dos parciales de campanita con caída rápida.
-	func _ting() -> void:
-		var mix := 22050
-		var n := int(mix * 0.9)
-		var datos := PackedByteArray()
-		datos.resize(n * 2)
-		for i in n:
-			var t := float(i) / mix
-			var v := (sin(TAU * 1975.0 * t) * 0.6 + sin(TAU * 2960.0 * t) * 0.3 + sin(TAU * 3950.0 * t) * 0.1) * exp(-t * 5.5)
-			datos.encode_s16(i * 2, int(clampf(v * 0.55, -1.0, 1.0) * 32767.0))
-		var w := AudioStreamWAV.new()
-		w.format = AudioStreamWAV.FORMAT_16_BITS
-		w.mix_rate = mix
-		w.data = datos
-		var r := AudioStreamPlayer.new()
-		r.stream = w
-		r.volume_db = -8.0
-		r.bus = "Efectos" if AudioServer.get_bus_index("Efectos") >= 0 else "Master"
-		juego.main.add_child(r)
-		r.play()
-		r.finished.connect(r.queue_free)
+func _bloque(padre: Node3D, pos: Vector3, tam: Vector3, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = tam
+	mi.mesh = b
+	mi.material_override = mat
+	mi.position = pos
+	padre.add_child(mi)
+	return mi
 
 
 func _vuelve_colado() -> void:
@@ -326,7 +336,7 @@ func _vuelve_colado() -> void:
 	await a.llego
 	juego._empezar_dialogo(a)
 	await juego._linea("Kevin", "Toma. Tu luca. Y una sopaipilla, de disculpa.", a)
-	await juego._linea("Kevin", "El chofer me llevó al consultorio. Buena onda el caballero. Me cobró el pasaje igual.", a)
+	await juego._linea("Kevin", "La ambulancia me llevó al consultorio. Me pusieron un parche y me cobraron el bono igual.", a)
 	await juego._linea("Nico", "...Pasa, Kevin.")
 	juego._terminar_dialogo()
 	juego.plata += juego.PRECIO
@@ -346,11 +356,40 @@ func _charla_kevin(a: Node3D) -> void:
 	if juego._en_dialogo > 0:
 		return
 	juego._empezar_dialogo(a)
-	var frases := ["Vi una luz blanca, hermano. Y después la cordillera. Desde arriba. Tiene nieve.",
-		"Dicen que el próximo año cambian todas las micros. Ojalá las nuevas frenen.",
+	var frases := ["Di como cinco vueltas en el aire, hermano. Cinco. Vi la cordillera en cada una.",
+		"El caballero del auto me dejó su número. Pa'l seguro, dijo. Es un número de pizzería.",
 		"No le digai a mi mamá. Le dije que me caí de la bici."]
 	await juego._linea("Kevin", frases[randi() % frases.size()], a)
 	juego._terminar_dialogo()
+
+
+## Nico sale solo a la vereda (no se puede mover hasta que el Kevin cae) y lo mira.
+func _a_la_vereda(a: Node3D) -> void:
+	var j: Node3D = juego.jugador
+	j.bloqueado = true
+	# Más allá de donde va a caer, en la vereda: ve venir el auto de frente y al Kevin volar hacia él.
+	var destino := Vector3(a.global_position.x + 8.5, j.global_position.y, -10.9)
+	var tw := create_tween()
+	tw.tween_property(j, "global_position", destino, 1.1)
+	_mirar(a.global_position + Vector3(-2.0, 1.0, -0.5))
+
+
+## Mientras vuela, la cabeza de Nico lo sigue.
+func _seguir_con_la_mirada(p: Vector3, dt: float) -> void:
+	var j: Node3D = juego.jugador
+	var d := p - (j.global_position + Vector3(0, 1.6, 0))
+	var yaw := atan2(-d.x, -d.z)
+	var pitch := atan2(d.y, Vector2(d.x, d.z).length())
+	var f := clampf(dt * 6.0, 0.0, 1.0)
+	j.rotation.y = lerp_angle(j.rotation.y, yaw, f)
+	var cab: Node3D = j.get_node_or_null("Cabeza")
+	if cab:
+		cab.rotation.x = lerpf(cab.rotation.x, clampf(pitch, -1.2, 1.2), f)
+
+
+func _soltar_jugador() -> void:
+	if juego._en_dialogo == 0 and juego.fase not in [F.RECUERDO, F.TERMINADO, F.INTRO]:
+		juego.jugador.bloqueado = false
 
 
 ## Gira al jugador para que mire un punto (pequeña cinemática, ~0,4 s).

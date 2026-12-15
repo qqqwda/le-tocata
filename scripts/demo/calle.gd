@@ -44,7 +44,7 @@ const TARDE := {
 		[["Sopaipillero", "Si llueve me voy. El aceite y el agua no se llevan."]],
 	],
 	"cuidador": [
-		[["Cuidador", "¡Ahí, ahí, ahí! ¡Dele, dele no más! ...Ah, si no anda en auto. Perdón, joven, es la costumbre."], ["Cuidador", "¿El furgón blanco es de los suyos? Yo se lo cuido. Con una moneda me conformo."]],
+		[["Cuidador", "¡Ahí, ahí, ahí! ¡Dele, dele no más! ...Ah, si no anda en auto. Perdón, joven, es la costumbre."], ["Cuidador", "¿Esos cabros con la batería son suyos? Se bajaron de la micro con todo. Valientes."]],
 		[["Cuidador", "Aquí no se pierde ni un espejo mientras yo esté. Bueno, a veces sí. Pero menos."]],
 	],
 	"senora_paradero": [
@@ -71,7 +71,7 @@ const TARDE := {
 const NOCHE := {
 	"pokemon_1": _POKE_NOCHE,
 	"cuidador": [
-		[["Cuidador", "Buena la música, joven. Desde aquí se escucha clarito."], ["Cuidador", "Le cuido el furgón hasta que terminen. No se preocupe."]],
+		[["Cuidador", "Buena la música, joven. Desde aquí se escucha clarito."], ["Cuidador", "Le cuido la vereda hasta que terminen. No se preocupe."]],
 		[["Cuidador", "Oiga... hace rato pasó un cabro chico pa su casa. Solo. Le grité y no me miró."]],
 		[["Cuidador", "¿Usted también siente olor a quemado? Debe ser de algún brasero."]],
 	],

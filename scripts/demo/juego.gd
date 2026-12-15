@@ -24,6 +24,7 @@ const EscenasTocata := preload("res://scripts/demo/escenas_tocata.gd")
 const Senales := preload("res://scripts/demo/senales.gd")
 const Pausa := preload("res://scripts/menu/pausa.gd")
 const Quiltro := preload("res://scripts/barrio/quiltro.gd")
+const MICRO := preload("res://scripts/barrio/micro.gd")
 const SHADER_PSX := preload("res://shaders/psx.gdshader")
 const MAT_FLYER := preload("res://materiales/flyers/flyer_02_tocata_patio.tres")
 
@@ -53,7 +54,6 @@ const DON_TITO := Vector3(-28.0, 0, -19.85)
 const DON_LUCHO := Vector3(4.0, 0, -19.85)
 const CARMEN := Vector3(13.6, 0, -9.45)
 const TARRO := Vector3(-1.7, 0, -10.55)
-const FURGON := Vector3(9.0, 0, -16.1)
 const PILA_SILLAS := Vector3(-5.2, 0, 14.4)
 const CAJA_CABLES := Vector3(-5.85, 0.2, 13.4)
 const CAJA_PATO := Vector3(-5.9, 1.15, 14.3)
@@ -556,7 +556,7 @@ func _crear_personajes() -> void:
 	main.add_child(_vecina_ventana)
 
 
-## Esconde los equipos de la Jauría (llegan en el furgón) y mueve la basura que tapa la bodega.
+## Esconde los equipos de la Jauría (llegan en la micro) y mueve la basura que tapa la bodega.
 func _preparar_escenario() -> void:
 	for n in ["Bateria", "Amplificador_1", "Guitarra"]:
 		var nodo := main.get_node_or_null("Props/Escenario_Banda/" + n)
@@ -1203,20 +1203,22 @@ func _on_accion_libre() -> void:
 
 # ================================================================ llega la banda
 
-func _llega_jauria() -> void:
+## en_micro = false al retomar una partida: aparecen de inmediato, sin la micro.
+func _llega_jauria(en_micro := true) -> void:
 	reloj = maxf(reloj, 19.0 * 60.0)
-	hud.decir("", "Se escucha un bocinazo largo en el pasaje.")
-	var furgon := casa.get_node_or_null("_gen_casa/Furgon_Banda")
-	if furgon:
-		furgon.visible = true
+	var m: Node3D = null
+	if en_micro:
+		m = await _micro_de_la_banda()
 	var datos := [
-		[Asistente.Estilo.POLERON, "Feña", Vector3(7.4, 0, -17.5), false],
-		[Asistente.Estilo.METALERO, "Mono", Vector3(8.6, 0, -17.9), false],
-		[Asistente.Estilo.PUNK, "Coca", Vector3(10.2, 0, -17.6), true],
+		[Asistente.Estilo.POLERON, "Feña", Vector3(21.0, 0, -11.2), false],
+		[Asistente.Estilo.METALERO, "Mono", Vector3(22.1, 0, -10.8), false],
+		[Asistente.Estilo.PUNK, "Coca", Vector3(23.2, 0, -11.3), true],
 	]
 	for d in datos:
-		var b := _persona(d[0], d[1], d[2], PI * 0.15, d[3])
+		var b := _persona(d[0], d[1], Vector3(22.4, 0, -12.2), PI, d[3])
 		b.sin_interaccion = false
+		b.ir_a([d[2]])
+		b.mirar_a = Vector3(10.0, 0, -11.0)
 		jauria.append(b)
 	var fena: Node3D = jauria[0]
 	fena.interactuable.activo = true
@@ -1228,11 +1230,38 @@ func _llega_jauria() -> void:
 	jauria[2].interactuable.activo = true
 	jauria[2].interactuable.texto = "Hablar con la Coca"
 	jauria[2].interactuable.usado.connect(_on_coca)
-	_cargable("bombo", Vector3(7.2, 0, -18.4), 0.3)
-	_cargable("ampli", Vector3(8.4, 0, -18.5), -0.2)
-	_cargable("estuche", Vector3(9.6, 0, -18.4), 0.1)
-	hud.decir("Feña", "¡NICOOOO! ¡Llegó la Jauría, hermano!")
-	hud.decir("Nico", "Están en el furgón. Hay que ayudarlos a entrar las cosas.")
+	_cargable("bombo", Vector3(20.6, 0, -10.5), 0.3)
+	_cargable("ampli", Vector3(21.8, 0, -10.3), -0.2)
+	_cargable("estuche", Vector3(23.0, 0, -10.5), 0.1)
+	if m == null:
+		return
+	hud.decir("Feña", "¡NICOOOO! ¡Llegó la Jauría, hermano! ¡En la 317, con bombo y todo!")
+	hud.decir("Chofer", "¡Ya, cabros, bajen luego con esa batería que voy atrasado!")
+	hud.decir("Nico", "Dejaron las cosas en la vereda. Hay que ayudarlos a entrarlas.")
+	# La micro sigue su recorrido.
+	await _esperar(2.5)
+	var tw2 := create_tween()
+	tw2.tween_property(m, "position:x", 140.0, 8.0 * maxf(_k, 0.2)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw2.tween_callback(m.queue_free)
+
+
+## La micro que trae a la Jauría: llega por el pasaje y para frente a la casa (las puertas dan
+## a nuestra vereda). La banda baja fuera de la ruta del público (x > 19,5).
+func _micro_de_la_banda() -> Node3D:
+	hud.decir("", "Se escucha un bocinazo largo en el pasaje.")
+	var m := MICRO.new()
+	m.set_physics_process(false)
+	main.add_child(m)
+	m.visible = true
+	m.position = Vector3(-60.0, 0, -13.4)
+	m.rotation.y = 0.0
+	sonido.loop_en("micro_motor", m, 0.0, 10.0)
+	var tw := create_tween()
+	tw.tween_property(m, "position:x", 18.0, 5.0 * maxf(_k, 0.2)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	await tw.finished
+	sonido.efecto("micro_frenos", m.global_position + Vector3(0, 1, 0), 0.0, 1.0, 10.0)
+	sonido.efecto("bocina_micro", m.global_position + Vector3(4, 1.5, 0), 2.0, 1.0, 10.0)
+	return m
 
 
 func _entregar_equipo(tipo: String) -> void:
@@ -1246,7 +1275,7 @@ func _entregar_equipo(tipo: String) -> void:
 		# La banda entra al patio y espera junto al escenario.
 		var esperas := [Vector3(-2.6, 0, 4.2), Vector3(-1.4, 0, 4.6), Vector3(0.3, 0, 4.3)]
 		for k in jauria.size():
-			var ruta := [Vector3(7.0 + k, 0, -14.5), Vector3(4.75 + k * 0.2, 0, -11.6)]
+			var ruta := [Vector3(19.5 + k, 0, -12.6), Vector3(4.75 + k * 0.2, 0, -11.6)]
 			ruta.append_array(PASILLO)
 			ruta.append(esperas[k])
 			jauria[k].ir_a(ruta)
@@ -2490,7 +2519,7 @@ func _retomar_noche() -> void:
 	chelas = 24
 	hielo = true
 	# Llegó la Jauría y se probó sonido.
-	_llega_jauria()
+	_llega_jauria(false)
 	for n in main.get_children():
 		if n is StaticBody3D and n.has_node("Visual") and str(n.get("texto")).begins_with("Tomar"):
 			n.queue_free()
