@@ -8,7 +8,10 @@ extends Node3D
 ## `velocidad` < 1 la ralentiza y la baja de tono (pitch_scale), para el final.
 ##
 ## Repertorios: "cables" (Cables Pelaos), "jauria" (la Jauría, la banda de Pato),
-## "picaflores" (Los Picaflores, dúo instrumental de math rock: guitarra y batería),
+## "picaflores" (Los Picaflores, dúo instrumental de math rock: guitarra y batería;
+## los temas 4 a 6 son los técnicos, con cambios de compás y polirritmos),
+## "canaleta_rota" (Canaleta Rota, rock progresivo melódico: tocan en el living en la
+## Noche 2, ver historia/banda_nueva.md),
 ## "patio_de_luz" (el tema de Pato, se corta de golpe a 1:17), "patio_de_luz_final"
 ## (el tema terminado) y "radio" (el motivo por una radio AM, en loop).
 ##   banda.repertorio = "cables"; banda.sonando = true
@@ -19,7 +22,8 @@ const CARPETA := "res://audio/canciones/"
 const REPERTORIOS := {
 	"cables": ["cables_3", "cables_1", "cables_4", "cables_2", "cables_5"],
 	"jauria": ["jauria_5", "jauria_1", "jauria_4", "jauria_2", "jauria_3", "jauria_6"],  # abren con "Fotolog"
-	"picaflores": ["picaflores_1", "picaflores_2", "picaflores_3"],
+	"picaflores": ["picaflores_1", "picaflores_4", "picaflores_2", "picaflores_5", "picaflores_3", "picaflores_6"],
+	"canaleta_rota": ["canaleta_2", "canaleta_1", "canaleta_3", "canaleta_4", "canaleta_5"],  # abren con "Siete cuadras", cierran con "Velas"
 	"patio_de_luz": ["patio_de_luz"],
 	"patio_de_luz_final": ["patio_de_luz_final"],
 	"radio": ["radio_cocina"],

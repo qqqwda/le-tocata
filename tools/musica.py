@@ -605,9 +605,10 @@ def pat(s):
 class Cancion:
 	"""Cursor en segundos; cada compás programa notas en las pistas y avanza."""
 
-	def __init__(self, nombre_c, bpm, largo_max=200.0, afinacion=None):
+	def __init__(self, nombre_c, bpm, largo_max=200.0, afinacion=None, trastes=17):
 		self.nombre = nombre_c
 		self.afinacion = [midi(n) for n in (afinacion or ESTANDAR)]
+		self.trastes = trastes  # traste más alto que alcanza la guitarra limpia (lo de más arriba no suena)
 		self._pendientes = {}  # pista -> notas de guitarra limpia por tocar (ver `cerrar`)
 		self._grupo = 0
 		self.bpm = bpm
@@ -675,7 +676,7 @@ class Cancion:
 				for k, e in enumerate(g):
 					if rasgueo and not e[4]:
 						e[0] = t_grupo + 0.011 * k + 0.002 * (k % 2)
-					cand = [c for c in range(len(cuerdas)) if c not in usadas and 0 <= e[1] - cuerdas[c] <= 17]
+					cand = [c for c in range(len(cuerdas)) if c not in usadas and 0 <= e[1] - cuerdas[c] <= self.trastes]
 					if not cand:
 						continue
 					viva = [c for c in cand if sonando[c] is not None and sonando[c][0] < e[0] < sonando[c][0] + sonando[c][2]]
@@ -931,10 +932,11 @@ def gabinete(x, agudos=4800, grave_db=3.0):
 				   picos=[(115, grave_db, 45), (420, -3.5, 220), (1700, 2.0, 700), (2800, 3.5, 700), (3900, -3.0, 350)])
 
 
-def mezclar(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms=-14.0, final_extra=4.0, lofi=7000):
+def mezclar(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms=-14.0, final_extra=4.0, lofi=7000, techo=-1.5):
+	"""`techo`: tope del limitador en dBFS (más bajo deja margen para el pico verdadero)."""
 	c.cerrar()
 	if USAR_MUESTRAS:
-		return mezclar_real(c, niveles, rev, drive_distor, drive_lead, objetivo_rms, final_extra, lofi)
+		return mezclar_real(c, niveles, rev, drive_distor, drive_lead, objetivo_rms, final_extra, lofi, techo)
 	largo = c.t + final_extra if c.corte is None else c.corte + 1.0
 	n = int(largo * SR)
 	tramos = {}
@@ -963,7 +965,7 @@ def mezclar(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms
 	mezcla = mezcla + rev * convolver(envio, ir_patio(1.1, np.random.default_rng(semilla(c.nombre, "rev"))))
 	mezcla = filtrar(mezcla, lo=38, hi=lofi, orden=2)  # ampli barato en un patio
 	mezcla = mezcla * c.curva_niveles(len(mezcla))
-	return masterizar(mezcla, objetivo_rms, corte=c.corte)
+	return masterizar(mezcla, objetivo_rms, corte=c.corte, techo=techo)
 
 
 # Con instrumentos reales las voces sintéticas se notan falsas: quedan muy atrás,
@@ -971,7 +973,7 @@ def mezclar(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms
 VOZ_ATRAS_DB = -9.0
 
 
-def mezclar_real(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms=-14.0, final_extra=4.0, lofi=7000):
+def mezclar_real(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetivo_rms=-14.0, final_extra=4.0, lofi=7000, techo=-1.5):
 	"""Mezcla de una banda en un patio: guitarras DI por ampli y parlante, bajo DI
 	con un poco de mugre, batería con compresión en paralelo."""
 	largo = c.t + final_extra if c.corte is None else c.corte + 1.0
@@ -1017,7 +1019,7 @@ def mezclar_real(c, niveles, rev=0.18, drive_distor=5.0, drive_lead=3.0, objetiv
 	# ampli barato en un patio (un poco más de aire que con síntesis: platillos reales)
 	mezcla = filtrar(mezcla, lo=38, hi=lofi + 1200, orden=2, picos=[(330, -2.0, 180)])
 	mezcla = mezcla * c.curva_niveles(len(mezcla))
-	return masterizar(mezcla, objetivo_rms, corte=c.corte)
+	return masterizar(mezcla, objetivo_rms, corte=c.corte, techo=techo)
 
 
 def masterizar(x, objetivo_rms=-13.5, corte=None, techo=-1.5, comp=True):
@@ -1808,7 +1810,9 @@ POP_PUNK = {"cables_3": C3, "cables_4": C4, "cables_5": C5}
 
 def dos_manos(izq, der, patron, ring=3):
 	"""Una semicorchea por letra: i = mano izquierda (siguiente nota de `izq`),
-	d = mano derecha (siguiente de `der`), x = las dos juntas, - = nada."""
+	d = mano derecha (siguiente de `der`), x = las dos juntas, - = nada.
+	Con dos dedos de la derecha: D = díada de la derecha (las dos siguientes de
+	`der`) y X = izquierda más díada (tres voces a la vez)."""
 	out = []
 	a = b = 0
 	for ch in patron.replace(" ", ""):
@@ -1822,6 +1826,14 @@ def dos_manos(izq, der, patron, ring=3):
 			out.append("h%s_%g+t%s_%g" % (izq[a % len(izq)], ring + 6, der[b % len(der)], ring + 4))
 			a += 1
 			b += 1
+		elif ch == "D":
+			out.append("t%s_%g+t%s_%g" % (der[b % len(der)], ring + 1, der[(b + 1) % len(der)], ring + 1))
+			b += 2
+		elif ch == "X":
+			out.append("h%s_%g+t%s_%g+t%s_%g" % (izq[a % len(izq)], ring + 6, der[b % len(der)], ring + 4,
+												der[(b + 1) % len(der)], ring + 4))
+			a += 1
+			b += 2
 		else:
 			out.append("-")
 	return out
@@ -1832,7 +1844,7 @@ def bat_sigue(patron, fuerte=True):
 	caja a la mitad y al final del compás, fantasmas entre medio."""
 	p = patron.replace(" ", "")
 	n = len(p)
-	k = "".join(("X" if j == 0 else "x") if ch in "ix" else "." for j, ch in enumerate(p))
+	k = "".join(("X" if j == 0 else "x") if ch in "ixX" else "." for j, ch in enumerate(p))
 	s = ["o" if (j % 4 == 3) else "." for j in range(n)]
 	s[(n // 2) // 2 * 2] = "X"
 	s[n - 2] = "X" if n > 12 else s[n - 2]
@@ -1941,6 +1953,659 @@ P3 = dict(bpm=168, a=[
 PICAFLORES = {"picaflores_1": P1, "picaflores_2": P2, "picaflores_3": P3}
 # Sin bajo ni voces: la guitarra al frente.
 NIVELES_PICAFLORES = {"limpia": -6.0, "bat": -9.5}
+
+
+# ---------------------------------------------------------------- Los Picaflores: temas técnicos
+# Los temas 4 a 6 son más técnicos que los primeros: cambian de compás dentro del
+# tema (11/8, 7/8, 5/8 + 7/8, 9/8, 5/4, 4/4 desplazado), tapean con dos dedos de
+# la derecha (D y X en `dos_manos`), cruzan las manos en polirritmia y cortan con
+# golpes al unísono de guitarra y batería. Cada uno tiene un motivo (la derecha del
+# primer compás de "A") que abre, vuelve a la mitad y cierra; en "La once" vuelve
+# una tercera menor más arriba.
+#
+# Son datos para `picaflores_tecnico()`:
+# - `partes`: nombre -> compases (izq, der, patrón). El patrón es el de `dos_manos`,
+#   o "poli N CADA PASO": N semicorcheas en que la izquierda toca cada CADA
+#   semicorcheas y la derecha corre parejo cada PASO (2/3 = seisillos).
+# - `forma`: (parte, vueltas, batería, nivel dB, opciones). Batería: None (guitarra
+#   sola), "suave" (ride), "sigue" (sigue los acentos), "unisono" (golpe con golpe).
+#   Opciones: nombre, semis (transporta), tempo, ring, vel.
+
+
+def _poli(patron):
+	_, n, cada, paso = patron.split()
+	return int(n), float(cada), float(paso)
+
+
+def tocar_poli(c, izq, der, patron, vel, ring=2):
+	"""Polirritmo entre las manos: la izquierda martilla cada `cada` semicorcheas
+	(3 = corchea con puntillo, 8/3 = tresillo de negra) y la derecha tapea parejo
+	cada `paso` (2/3 = seisillos) recorriendo su figura, que por largo no calza con
+	el pulso: los acentos se van corriendo."""
+	n, cada, paso = _poli(patron)
+	ni = int(np.ceil(n / cada - 1e-6))
+	c.limpia(["h%s_%g" % (izq[j % len(izq)], ring + 3) for j in range(ni)], paso=cada, vel=vel, brillo=0.95)
+	nd = int(round(n / paso))
+	c.limpia(["t%s_%g" % (der[j % len(der)], ring) for j in range(nd)], paso=paso, vel=vel * 0.92, brillo=0.95)
+	return n, [int(round(j * cada)) for j in range(ni)]
+
+
+def bat_poli(n, golpes_izq):
+	"""La batería sigue a la izquierda con el bombo (el 3 contra 4 se oye en el pie)
+	y la caja y el hi-hat siguen en negras, en el compás."""
+	k = ["."] * n
+	for j, g in enumerate(golpes_izq):
+		if g < n:
+			k[g] = "X" if j == 0 else "x"
+	s = ["o" if j % 4 == 2 else "." for j in range(n)]
+	for j in range(4, n, 8):
+		s[j] = "X"
+	h = "".join("x" if j % 4 == 0 else "." for j in range(n))
+	return {"k": "".join(k), "s": "".join(s), "h": h}
+
+
+def bat_unisono(patron):
+	"""Corte al unísono: cada golpe de guitarra (X, x) es bombo, caja y platillo."""
+	p = patron.replace(" ", "")
+	golpe_ = "".join("X" if ch == "X" else ("x" if ch == "x" else ".") for ch in p)
+	return {"k": golpe_, "s": golpe_, "c": golpe_}
+
+
+def picaflores_tecnico(nombre_c, bpm, partes, forma, afinacion=None):
+	c = Cancion(nombre_c, bpm, afinacion=afinacion, trastes=24)  # la Fabi tapea en una de 24 trastes
+	ultimo = None
+	for parte, vueltas, bat, nivel, *resto in forma:
+		op = resto[0] if resto else {}
+		semis = op.get("semis", 0)
+		if "tempo" in op:
+			c.tempo(op["tempo"])
+		c.seccion(op.get("nombre", parte))
+		c.nivel(nivel, op.get("rampa", 0.03))
+		vel = op.get("vel", 0.62)
+		for v in range(vueltas):
+			for i, (izq, der, patron) in enumerate(partes[parte]):
+				izq_t = [transponer(x, semis) for x in izq]
+				der_t = [transponer(x, semis) for x in der]
+				ultimo = (izq_t, der_t)
+				if patron.startswith("poli"):
+					n, golpes_izq = tocar_poli(c, izq_t, der_t, patron, vel, op.get("ring", 2))
+					if bat:
+						c.bateria(bat_poli(n, golpes_izq), vel=0.75)
+				else:
+					c.limpia(dos_manos(izq_t, der_t, patron, op.get("ring", 3)), paso=1, vel=vel, brillo=0.95)
+					n = len(patron.replace(" ", ""))
+					if bat == "unisono":
+						c.bateria(bat_unisono(patron), vel=0.9)
+					elif bat:
+						g = bat_sigue(patron, bat == "sigue")
+						if i == 0 and v == 0 and bat == "sigue":
+							g["c"] = "X" + "." * (n - 1)
+						c.bateria(g, vel=0.8 if bat == "sigue" else 0.6)
+				c.avanzar(n)
+	c.seccion("final")
+	izq, der = ultimo
+	c.limpia(["h%s_24+t%s_24+t%s_24" % (izq[0], der[0], der[2])] + ["-"] * 15, paso=1, vel=0.72, brillo=0.95)
+	c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+	c.avanzar(16)
+	return c
+
+
+# "La once". Si menor, 11/8 (3+3+3+2) con B en 7/8 a dos dedos, un polirritmo en
+# 4/4 (izquierda en corcheas con puntillo, derecha en seisillos) y cortes al
+# unísono. El motivo (Fa#-Mi-Re-Mi-Fa#-La...) vuelve al final en Re menor.
+_A11 = "iddidd iddidd iddidd idid"
+_B7 = "iDdd iDdd iddDdd"
+P4 = dict(bpm=152, partes={
+	"A": [
+		(["B2", "F#3", "B3", "F#3"], ["F#5", "E5", "D5", "E5", "F#5", "A5", "F#5", "E5", "D5", "C#5", "B4", "C#5", "D5", "E5"], _A11),
+		(["G2", "D3", "G3", "D3"], ["F#5", "E5", "D5", "E5", "F#5", "B5", "A5", "G5", "F#5", "E5", "D5", "E5", "F#5", "D5"], _A11),
+		(["E2", "B2", "E3", "B2"], ["G5", "F#5", "E5", "F#5", "G5", "B5", "G5", "F#5", "E5", "D5", "B4", "D5", "E5", "F#5"], _A11),
+		(["F#2", "C#3", "F#3", "C#3"], ["F#5", "E5", "C#5", "E5", "F#5", "A#5", "F#5", "E5", "C#5", "A#4", "C#5", "E5", "F#5", "C#5"], _A11),
+	],
+	"B": [
+		(["D3", "A3"], ["A4", "D5", "F#5", "A5", "E5", "D5", "B4"], _B7),
+		(["A2", "E3"], ["A4", "C#5", "E5", "A5", "D5", "C#5", "B4"], _B7),
+		(["G2", "D3"], ["B4", "D5", "G5", "B5", "F#5", "D5", "A4"], _B7),
+		(["E3", "B3"], ["G4", "B4", "E5", "G5", "D5", "B4", "F#4"], _B7),
+	],
+	"C": [
+		(["B2", "F#3", "D3"], ["B4", "D5", "F#5", "D5"], "poli 16 3 0.6667"),
+		(["G2", "D3", "B2"], ["B4", "D5", "G5", "D5"], "poli 16 3 0.6667"),
+		(["D3", "A3", "F#3"], ["A4", "D5", "F#5", "D5"], "poli 16 3 0.6667"),
+		(["A2", "E3", "C#3"], ["A4", "C#5", "E5", "C#5"], "poli 16 3 0.6667"),
+	],
+	"G": [
+		(["B2"], ["D5", "F#5"], "X-X--- X-X--- X-X--- XXXX"),
+		(["G2"], ["D5", "G5"], "X-X--- X-X--- X-X--- XXXX"),
+		(["E2"], ["E5", "G5"], "X-X--- X-X--- X-X--- X---"),
+		(["F#2"], ["C#5", "F#5"], "X----- X----- X-X-X- XXXX"),
+	],
+}, forma=[
+	("A", 1, None, -5, {"nombre": "intro: el motivo solo (11/8)"}),
+	("A", 1, "sigue", 0, {"nombre": "entra la batería"}),
+	("B", 2, "sigue", 0, {"nombre": "B en 7/8, a dos dedos"}),
+	("G", 1, "unisono", -1, {"nombre": "corte al unísono"}),
+	("C", 2, "sigue", -1, {"nombre": "polirritmo: 3 contra 4, derecha en seisillos"}),
+	("A", 1, "sigue", 0, {"nombre": "vuelve el motivo"}),
+	("B", 1, "suave", -4, {"nombre": "B respira", "ring": 5}),
+	("G", 1, "unisono", -1, {"nombre": "corte al unísono"}),
+	("A", 2, "sigue", 0, {"nombre": "el motivo en Re menor (sube una tercera)", "semis": 3, "tempo": 158}),
+])
+
+# "Chubasco". Re lidio en afinación Drop D: el motivo alterna un 5/8 y un 7/8
+# (la frase dura 12 corcheas pero nunca cae igual), B en 9/8 con tres voces (X),
+# una tormenta de seisillos (5 notas contra 6) y cortes al unísono en 5 + 7.
+_A5 = "iddidd idid"
+_A7 = "idid idid iddidd"
+_B9 = "Xdid Xdid Xdid Xddidd"
+DROP_D = ("D2", "A2", "D3", "G3", "B3", "E4")
+P5 = dict(bpm=160, afinacion=DROP_D, partes={
+	"A": [
+		(["D2", "A2", "D3"], ["F#5", "E5", "A5", "F#5", "G#5", "F#5"], _A5),
+		(["G2", "D3", "G3"], ["E5", "D5", "B4", "D5", "E5", "F#5", "E5", "D5"], _A7),
+		(["D2", "A2", "D3"], ["F#5", "E5", "A5", "F#5", "G#5", "A5"], _A5),
+		(["E2", "B2", "E3"], ["B5", "A5", "F#5", "E5", "D5", "E5", "F#5", "E5"], _A7),
+		(["B2", "F#3", "B3"], ["F#5", "D5", "B4", "D5", "E5", "F#5"], _A5),
+		(["G2", "D3", "G3"], ["G5", "F#5", "D5", "B4", "D5", "E5", "F#5", "A5"], _A7),
+		(["A2", "E3", "A3"], ["E5", "C#5", "A4", "C#5", "E5", "G5"], _A5),
+		(["A2", "E3", "A3"], ["F#5", "E5", "D5", "C#5", "D5", "E5", "A4", "C#5"], _A7),
+	],
+	"B": [
+		(["G2", "D3", "F#3"], ["B4", "D5", "F#5", "A5", "E5", "D5"], _B9),
+		(["F#2", "C#3", "E3"], ["A4", "C#5", "E5", "G#5", "F#5", "C#5"], _B9),
+		(["E2", "B2", "D3"], ["G4", "B4", "D5", "F#5", "E5", "B4"], _B9),
+		(["A2", "E3", "G3"], ["A4", "C#5", "E5", "G5", "F#5", "E5"], _B9),
+	],
+	"C": [
+		(["D2", "A2"], ["A4", "D5", "F#5", "A5", "E5"], "poli 16 4 0.6667"),
+		(["C3", "G2"], ["G4", "C5", "E5", "G5", "D5"], "poli 16 4 0.6667"),
+		(["G2", "D3"], ["G4", "B4", "D5", "G5", "A5"], "poli 16 4 0.6667"),
+		(["A2", "E3"], ["A4", "C#5", "E5", "A5", "B5"], "poli 16 4 0.6667"),
+	],
+	"G": [
+		(["D2"], ["F#5", "A5"], "X-X-X- X-XX"),
+		(["A2"], ["E5", "A5"], "X--- X--- X-X-XX"),
+	],
+}, forma=[
+	("A", 1, None, -5, {"nombre": "intro: el motivo solo (5/8 + 7/8)"}),
+	("A", 1, "sigue", 0, {"nombre": "entra la batería"}),
+	("B", 2, "sigue", 0, {"nombre": "B en 9/8, tres voces"}),
+	("G", 2, "unisono", -1, {"nombre": "corte al unísono (5 + 7)"}),
+	("C", 2, "sigue", -2, {"nombre": "tormenta: seisillos, 5 contra 6"}),
+	("A", 1, "suave", -4, {"nombre": "el motivo respira", "ring": 6}),
+	("B", 1, "sigue", 0, {"nombre": "B de vuelta"}),
+	("G", 1, "unisono", -1, {"nombre": "corte al unísono"}),
+	("A", 2, "sigue", 0, {"nombre": "el motivo final, apurando", "tempo": 166}),
+])
+
+# "Gotera". Re mayor en DADGAD. El motivo es una gota: el La agudo que vuelve
+# siempre, en grupos de 3 que cruzan la barra del 4/4 (cada compás empieza una
+# semicorchea corrida). B en 5/4, tresillos de negra contra semicorcheas y
+# cortes al unísono desplazados.
+_G1 = "iddiddiddiddiddi"
+_G2 = "ddiddiddiddiddid"
+_G3 = "diddiddiddiddidd"
+_G4 = "iddiddiddidd idid"
+_B54 = "iddidd iddidd iddd iddd"
+DADGAD = ("D2", "A2", "D3", "G3", "A3", "D4")
+P6 = dict(bpm=156, afinacion=DADGAD, partes={
+	"A": [
+		(["D2", "A2", "F#3"], ["A5", "F#5", "E5", "F#5", "C#5"], _G1),
+		(["B2", "F#3", "D3"], ["A5", "F#5", "E5", "F#5", "D5"], _G2),
+		(["G2", "D3", "B2"], ["A5", "F#5", "D5", "F#5", "B4"], _G3),
+		(["A2", "E3", "C#3"], ["A5", "E5", "C#5", "E5", "G5", "E5"], _G4),
+	],
+	"B": [
+		(["E2", "B2", "D3"], ["G4", "B4", "D5", "F#5", "E5", "B4"], _B54),
+		(["G2", "D3", "F#3"], ["A4", "B4", "D5", "F#5", "D5", "B4"], _B54),
+		(["B2", "F#3", "A3"], ["A4", "D5", "F#5", "A5", "F#5", "D5"], _B54),
+		(["A2", "E3", "G3"], ["C#5", "E5", "A5", "G5", "E5", "C#5"], _B54),
+	],
+	"C": [
+		(["D2", "A2", "D3"], ["D5", "A4", "F#5"], "poli 16 2.6667 1"),
+		(["G2", "D3", "G3"], ["D5", "B4", "G5"], "poli 16 2.6667 1"),
+		(["D2", "A2", "D3"], ["F#5", "A4", "A5"], "poli 16 2.6667 1"),
+		(["A2", "E3", "A3"], ["E5", "C#5", "A5"], "poli 16 2.6667 1"),
+	],
+	"G": [
+		(["D2"], ["F#5", "A5"], "X--X--X--X--X-X-"),
+		(["A2"], ["E5", "A5"], "X--X--X--XXXX---"),
+	],
+}, forma=[
+	("A", 1, None, -5, {"nombre": "intro: la gotera (4/4 desplazado)"}),
+	("A", 2, "sigue", 0, {"nombre": "entra la batería"}),
+	("G", 1, "unisono", -1, {"nombre": "corte al unísono"}),
+	("B", 2, "sigue", 0, {"nombre": "B en 5/4"}),
+	("C", 2, "sigue", -2, {"nombre": "tresillos de negra contra semicorcheas"}),
+	("A", 1, "suave", -4, {"nombre": "la gotera sola", "ring": 6}),
+	("G", 2, "unisono", -1, {"nombre": "cortes al unísono"}),
+	("B", 1, "sigue", 0, {"nombre": "B de vuelta"}),
+	("A", 2, "sigue", 0, {"nombre": "la gotera final", "tempo": 162}),
+])
+
+PICAFLORES_TECNICOS = {"picaflores_4": P4, "picaflores_5": P5, "picaflores_6": P6}
+
+
+# ---------------------------------------------------------------- Canaleta Rota
+# La banda de la Noche 2: rock progresivo e indie melódico chileno de mediados de
+# los 2000. Una guitarra limpia arpegia, la segunda guitarra "canta" la melodía
+# (como en las baladas de la Jauría) y la solista distorsionada dobla el gancho.
+# No hay teclados porque no tenemos muestras CC0 de órgano: todo son las guitarras,
+# el bajo y la batería de siempre, y el coro sintético muy atrás.
+#
+# Cada tema es solo datos para `progresivo()`: los acordes son nombres libres
+# ('F#m7', 'D/F#', 'Gsus4', ver `acorde_p`), las melodías van en corcheas (6 por
+# compás en 6/8, 8 en 4/4) y la guitarra que canta deja sonar cada nota hasta la
+# siguiente. La forma es progresiva: intro, estrofa, precoro, coro con gancho,
+# sección instrumental en otro compás (`grupos` de corcheas, p. ej. (4, 4, 3, 3)
+# = 7/4) y otro tempo, puente y coro final más grande: `modula` lo sube unos
+# semitonos y `doble` lo toca a doble tiempo.
+
+TOPE_GUITARRA = midi("E4") + 22  # Re6: traste 22 de la primera cuerda
+
+_CALIDAD = {  # (tercera, color de la voz de arriba), en semitonos desde la raíz
+	"": (4, 19), "m": (3, 19), "7": (4, 22), "maj7": (4, 23), "m7": (3, 22), "6": (4, 21),
+	"sus2": (2, 19), "sus4": (5, 19), "add9": (4, 14), "madd9": (3, 14),
+}
+
+
+def acorde_p(nombre_a, semis=0):
+	"""Voicing de guitarra de cualquier acorde: (voces, nota del bajo, raíz para el
+	power chord). Voces: bajo, quinta, octava, tercera y color, grave -> agudo."""
+	base, _, barra = nombre_a.partition("/")
+	i = 2 if len(base) > 1 and base[1] in "#b" else 1
+	pc = (_pc(base[:i]) - 12 + semis) % 12
+	r = 36 + pc
+	if r < 40:
+		r += 12
+	tercera, color = _CALIDAD[base[i:]]
+	voces = {r, r + 7, r + 12, r + 12 + tercera, r + color}
+	pb = pc if not barra else (_pc(barra) - 12 + semis) % 12
+	if barra:
+		b = 36 + pb
+		if b < 38:
+			b += 12
+		voces.discard(r)
+		voces.add(b)
+	bajo_m = 24 + pb
+	if bajo_m < 28:
+		bajo_m += 12
+	return sorted(voces), bajo_m, r
+
+
+def _trans_tok(tok, semis):
+	if semis == 0 or tok in ("-", "."):
+		return tok
+	out = []
+	for p in tok.split("+"):
+		vocal = ring = tec = ""
+		if ":" in p:
+			p, v = p.split(":")
+			vocal = ":" + v
+		if "_" in p:
+			p, r = p.split("_")
+			ring = "_" + r
+		while p and p[0] in TECNICAS:
+			tec += p[0]
+			p = p[1:]
+		out.append(tec + transponer(p, semis) + ring + vocal)
+	return "+".join(out)
+
+
+def trans(seq, semis=0):
+	return [_trans_tok(t, semis) for t in _pasos(seq)]
+
+
+def ligar(seq, tope=10):
+	"""Para la guitarra que canta: cada nota suena hasta la siguiente (como una voz)."""
+	toks = _pasos(seq)
+	out = []
+	for i, t in enumerate(toks):
+		if t in ("-", ".") or "_" in t:
+			out.append(t)
+			continue
+		j = i + 1
+		while j < len(toks) and toks[j] == "-":
+			j += 1
+		out.append("%s_%g" % (t, min(j - i, tope) + 0.4))
+	return out
+
+
+def groove_grupos(grupos, fuerte=True):
+	"""Batería para un compás agrupado en corcheas, p. ej. (2, 2, 3) = 7/8: bombo y
+	caja se turnan al comienzo de cada grupo y el platillo marca las corcheas."""
+	n = 2 * sum(grupos)
+	k, s, h = ["."] * n, ["."] * n, ["."] * n
+	pos = 0
+	for gi, g in enumerate(grupos):
+		if gi % 2 == 0:
+			k[pos] = "X"
+			if g >= 3:
+				k[pos + 3] = "x"
+		else:
+			s[pos] = "X"
+		s[pos + 2 * g - 1] = "o"
+		for j in range(0, 2 * g, 2):
+			h[pos + j] = "X" if j == 0 else "x"
+		pos += 2 * g
+	return {"k": "".join(k), "s": "".join(s), ("H" if fuerte else "r"): "".join(h)}
+
+
+K68_DOBLE = {"k": "X.x. X.x. X.x.", "s": "..X. ..X. ..X.", "H": "x.x. x.x. x.x."}
+RELLENO_68 = {"k": "X... .... ....", "s": "xx.. .... ....", "1": "..xx x... ....", "2": ".... .xx. ....", "3": ".... ...x xXX."}
+REDOBLE_68 = {"s": "oooo xxxx XXXX"}
+
+
+def progresivo(nombre_c, bpm, compas, arpegio, gancho, estrofa, precoro, coro, instrumental, puente, forma,
+			   modula=0, doble=False, vocal="o", grooves=None, afinacion=None):
+	c = Cancion(nombre_c, bpm, largo_max=340, afinacion=afinacion, trastes=22)
+	seis = compas == 12
+	corcheas = compas // 2
+	for nombre_p, partes in (("gancho", gancho), ("estrofa", estrofa), ("precoro", precoro), ("coro", coro), ("puente", puente)):
+		for acorde, mel in partes:
+			acorde_p(acorde)
+			assert len(_pasos(mel)) == corcheas, (nombre_c, nombre_p, acorde, mel)
+	for acorde, mel in instrumental["compases"]:
+		assert len(_pasos(mel)) == sum(instrumental["grupos"]), (nombre_c, "instrumental", acorde, mel)
+	if seis:
+		G = dict(suave=K68_SUAVE, medio=K68, fuerte=K68_FUERTE, doble=K68_DOBLE)
+		RELLENO, REDOBLE = RELLENO_68, REDOBLE_68
+		PRE = {"k": "X... .... ....", "s": ".... .... X...", "r": "x.x. x.x. x.x."}
+		P = dict(pw_coro="x-- x--", pw_doble="xxx xxx", bj_coro="R-- R-R", bj_doble="RRR RRO", bj_estrofa="R-- --R",
+				 pw_pre="x-- x--", bj_pre="R-R R-R", largo="------", pw_suave="x-----")
+	else:
+		G = dict(suave=K44_SUAVE, medio=K44, fuerte=GROOVES_J["abierto"], doble=GROOVES["punk"])
+		G.update({k: GROOVES.get(v, GROOVES_J.get(v)) for k, v in (grooves or {}).items()})
+		RELLENO, REDOBLE = relleno("toms"), relleno("redoble")
+		PRE = {"k": "X... .... X... ....", "s": ".... X... .... X...", "r": "x.x. x.x. x.x. x.x."}
+		P = dict(pw_coro="x--x --x-", pw_doble="xxxx xxxx", bj_coro="R--R --RO", bj_doble="RRRR RROR", bj_estrofa="R--- --R-",
+				 pw_pre="x--- x---", bj_pre="R-R- R-R-", largo="--------", pw_suave="x-------")
+
+	def arpegiar(acorde, semis=0, vel=0.5, patron=None, ring=3):
+		v = acorde_p(acorde, semis)[0]
+		toks = []
+		for i, idx in enumerate(patron or arpegio):
+			if idx is None:
+				toks.append("-")
+			else:
+				toks.append("%s_%g" % (nombre(v[min(idx, len(v) - 1)]), 8 if (i == 0 and idx == 0) else ring))
+		c.limpia(toks, vel=vel)
+
+	def cantar(mel, semis=0, vel=0.58):
+		c.limpia(ligar(trans(mel, semis)), vel=vel, pista="limpia2", brillo=0.8, t60=4.0)
+
+	def power(acorde, patron, semis=0, vel=0.85):
+		r = nombre(acorde_p(acorde, semis)[2])
+		c.power([{"x": r, "m": "m" + r, "-": "-", ".": "."}[ch] for ch in patron.replace(" ", "")], vel=vel)
+
+	def bajo(acorde, patron, semis=0, vel=0.9):
+		b = acorde_p(acorde, semis)[1]
+		mapa = {"R": nombre(b), "O": nombre(b + 12), "Q": nombre(b + 7), "m": "m" + nombre(b), "-": "-", ".": "."}
+		c.bajo([mapa[ch] for ch in patron.replace(" ", "")], vel=vel)
+
+	def bat(g, vel=0.9, crash=False):
+		g = dict(g)
+		if crash:
+			g["c"] = "X" + "." * (len(pat(next(iter(g.values())))) - 1)
+		c.bateria(g, vel=vel)
+
+	def con_gancho(semis=0, vel=1.0, ritardando=False):
+		for i, (acorde, mel) in enumerate(gancho):
+			if ritardando:
+				c.tempo(bpm * (1 - 0.05 * i))
+			arpegiar(acorde, semis, 0.45)
+			c.lead(trans(mel, semis), vel=0.8 * vel)
+			cantar(mel, semis - 12, 0.4)
+			power(acorde, P["pw_coro"], semis, 0.75 * vel)
+			bajo(acorde, P["bj_coro"], semis)
+			bat(RELLENO if (i == len(gancho) - 1 and not ritardando) else G["fuerte"], 0.85 * vel, crash=(i == 0))
+			c.avanzar(compas)
+
+	def intro(con_banda=True):
+		c.seccion("intro: guitarra sola")
+		c.nivel(-10, 0.01)
+		for acorde, _m in gancho:
+			arpegiar(acorde, vel=0.6)
+			c.avanzar(compas)
+		if con_banda:
+			c.seccion("intro: el gancho con la banda")
+			c.nivel(-2, 0.05)
+			con_gancho()
+
+	def estrofa_(k):
+		c.seccion("estrofa" + (" (sola)" if k < 0 else " %d" % (k + 1)))
+		c.nivel(-9 if k < 0 else (-7 if k == 0 else -5), 0.08)
+		for i, (acorde, mel) in enumerate(estrofa):
+			arpegiar(acorde, vel=0.55)
+			cantar(mel)
+			if k >= 0:
+				bajo(acorde, P["bj_estrofa"], vel=0.7)
+				if k == 1:
+					power(acorde, P["pw_suave"], vel=0.35)
+				ultimo = i == len(estrofa) - 1
+				bat(RELLENO if ultimo else (G["suave"] if k == 0 else G["medio"]), 0.5 if k == 0 else 0.65)
+			c.avanzar(compas)
+
+	def precoro_():
+		c.seccion("precoro")
+		c.nivel(-1, len(precoro) * compas * c.s16)
+		for i, (acorde, mel) in enumerate(precoro):
+			arpegiar(acorde, vel=0.5)
+			cantar(mel, vel=0.62)
+			power(acorde, P["pw_pre"], vel=0.55 + 0.08 * i)
+			bajo(acorde, P["bj_pre"])
+			bat(REDOBLE if i == len(precoro) - 1 else PRE, 0.65 + 0.06 * i)
+			c.avanzar(compas)
+
+	def coro_(semis=0, voces=False, a_doble=False, grande=False):
+		c.seccion("coro" + (" final" if (semis or a_doble) else "") + (" (todos)" if grande else ""))
+		c.nivel(0 if (grande or not voces) else -0.5, 0.05)
+		for i, (acorde, mel) in enumerate(coro):
+			arpegiar(acorde, semis, 0.4)
+			cantar(mel, semis, 0.66)
+			c.lead(trans(mel, semis), vel=0.72 if not grande else 0.8)
+			if grande:
+				# la segunda guitarra la dobla una octava arriba (o abajo, si no le alcanza el diapasón)
+				alto = max(midi(x.lstrip(TECNICAS)) for x in trans(mel, semis) if x not in ("-", "."))
+				cantar(mel, semis + (12 if alto + 12 <= TOPE_GUITARRA else -12), 0.28)
+			if voces:
+				c.voz([x if x in ("-", ".") else x + ":" + vocal for x in transponer_seq(" ".join(trans(mel, semis)), -12)],
+					  vel=0.7 if grande else 0.55)
+			power(acorde, P["pw_doble"] if a_doble else P["pw_coro"], semis, 0.9)
+			bajo(acorde, P["bj_doble"] if a_doble else P["bj_coro"], semis)
+			ultimo = i == len(coro) - 1
+			bat(RELLENO if ultimo else (G["doble"] if a_doble else G["fuerte"]), 0.95, crash=(i % 4 == 0 and not ultimo))
+			c.avanzar(compas)
+
+	def instrumental_():
+		ins = instrumental
+		grupos = ins["grupos"]
+		n = 2 * sum(grupos)
+		golpes = "".join("x" + "-" * (g - 1) for g in grupos)
+		lineas = "".join(("R" if gi % 2 == 0 else "O") + "-" * (g - 1) for gi, g in enumerate(grupos))
+		c.tempo(ins.get("bpm", bpm))
+		for v in range(ins.get("vueltas", 2)):
+			fuerte = v > 0
+			metro = "%d/8" % sum(grupos) if sum(grupos) % 2 else "%d/4" % (sum(grupos) // 2)
+			c.seccion("instrumental en %s %s" % (metro, "(la solista)" if fuerte else "(la guitarra que canta)"))
+			c.nivel(0 if fuerte else -3, 0.05)
+			for i, (acorde, mel) in enumerate(ins["compases"]):
+				if fuerte:
+					c.lead(trans(mel), vel=0.78)
+					cantar(mel, -12, 0.35)
+				else:
+					cantar(mel, 0, 0.62)
+				power(acorde, golpes, vel=0.85 if fuerte else 0.5)
+				bajo(acorde, lineas)
+				bat(groove_grupos(grupos, fuerte), 0.9 if fuerte else 0.7, crash=(i == 0))
+				c.avanzar(n)
+		c.tempo(bpm)
+
+	def puente_():
+		c.seccion("puente")
+		c.nivel(-10, 0.1)
+		mitad = len(puente) // 2
+		escaso = (0, None, None, 4, None, 3) if seis else (0, None, None, 4, None, 3, None, None)
+		for i, (acorde, mel) in enumerate(puente):
+			if i == mitad:
+				c.seccion("puente: sube")
+				c.nivel(-2, mitad * compas * c.s16)
+			arpegiar(acorde, vel=0.5, patron=escaso, ring=6)
+			cantar(mel, vel=0.62)
+			bajo(acorde, "R" + P["largo"][1:], vel=0.7)
+			if i >= mitad:
+				power(acorde, P["pw_suave"], vel=0.3 + 0.1 * (i - mitad))
+				bat(REDOBLE if i == len(puente) - 1 else G["suave"], 0.5 + 0.08 * (i - mitad))
+			c.avanzar(compas)
+
+	def outro():
+		c.seccion("outro: el gancho, frenando")
+		c.nivel(0, 0.05)
+		con_gancho(modula, ritardando=True)
+		c.seccion("acorde final")
+		tonica = gancho[0][0]
+		v = acorde_p(tonica, modula)[0]
+		c.limpia(["+".join("%s_24" % nombre(m) for m in v)] + ["-"] * (corcheas - 1), vel=0.6)
+		c.power([nombre(acorde_p(tonica, modula)[2])], extra=2.5, vel=0.9)
+		c.bajo([nombre(acorde_p(tonica, modula)[1])], extra=3.0)
+		c.lead([_trans_tok(_pasos(gancho[0][1])[0], modula)], vel=0.75, extra=2.0)
+		c.bateria({"k": "X...", "c": "X...", "s": "X..."})
+		c.avanzar(compas * 2)
+		c.tempo(bpm)
+
+	pasos_forma = {
+		"intro": intro,
+		"intro_sola": lambda: intro(False),
+		"estrofa_sola": lambda: estrofa_(-1),
+		"estrofa": lambda: estrofa_(0),
+		"estrofa2": lambda: estrofa_(1),
+		"precoro": precoro_,
+		"coro": lambda: coro_(),
+		"coro2": lambda: coro_(voces=True),
+		"interludio": lambda: (c.seccion("interludio: el gancho"), c.nivel(-1, 0.05), con_gancho()),
+		"instrumental": instrumental_,
+		"puente": puente_,
+		"final": lambda: coro_(modula, True, doble),
+		"final2": lambda: coro_(modula, True, doble, grande=True),
+		"outro": outro,
+	}
+	for paso_f in forma:
+		pasos_forma[paso_f]()
+	return c
+
+
+_FORMA = ["intro", "estrofa", "precoro", "coro", "interludio", "estrofa2", "precoro", "coro2",
+		  "instrumental", "puente", "final", "final2", "outro"]
+
+# "Agua en el living". Mi menor / Sol mayor, 6/8. La instrumental pasa a 4/4
+# (3+3+2) y el coro final sube un tono.
+CR1 = dict(bpm=112, compas=12, arpegio=(0, 2, 3, 4, 3, 2), gancho=[
+	("G", "D5 - B4 D5 - G5"), ("D/F#", "F#5 - - D5 - A4"), ("Em", "B4 - D5 E5 - G5"), ("C", "vE5 - - D5 - -"),
+], estrofa=[
+	("Em", "E4 - - G4 - A4"), ("Cmaj7", "vB4 - - - - -"), ("G", "B4 - A4 G4 - D4"), ("D/F#", "vF#4 - - - - -"),
+	("Em", "E4 - - G4 - A4"), ("Cmaj7", "B4 - - sD5 - B4"), ("G", "A4 - G4 - - E4"), ("D/F#", "vF#4 - - - - -"),
+], precoro=[
+	("Am7", "C5 - - B4 - A4"), ("C", "G4 - - E4 - G4"), ("Am7", "C5 - - D5 - E5"), ("D", "vF#5 - - - D5 -"),
+], coro=[
+	("G", "D5 - B4 - - G4"), ("D/F#", "vA4 - - - - -"), ("Em", "B4 - - D5 - E5"), ("C", "vD5 - - - - -"),
+	("G", "D5 - B4 - - G4"), ("D/F#", "A4 - - B4 - A4"), ("C", "G4 - - E4 - G4"), ("D", "vA4 - - - - -"),
+], instrumental=dict(grupos=(3, 3, 2), vueltas=3, compases=[
+	("Em", "E5 B4 hD5 E5 B4 hD5 G5 F#5"), ("C", "E5 B4 hD5 E5 B4 hD5 C5 B4"),
+	("Em", "E5 B4 hD5 E5 B4 hD5 G5 A5"), ("D", "vF#5 - - D5 - A4 - -"),
+]), puente=[
+	("Cmaj7", "E5 - - - D5 -"), ("Bm7", "vD5 - - - - -"), ("Am7", "C5 - - - B4 -"), ("G/B", "vB4 - - - - -"),
+	("Cmaj7", "E5 - - - F#5 -"), ("Bm7", "vF#5 - - - - -"), ("Am7", "E5 - - D5 - C5"), ("D", "vD5 - - - - -"),
+], modula=2, forma=["intro", "estrofa", "estrofa2", "precoro", "coro", "interludio", "estrofa2", "precoro", "coro2",
+					"coro2", "instrumental", "puente", "final", "final2", "outro"])
+
+# "Siete cuadras". Re mayor, 4/4 a medio tiempo; la instrumental en 7/4 (4+4+3+3)
+# y el coro final sube medio tono (a Mi bemol).
+CR2 = dict(bpm=116, compas=16, arpegio=(0, 2, 3, 4, 1, 3, 4, 2), gancho=[
+	("D", "A4 D5 F#5 E5 - D5 A4 -"), ("F#m7", "A4 C#5 E5 D5 - C#5 A4 -"),
+	("Gmaj7", "B4 D5 F#5 E5 - D5 B4 -"), ("A", "sC#5 - - E5 - vA5 - -"),
+], estrofa=[
+	("D", "F#4 - - E4 F#4 - A4 -"), ("F#m7", "vA4 - - - - - E4 -"), ("Gmaj7", "D4 - - E4 F#4 - B4 -"), ("Asus4", "vA4 - - - - - - -"),
+	("D", "F#4 - - E4 F#4 - A4 -"), ("F#m7", "C#5 - - B4 A4 - E4 -"), ("Em7", "G4 - - F#4 E4 - D4 -"), ("A", "vE4 - - - - - - -"),
+], precoro=[
+	("Bm7", "D5 - - C#5 B4 - A4 -"), ("A/C#", "E5 - - - C#5 - A4 -"), ("Gmaj7", "F#5 - - E5 D5 - B4 -"), ("A", "vC#5 - - - E5 - - -"),
+], coro=[
+	("G", "B4 - A4 B4 - D5 - B4"), ("D/F#", "A4 - - - F#4 - A4 -"), ("Em7", "G4 - F#4 G4 - B4 - G4"), ("A", "vE4 - - - - - - -"),
+	("G", "B4 - A4 B4 - D5 - E5"), ("D/F#", "F#5 - - E5 - D5 - -"), ("Em7", "D5 - B4 - A4 - G4 -"), ("A", "vA4 - - - - - - -"),
+], instrumental=dict(grupos=(4, 4, 3, 3), vueltas=2, compases=[
+	("Bm", "B4 D5 F#5 D5 B4 D5 F#5 D5 A5 F#5 D5 E5 D5 C#5"),
+	("G", "B4 D5 G5 D5 B4 D5 G5 D5 B5 G5 D5 E5 D5 B4"),
+	("D", "A4 D5 F#5 D5 A4 D5 F#5 D5 A5 F#5 D5 E5 F#5 G5"),
+	("A", "vA5 - - - E5 - - - C#5 - - E5 - -"),
+]), puente=[
+	("Em7", "B4 - - - A4 - G4 -"), ("Gmaj7", "vF#4 - - - - - - -"), ("Bm7", "D5 - - - C#5 - B4 -"), ("A", "vC#5 - - - - - - -"),
+	("Em7", "B4 - - - D5 - E5 -"), ("Gmaj7", "vF#5 - - - - - D5 -"), ("Bm7", "E5 - - - D5 - C#5 -"), ("A", "vE5 - - - - - - -"),
+], modula=1, forma=_FORMA)
+
+# "Canaleta". Do mayor, balada a 74 que crece: empieza con la guitarra sola, la
+# instrumental es un vals (3/4, más rápido) y el coro final va a doble tiempo.
+CR3 = dict(bpm=74, compas=16, arpegio=(0, 2, 3, 4, 3, 2, 1, 2), vocal="a", gancho=[
+	("C", "G4 - C5 - E5 - D5 -"), ("Em/B", "vB4 - - - G4 - - -"), ("Am7", "A4 - C5 - E5 - G5 -"), ("Fmaj7", "vE5 - - - - - - -"),
+], estrofa=[
+	("C", "E4 - - G4 - - C5 -"), ("Em/B", "vB4 - - - - - - -"), ("Am7", "A4 - - G4 - E4 G4 -"), ("Fmaj7", "vA4 - - - - - - -"),
+	("C", "E4 - - G4 - - C5 -"), ("Em/B", "vD5 - - - B4 - - -"), ("Am7", "C5 - - B4 - A4 - G4"), ("G", "vG4 - - - - - - -"),
+], precoro=[
+	("Dm7", "F4 - A4 - C5 - - -"), ("Em7", "G4 - B4 - D5 - - -"), ("Fmaj7", "A4 - C5 - E5 - - -"), ("G", "vD5 - - - - - - -"),
+], coro=[
+	("Fmaj7", "C5 - - A4 - C5 - E5"), ("C/E", "vE5 - - - D5 - - -"), ("Am7", "C5 - - A4 - G4 - A4"), ("G", "vB4 - - - G4 - - -"),
+	("Fmaj7", "C5 - - A4 - C5 - F5"), ("C/E", "vE5 - - - D5 - C5 -"), ("Dm7", "D5 - - C5 - A4 - F4"), ("Gsus4", "vG4 - - - - - - -"),
+], instrumental=dict(grupos=(2, 2, 2), bpm=84, vueltas=2, compases=[
+	("Am", "E5 - D5 C5 - B4"), ("F", "C5 - - A4 - -"), ("C", "G4 - C5 E5 - G5"), ("G", "vD5 - - - - -"),
+	("Am", "E5 - D5 C5 - B4"), ("F", "A5 - G5 F5 - E5"), ("C", "E5 - D5 C5 - G4"), ("G", "vB4 - - - - -"),
+]), puente=[
+	("Am", "E5 - - - - - D5 -"), ("Em/G", "vB4 - - - - - - -"), ("Fmaj7", "C5 - - - - - A4 -"), ("C/E", "vG4 - - - - - - -"),
+	("Dm7", "F4 - - A4 - - D5 -"), ("Am/C", "vC5 - - - - - - -"), ("Bb", "D5 - - - - - F5 -"), ("Gsus4", "vG5 - - - - - - -"),
+], doble=True, forma=["intro_sola", "estrofa_sola", "precoro", "coro", "estrofa2", "precoro", "coro2",
+					  "instrumental", "puente", "final", "final2", "outro"])
+
+# "Paraguas dado vuelta". Mi mayor a 154, para el pogo: estrofa a tierra, coro
+# abierto, la instrumental en 7/8 (2+2+3) y el final medio tono arriba a doble tiempo.
+CR4 = dict(bpm=154, compas=16, arpegio=(0, 2, 4, 2, 0, 2, 4, 2), gancho=[
+	("E", "G#4 B4 E5 B4 G#5 - F#5 E5"), ("B", "F#4 B4 D#5 B4 F#5 - E5 D#5"),
+	("C#m", "E4 G#4 C#5 G#4 E5 - D#5 C#5"), ("A", "C#5 - B4 - sA4 - - -"),
+], estrofa=[
+	("C#m", "G#4 - G#4 - B4 - G#4 -"), ("A", "A4 - - - E4 - - -"), ("E", "G#4 - G#4 - B4 - E5 -"), ("B", "vD#5 - - - - - - -"),
+	("C#m", "G#4 - G#4 - B4 - G#4 -"), ("A", "A4 - - - C#5 - B4 -"), ("E", "G#4 - E4 - G#4 - B4 -"), ("B", "vF#4 - - - - - - -"),
+], precoro=[
+	("A", "C#5 - - B4 - A4 - B4"), ("B", "D#5 - - C#5 - B4 - -"), ("C#m", "E5 - - D#5 - C#5 - E5"), ("B", "vF#5 - - - - - - -"),
+], coro=[
+	("E", "E5 - - D#5 - C#5 - B4"), ("B", "vB4 - - - - G#4 - -"), ("C#m", "C#5 - - B4 - C#5 - E5"), ("A", "vE5 - - - C#5 - B4 -"),
+	("E", "E5 - - D#5 - C#5 - B4"), ("B", "vB4 - - - - D#5 - -"), ("A", "E5 - - C#5 - B4 - A4"), ("B", "vB4 - - - - - - -"),
+], instrumental=dict(grupos=(2, 2, 3), vueltas=4, compases=[
+	("C#m", "C#5 E5 G#5 E5 C#5 E5 G#5"), ("A", "C#5 E5 A5 E5 C#5 E5 A5"),
+	("E", "B4 E5 G#5 E5 B4 E5 G#5"), ("B", "B4 D#5 F#5 D#5 vB5 - -"),
+]), puente=[
+	("A", "C#5 - - - B4 - - -"), ("E/G#", "vB4 - - - G#4 - - -"), ("F#m7", "A4 - - - C#5 - - -"), ("B", "vD#5 - - - - - - -"),
+	("A", "C#5 - - - E5 - - -"), ("E/G#", "vD#5 - - - B4 - - -"), ("F#m7", "A4 - - - F#4 - - -"), ("B", "vB4 - - - - - - -"),
+], modula=1, doble=True, grooves={"medio": "punk2", "fuerte": "abierto"},
+	forma=["intro", "estrofa", "precoro", "coro", "coro2", "interludio", "estrofa2", "precoro", "coro2", "coro2",
+		   "instrumental", "interludio", "puente", "final", "final2", "outro"])
+
+# "Velas". Si menor, épico de cierre a 92: la instrumental en 5/4 (3+3+2+2) y más
+# rápida, y el coro final sube un tono (a Do# menor) con todo el living cantando.
+CR5 = dict(bpm=92, compas=16, arpegio=(0, 2, 3, 4, 2, 3, 4, 3), vocal="a", gancho=[
+	("Bm", "F#5 - - D5 - E5 - F#5"), ("G", "vG5 - - - F#5 - D5 -"), ("D", "A5 - - F#5 - D5 - E5"), ("A", "vC#5 - - - - - - -"),
+], estrofa=[
+	("Bm", "D4 - - F#4 - B4 - -"), ("Gmaj7", "vA4 - - - F#4 - - -"), ("D", "F#4 - - A4 - D5 - -"), ("A", "vC#5 - - - - - - -"),
+	("Bm", "D4 - - F#4 - B4 - D5"), ("Gmaj7", "vD5 - - - B4 - A4 -"), ("Em7", "G4 - - F#4 - E4 - G4"), ("F#", "vF#4 - - - - - - -"),
+], precoro=[
+	("Em7", "E4 - G4 - B4 - D5 -"), ("G", "vD5 - - - B4 - - -"), ("Asus4", "D5 - - - E5 - - -"), ("A", "vC#5 - - - E5 - - -"),
+], coro=[
+	("G", "B4 - - D5 - - F#5 -"), ("D", "vF#5 - - - E5 - D5 -"), ("A", "C#5 - - D5 - E5 - -"), ("Bm", "vD5 - - - - - B4 -"),
+	("G", "B4 - - D5 - - G5 -"), ("D", "vF#5 - - - A5 - F#5 -"), ("A", "E5 - - - D5 - C#5 -"), ("A", "vA4 - - - - - - -"),
+], instrumental=dict(grupos=(3, 3, 2, 2), bpm=100, vueltas=2, compases=[
+	("Bm", "B4 D5 F#5 B4 D5 F#5 B5 A5 F#5 D5"), ("G", "B4 D5 G5 B4 D5 G5 B5 A5 G5 D5"),
+	("Em", "B4 E5 G5 B4 E5 G5 B5 A5 G5 E5"), ("F#", "A#4 C#5 F#5 A#4 C#5 F#5 vA#5 - - -"),
+]), puente=[
+	("G", "B4 - - - - - A4 -"), ("A", "vC#5 - - - - - - -"), ("F#m", "A4 - - - - - F#4 -"), ("Bm", "vF#4 - - - - - - -"),
+	("G", "B4 - - - D5 - - -"), ("A", "vE5 - - - - - C#5 -"), ("Bm", "D5 - - - - - - -"), ("F#", "vC#5 - - - - - - -"),
+], modula=2, forma=_FORMA)
+
+PROGRESIVOS = {"canaleta_1": CR1, "canaleta_2": CR2, "canaleta_3": CR3, "canaleta_4": CR4, "canaleta_5": CR5}
 
 
 # ======================================================================
@@ -2152,6 +2817,8 @@ NIVELES_BANDA = {"limpia": -6.5, "limpia2": -15, "distor": -10, "bajo": -10, "ba
 # distorsionado un poco atrás.
 NIVELES_JAURIA = dict(NIVELES_BANDA, limpia2=-8, lead=-13.5)
 NIVELES_CABLES = {"limpia": -8, "limpia2": -15, "distor": -8, "bajo": -10, "bat": -8, "lead": -16, "voz": -11}
+# La guitarra que canta al frente, como en las baladas; la solista justo detrás.
+NIVELES_CANALETA = dict(NIVELES_BANDA, limpia=-8.0, limpia2=-8.5, lead=-12.0, voz=-15.0)
 
 
 def hacer_cancion(fabrica, niveles, **kw):
@@ -2170,6 +2837,13 @@ TRABAJOS["cables_1"] = lambda: hacer_cancion(cancion_cables_1, NIVELES_CABLES, d
 TRABAJOS["cables_2"] = lambda: hacer_cancion(cancion_cables_2, NIVELES_CABLES, drive_distor=7.0)
 for _n, _datos in PICAFLORES.items():
 	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: picaflores(n, **d), NIVELES_PICAFLORES, rev=0.22))
+# Los temas nuevos limitan más abajo: así el pico verdadero (entre muestras) queda
+# bajo -0,5 dBTP aunque Godot los remuestree.
+TECHO_NUEVAS = -3.0
+for _n, _datos in PICAFLORES_TECNICOS.items():
+	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: picaflores_tecnico(n, **d), NIVELES_PICAFLORES, rev=0.22, techo=TECHO_NUEVAS))
+for _n, _datos in PROGRESIVOS.items():
+	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: progresivo(n, **d), NIVELES_CANALETA, techo=TECHO_NUEVAS))
 for _n, _datos in POP_PUNK.items():  # el gancho va con la guitarra solista: más adelante
 	TRABAJOS[_n] = (lambda n=_n, d=_datos: hacer_cancion(lambda: pop_punk(n, **d), dict(NIVELES_CABLES, lead=-11), drive_distor=7.0))
 
