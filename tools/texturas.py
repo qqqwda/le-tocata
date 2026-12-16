@@ -98,16 +98,24 @@ def guardar(nombre, arr, alfa=None):
     print("ok", nombre, im.size)
 
 
-def escribir_import(nombre):
-    """Importa sin compresión VRAM (no difumina el pixel art) y con mipmaps (menos parpadeo de lejos)."""
+def escribir_import(nombre, borde_alfa=True):
+    """Importa sin compresión VRAM (no difumina el pixel art) y con mipmaps (menos parpadeo de lejos).
+    borde_alfa=False para las caras: ahí el alfa 0 es "color crudo" (ojos, dientes) y Godot, con
+    fix_alpha_border, les pondría el color de los píxeles vecinos (los ojos quedaban en blanco)."""
     ruta = os.path.join(SALIDA, nombre + ".png.import")
+    texto = ('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n'
+             '[deps]\n\nsource_file="res://texturas/gen/%s.png"\n\n'
+             '[params]\n\ncompress/mode=0\nmipmaps/generate=true\nmipmaps/limit=-1\n'
+             'process/fix_alpha_border=%s\ndetect_3d/compress_to=0\n' % (nombre, "true" if borde_alfa else "false"))
     if os.path.exists(ruta):
-        return
+        with open(ruta, encoding="utf-8") as f:
+            actual = f.read()
+        if borde_alfa or "process/fix_alpha_border=false" in actual:
+            return
+        # Ya importada por Godot con el borde: cambia solo ese parámetro.
+        texto = actual.replace("process/fix_alpha_border=true", "process/fix_alpha_border=false")
     with open(ruta, "w", encoding="utf-8") as f:
-        f.write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n'
-                '[deps]\n\nsource_file="res://texturas/gen/%s.png"\n\n'
-                '[params]\n\ncompress/mode=0\nmipmaps/generate=true\nmipmaps/limit=-1\n'
-                'process/fix_alpha_border=true\ndetect_3d/compress_to=0\n' % nombre)
+        f.write(texto)
 
 
 def lienzo(w, h, fondo=(0, 0, 0, 0)):

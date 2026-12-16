@@ -19,6 +19,10 @@ const Receta := preload("res://scripts/demo/persona/receta.gd")
 const Cuerpo := preload("res://scripts/demo/persona/cuerpo.gd")
 const Pelo := preload("res://scripts/demo/persona/pelo.gd")
 const Accesorios := preload("res://scripts/demo/persona/accesorios.gd")
+const Modelo := preload("res://scripts/demo/persona/modelo.gd")
+
+## Cuerpo hecho en Blender (persona/modelo.gd) en vez del armado con cajas (persona/cuerpo.gd).
+static var usar_modelo := true
 
 enum Estilo { AL_AZAR, METALERO, PUNK, EMO, POLERON, NORMAL, VECINA, ABUELA, VENDEDOR, CARABINERO }
 enum Instrumento { NINGUNO, GUITARRA, BAJO, BATERIA }
@@ -94,6 +98,7 @@ var _codo_i: Node3D
 var _codo_d: Node3D
 var _lata: Node3D
 var _malla_cabeza: MeshInstance3D
+var _modelo = null  # persona/modelo.gd, si usa el cuerpo de Blender
 var _mats_cara: Array[Material] = []
 var _marca: Label3D
 var _jugador: Node3D
@@ -161,14 +166,15 @@ func _mat(c: Color, tex := "") -> ShaderMaterial:
 	return _mats[clave]
 
 
-func _mat_cara(id: Variant, expr: String) -> ShaderMaterial:
-	var clave := "cara%s%s%s%s" % [id, expr, color_piel, color_pelo]
+## `prefijo`: "cabeza" (128x64, cabeza de cajas) o "rostro" (256x128, cabeza de Blender).
+func _mat_cara(id: Variant, expr: String, prefijo := "cabeza") -> ShaderMaterial:
+	var clave := "%s%s%s%s%s" % [prefijo, id, expr, color_piel, color_pelo]
 	if not _mats.has(clave):
 		var m := ShaderMaterial.new()
 		m.shader = SHADER_PERSONA
-		var archivo := ("cabeza_%02d_%s" % [id, expr]) if id is int else ("cabeza_%s_%s" % [id, expr])
+		var archivo := ("%s_%02d_%s" % [prefijo, id, expr]) if id is int else ("%s_%s_%s" % [prefijo, id, expr])
 		if not ResourceLoader.exists("res://texturas/gen/%s.png" % archivo):
-			archivo = "cabeza_%02d_%s" % [4 if mujer else 1, expr]  # cara propia que falta generar
+			archivo = "%s_%02d_%s" % [prefijo, 4 if mujer else 1, expr]  # cara propia que falta generar
 		m.set_shader_parameter("textura", load("res://texturas/gen/%s.png" % archivo))
 		m.set_shader_parameter("color_piel", color_piel)
 		m.set_shader_parameter("color_pelo", color_pelo)
@@ -348,7 +354,11 @@ func _armar() -> void:
 	_visual = Node3D.new()
 	add_child(_visual)
 	_visual.scale = Vector3.ONE * altura * 0.95
-	Cuerpo.armar(self, receta)
+	# La vecina de la ventana (solo busto) sigue con el cuerpo de cajas: esconde las piernas.
+	if usar_modelo and not solo_busto and Modelo.disponible(mujer):
+		_modelo = Modelo.armar(self, receta)
+	else:
+		Cuerpo.armar(self, receta)
 	Pelo.armar(self, receta)
 	Accesorios.armar(self, receta)
 	if solo_busto:
@@ -438,6 +448,33 @@ func _process(delta: float) -> void:
 		_pose_hablar(delta)
 	_cara_y_mirada(delta)
 	_aplicar(delta)
+	if _modelo:
+		var clip := _clip_modelo()
+		_modelo.sincronizar(clip, _velocidad_clip(clip), delta)
+
+
+## Clip de Blender que corresponde ahora ("" = solo las poses procedurales).
+func _clip_modelo() -> String:
+	if sentado or enojada or hablando or en_conversa or (tocando and instrumento != Instrumento.NINGUNO):
+		return ""
+	if caminando():
+		return "caminar"
+	if bailando:
+		if _gesto == 2 and _t_gesto > 0.0:
+			return ""
+		return Modelo.BAILES[_baile]
+	if pose == 0 and not con_chela and _t_gesto <= 0.0:
+		return "esperar"
+	return ""
+
+
+func _velocidad_clip(clip: String) -> float:
+	match clip:
+		"caminar":
+			return velocidad * 4.6 / TAU  # misma cadencia que _pose_caminar()
+		"esperar":
+			return 1.0
+	return 0.5  # bailes: un golpe cada 0,8 s, como _pose_bailar()
 
 
 func _girar_hacia_objetivo(delta: float) -> void:
