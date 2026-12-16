@@ -510,8 +510,9 @@ func _rotulo(padre: Node3D, texto: String, pos: Vector3, tam: float, color: Colo
 	return l
 
 
-func _persona(estilo: int, nombre: String, pos: Vector3, rot_y := 0.0, mujer = null) -> Node3D:
+func _persona(estilo: int, nombre: String, pos: Vector3, rot_y := 0.0, mujer = null, ficha := "") -> Node3D:
 	var a := Asistente.new()
+	a.ficha = ficha
 	a.estilo = estilo
 	a.nombre = nombre
 	a.position = pos
@@ -524,24 +525,23 @@ func _persona(estilo: int, nombre: String, pos: Vector3, rot_y := 0.0, mujer = n
 
 
 func _crear_personajes() -> void:
-	abuela = _persona(Asistente.Estilo.ABUELA, "Abuela", ABUELA_SILLA, PI * 0.5)
+	abuela = _persona(Asistente.Estilo.ABUELA, "Abuela", ABUELA_SILLA, PI * 0.5, null, "abuela")
 	abuela.sentado = true
 	abuela.interactuable.activo = true
 	abuela.interactuable.texto = "Hablar con la abuela"
 	abuela.interactuable.usado.connect(_on_abuela)
 
-	don_tito = _persona(Asistente.Estilo.VENDEDOR, "Don Tito", DON_TITO, 0.0)
+	don_tito = _persona(Asistente.Estilo.VENDEDOR, "Don Tito", DON_TITO, 0.0, null, "don_tito")
 	don_tito.interactuable.activo = true
 	don_tito.interactuable.texto = "Hablar con Don Tito (almacén)"
 	don_tito.interactuable.usado.connect(_on_don_tito)
 
-	don_lucho = _persona(Asistente.Estilo.VENDEDOR, "Don Lucho", DON_LUCHO, 0.0)
-	don_lucho.cara = 11
+	don_lucho = _persona(Asistente.Estilo.VENDEDOR, "Don Lucho", DON_LUCHO, 0.0, null, "don_lucho")
 	don_lucho.interactuable.activo = true
 	don_lucho.interactuable.texto = "Hablar con Don Lucho (botillería)"
 	don_lucho.interactuable.usado.connect(_on_don_lucho)
 
-	carmen = _persona(Asistente.Estilo.VECINA, "Señora Carmen", CARMEN, PI)
+	carmen = _persona(Asistente.Estilo.VECINA, "Señora Carmen", CARMEN, PI, null, "carmen")
 	carmen.interactuable.activo = true
 	carmen.interactuable.texto = "Hablar con la señora Carmen"
 	carmen.interactuable.usado.connect(_on_carmen)
@@ -549,6 +549,7 @@ func _crear_personajes() -> void:
 	# La vecina asomada por la ventana del patio cuando reclama.
 	_vecina_ventana = Asistente.new()
 	_vecina_ventana.estilo = Asistente.Estilo.VECINA
+	_vecina_ventana.ficha = "carmen"
 	_vecina_ventana.solo_busto = true
 	_vecina_ventana.sin_interaccion = true
 	_vecina_ventana.enojada = true
@@ -1275,12 +1276,12 @@ func _llega_jauria(en_micro := true) -> void:
 	if en_micro:
 		m = await _micro_de_la_banda()
 	var datos := [
-		[Asistente.Estilo.POLERON, "Feña", Vector3(21.0, 0, -11.2), false],
-		[Asistente.Estilo.METALERO, "Mono", Vector3(22.1, 0, -10.8), false],
-		[Asistente.Estilo.PUNK, "Coca", Vector3(23.2, 0, -11.3), true],
+		[Asistente.Estilo.POLERON, "Feña", Vector3(21.0, 0, -11.2), false, "fena"],
+		[Asistente.Estilo.METALERO, "Mono", Vector3(22.1, 0, -10.8), false, "mono"],
+		[Asistente.Estilo.EMO, "Coca", Vector3(23.2, 0, -11.3), true, "coca"],
 	]
 	for d in datos:
-		var b := _persona(d[0], d[1], Vector3(22.4, 0, -12.2), PI, d[3])
+		var b := _persona(d[0], d[1], Vector3(22.4, 0, -12.2), PI, d[3], d[4])
 		b.sin_interaccion = false
 		b.ir_a([d[2]])
 		b.mirar_a = Vector3(10.0, 0, -11.0)
@@ -1546,10 +1547,12 @@ func _on_porton() -> void:
 	hud.mostrar_stats(true)
 	_tolerancia = 0.65 if vecina_amiga else 1.0
 	# Los Cables Pelaos tocan primero; la Jauría mira desde el patio.
+	# La Jota en la batería, el Toño en la guitarra y el Seba en el bajo (el orden de BANDA_POS).
 	var estilos := [Asistente.Estilo.PUNK, Asistente.Estilo.PUNK, Asistente.Estilo.EMO]
-	var nombres := ["Toño", "Jota", "Seba"]
+	var nombres := ["Jota", "Toño", "Seba"]
+	var fichas := ["jota", "tono", "seba"]
 	for k in 3:
-		var c := _persona(estilos[k], nombres[k], BANDA_POS[k][1], BANDA_POS[k][2], false)
+		var c := _persona(estilos[k], nombres[k], BANDA_POS[k][1], BANDA_POS[k][2], k == 0, fichas[k])
 		c.instrumento = BANDA_POS[k][0]
 		c.sentado = c.instrumento == Asistente.Instrumento.BATERIA
 		c.sin_interaccion = true
@@ -1694,7 +1697,7 @@ func _proceso_tocata(delta: float) -> void:
 		ruido -= 7.0 * delta / _k
 		_t_bajo += delta
 		if _t_bajo >= SEG_BAJO_MAX * _k and _volumen_forzado <= 0.0:
-			hud.decir("Guitarrista", "¡Nico, súbele, weón! ¡No se escucha ni una wea!")
+			hud.decir("Toño", "¡Nico, súbele, weón! ¡No se escucha ni una wea!")
 			_set_volumen(true)
 	else:
 		ruido -= 5.0 * delta / _k
@@ -1753,6 +1756,7 @@ func _proceso_entretiempo(delta: float) -> void:
 func _llega_persona(especial := false) -> void:
 	var a := Asistente.new()
 	if especial:
+		a.ficha = "cabro_fantasma"
 		a.especial = true
 		a.estilo = Asistente.Estilo.POLERON
 		a.altura = 0.85
@@ -1930,7 +1934,7 @@ func _actualizar_musica() -> void:
 # ---------------------------------------------------------------- eventos
 
 func _rata() -> void:
-	var r := _persona(Asistente.Estilo.POLERON, "Rata", Vector3(-1.5, 0, 14.6), PI, false)
+	var r := _persona(Asistente.Estilo.POLERON, "Rata", Vector3(-1.5, 0, 14.6), PI, false, "rata")
 	r.marca(true)
 	r.interactuable.activo = true
 	r.interactuable.texto = "Encarar al que se coló"
@@ -1994,6 +1998,7 @@ func _fin_set_1() -> void:
 	# Llega la Vale.
 	vale = Asistente.new()
 	vale.estilo = Asistente.Estilo.EMO
+	vale.ficha = "vale"
 	vale.mujer = true
 	vale.nombre = "Vale"
 	vale.paciencia = 9999.0
@@ -2081,7 +2086,7 @@ func _llegan_pacos() -> void:
 		return
 	sonido.efecto("sirena_carabineros", Vector3(30.0, 1.0, -14.5), -2.0, 1.0, 18.0)
 	sonido.efecto("radio_estatica", LLEGADA + Vector3(0, 1.3, 0), -4.0, 1.0, 3.0)
-	var p := _persona(Asistente.Estilo.CARABINERO, "Carabinero", LLEGADA, 0.0, false)
+	var p := _persona(Asistente.Estilo.CARABINERO, "Carabinero", LLEGADA, 0.0, false, "carabinero")
 	p.interactuable.texto = "Hablar con el carabinero"
 	p.interactuable.usado.connect(_on_pacos.bind(p))
 	p.ir_a([Vector3(4.75, 0, -11.0)])
@@ -2231,8 +2236,8 @@ func _crear_figura() -> Node3D:
 	f.color_ropa = Color(0.1, 0.1, 0.11)
 	f.color_piel = Color(0.55, 0.55, 0.57)
 	f.altura = 1.05
+	f.ficha = "pato"
 	f.estilo = Asistente.Estilo.METALERO
-	f.cara = 0
 	f.mujer = false
 	f.instrumento = Asistente.Instrumento.GUITARRA
 	f.sin_interaccion = true
@@ -2417,6 +2422,7 @@ func _on_cosa_casa(clave: String) -> void:
 
 func _sombra(pos: Vector3, rot_y: float) -> Node3D:
 	var f := Asistente.new()
+	f.ficha = "sombra"
 	f.estilo = Asistente.Estilo.POLERON
 	f.mujer = false
 	f.color_ropa = Color(0.04, 0.04, 0.05)

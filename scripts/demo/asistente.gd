@@ -15,6 +15,10 @@ const SHADER_PSX := preload("res://shaders/psx.gdshader")
 const SHADER_PERSONA := preload("res://shaders/psx_persona.gdshader")
 const SHADER_RECORTE := preload("res://shaders/psx_recorte.gdshader")
 const PIEL_POR_DEFECTO := Color(0.78, 0.6, 0.47)
+const Receta := preload("res://scripts/demo/persona/receta.gd")
+const Cuerpo := preload("res://scripts/demo/persona/cuerpo.gd")
+const Pelo := preload("res://scripts/demo/persona/pelo.gd")
+const Accesorios := preload("res://scripts/demo/persona/accesorios.gd")
 
 enum Estilo { AL_AZAR, METALERO, PUNK, EMO, POLERON, NORMAL, VECINA, ABUELA, VENDEDOR, CARABINERO }
 enum Instrumento { NINGUNO, GUITARRA, BAJO, BATERIA }
@@ -27,6 +31,10 @@ const CARA_VIEJA := 8
 const CARA_CABRO := 9
 
 var nombre := ""
+## Ficha de persona/fichas.gd ("fena", "abuela"...): si la tiene, se ve siempre igual.
+var ficha := ""
+## Lo que se decidió al armarla (receta.gd): ropa, pelo, contextura, accesorios, andar, gestos.
+var receta := {}
 var color_ropa := Color(0.3, 0.3, 0.35)
 var color_piel := PIEL_POR_DEFECTO
 var color_pelo := Color(0.08, 0.06, 0.05)
@@ -39,8 +47,8 @@ var interactuable: StaticBody3D
 var estilo: Estilo = Estilo.AL_AZAR
 ## null = al azar.
 var mujer = null
-## -1 = según estilo y género.
-var cara := -1
+## -1 = según estilo y género. Un int (identidad genérica) o el nombre de una cara propia.
+var cara: Variant = -1
 ## Si no es null (Vector3), al quedarse quieto se gira hacia ese punto (el escenario).
 var mirar_a = null
 ## Gira la cabeza hacia el jugador cuando está cerca.
@@ -110,14 +118,7 @@ var _obj := {}
 
 func _ready() -> void:
 	_rng.randomize()
-	if estilo == Estilo.AL_AZAR:
-		estilo = (_rng.randi() % 5 + 1) as Estilo
-	if mujer == null:
-		mujer = estilo in [Estilo.VECINA, Estilo.ABUELA] or (not especial and estilo in [Estilo.EMO, Estilo.NORMAL, Estilo.PUNK, Estilo.METALERO, Estilo.POLERON] and _rng.randf() < 0.5)
-	if color_piel == PIEL_POR_DEFECTO and not especial:
-		var pieles: Array[Color] = [Color(0.86, 0.68, 0.55), Color(0.78, 0.58, 0.44), Color(0.68, 0.48, 0.35),
-			Color(0.9, 0.74, 0.62), Color(0.58, 0.4, 0.3)]
-		color_piel = pieles[_rng.randi() % pieles.size()]
+	receta = Receta.crear(self)
 	if pose < 0:
 		pose = _rng.randi() % 4
 	_armar()
@@ -160,12 +161,15 @@ func _mat(c: Color, tex := "") -> ShaderMaterial:
 	return _mats[clave]
 
 
-func _mat_cara(id: int, expr: String) -> ShaderMaterial:
-	var clave := "cara%d%s%s%s" % [id, expr, color_piel, color_pelo]
+func _mat_cara(id: Variant, expr: String) -> ShaderMaterial:
+	var clave := "cara%s%s%s%s" % [id, expr, color_piel, color_pelo]
 	if not _mats.has(clave):
 		var m := ShaderMaterial.new()
 		m.shader = SHADER_PERSONA
-		m.set_shader_parameter("textura", load("res://texturas/gen/cabeza_%02d_%s.png" % [id, expr]))
+		var archivo := ("cabeza_%02d_%s" % [id, expr]) if id is int else ("cabeza_%s_%s" % [id, expr])
+		if not ResourceLoader.exists("res://texturas/gen/%s.png" % archivo):
+			archivo = "cabeza_%02d_%s" % [4 if mujer else 1, expr]  # cara propia que falta generar
+		m.set_shader_parameter("textura", load("res://texturas/gen/%s.png" % archivo))
 		m.set_shader_parameter("color_piel", color_piel)
 		m.set_shader_parameter("color_pelo", color_pelo)
 		_mats[clave] = m
@@ -321,39 +325,6 @@ static func _malla_cabeza_base() -> ArrayMesh:
 	return _mallas["cabeza"]
 
 
-## Casquete de pelo: la misma forma de la cabeza un poco más grande; bajo la línea del pelo
-## los vértices se meten dentro de la cabeza y no se ven.
-static func _malla_pelo(tipo: String) -> ArrayMesh:
-	var clave := "pelo_" + tipo
-	if _mallas.has(clave):
-		return _mallas[clave]
-	# Línea del pelo: [frente, costado, nuca] en v, y cuánto sobresale.
-	var lim := {
-		"corto": [0.27, 0.5, 0.7, 1.07], "largo": [0.26, 0.62, 0.85, 1.08],
-		"chasquilla": [0.4, 0.62, 0.82, 1.08], "moño": [0.24, 0.48, 0.62, 1.06],
-		"gorro": [0.3, 0.42, 0.55, 1.13], "jockey": [0.32, 0.4, 0.46, 1.1],
-		"pelado": [0.3, 0.5, 0.66, 1.012], "canoso": [0.3, 0.52, 0.7, 1.05],
-	}
-	var l: Array = lim.get(tipo, lim["corto"])
-	var lados := 16
-	var anillos := 16
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in anillos + 1:
-		var v := float(i) / anillos
-		for j in lados + 1:
-			var th := -PI + TAU * j / lados
-			var a := absf(th)
-			var limite: float = lerpf(l[0], l[1], a / (PI * 0.5)) if a < PI * 0.5 else lerpf(l[1], l[2], (a - PI * 0.5) / (PI * 0.5))
-			var f := lerpf(l[3], 0.86, clampf((v - limite) / 0.05, 0.0, 1.0))
-			st.set_uv(Vector2(float(j) / lados * 2.0, v * 2.0))
-			st.add_vertex(_punto_cabeza(th, v, f) + Vector3(0, 0.004, -0.003))
-	_unir_anillos(st, anillos + 1, lados)
-	st.generate_normals()
-	_mallas[clave] = st.commit()
-	return _mallas[clave]
-
-
 func _malla(clave: String, anillos: Array, lados := 12) -> ArrayMesh:
 	if not _mallas.has(clave):
 		_mallas[clave] = _loft(anillos, lados)
@@ -377,256 +348,9 @@ func _armar() -> void:
 	_visual = Node3D.new()
 	add_child(_visual)
 	_visual.scale = Vector3.ONE * altura * 0.95
-
-	var negro := Color(0.07, 0.07, 0.08)
-	var jeans: Color = _elegir([Color(0.22, 0.28, 0.42), Color(0.15, 0.18, 0.28), Color(0.32, 0.38, 0.5)])
-	var pantalon := jeans
-	var tex_pant := "tela_jeans"
-	var zapato := negro
-	var chaqueta = null  # Color o null
-	var tex_chaq := "tela_cuero"
-	var capucha := false
-	var manga_corta := false
-	var estampado := -1
-	var pelo := "corto"
-	var mochila := _rng.randf() < 0.2
-	var cinturon := false
-	var falda = null
-	var tex_ropa := "tela_algodon"
-	var gorra = null
-	match estilo:
-		Estilo.METALERO:
-			color_ropa = negro.lightened(0.04) if _rng.randf() < 0.75 else color_ropa
-			estampado = _rng.randi() % 6
-			manga_corta = _rng.randf() < 0.6
-			pelo = "largo" if _rng.randf() < 0.7 else _elegir(["corto", "gorro"])
-			chaqueta = _elegir([null, null, Color(0.09, 0.09, 0.1), Color(0.25, 0.32, 0.48)])
-			if chaqueta != null and chaqueta.b > 0.4:
-				tex_chaq = "tela_jeans"
-			zapato = Color(0.1, 0.08, 0.06)
-			if cara < 0 and not mujer:
-				cara = _elegir([2, 2, 0, 10])
-		Estilo.PUNK:
-			chaqueta = _elegir([Color(0.08, 0.08, 0.09), Color(0.25, 0.32, 0.48)])
-			if chaqueta.b > 0.4:
-				tex_chaq = "tela_jeans"
-			estampado = _rng.randi() % 6
-			pelo = "pelado" if _rng.randf() < 0.5 else "corto"
-			pantalon = _elegir([negro, jeans, Color(0.35, 0.1, 0.1)])
-			zapato = Color(0.1, 0.08, 0.06)
-			cinturon = true
-		Estilo.EMO:
-			color_ropa = _elegir([negro, Color(0.4, 0.08, 0.14), Color(0.12, 0.12, 0.2)])
-			estampado = _elegir([-1, 3, 5, 0])
-			pantalon = negro
-			pelo = "chasquilla"
-			color_pelo = _elegir([negro, negro, Color(0.05, 0.05, 0.12)])
-			zapato = _elegir([Color(0.9, 0.9, 0.88), negro])
-			cinturon = true
-			if mujer and _rng.randf() < 0.5:
-				falda = negro
-			if cara < 0 and mujer:
-				cara = 5
-		Estilo.POLERON:
-			color_ropa = _elegir([color_ropa, Color(0.4, 0.4, 0.42), Color(0.45, 0.1, 0.12), Color(0.15, 0.3, 0.2)])
-			tex_ropa = "tela_lana"
-			capucha = true
-			pelo = _elegir(["corto", "corto", "gorro"])
-			if _rng.randf() < 0.35:
-				gorra = _elegir([Color(0.1, 0.1, 0.12), Color(0.6, 0.1, 0.1), Color(0.15, 0.25, 0.5)])
-			zapato = _elegir([Color(0.9, 0.9, 0.88), Color(0.3, 0.3, 0.32)])
-		Estilo.VECINA:
-			color_ropa = _elegir([Color(0.85, 0.55, 0.65), Color(0.55, 0.7, 0.85)])  # bata
-			tex_ropa = "tela_lana"
-			color_pelo = Color(0.42, 0.38, 0.36)
-			pelo = "moño"
-			mochila = false
-			falda = color_ropa
-			pantalon = Color(0.75, 0.62, 0.55)
-			tex_pant = "tela_algodon"
-			zapato = Color(0.35, 0.2, 0.25)
-			if cara < 0:
-				cara = CARA_VIEJA
-		Estilo.ABUELA:
-			color_ropa = Color(0.55, 0.5, 0.62)
-			tex_ropa = "tela_algodon"
-			chaqueta = Color(0.42, 0.3, 0.26)  # chaleco de lana
-			tex_chaq = "tela_lana"
-			color_pelo = Color(0.78, 0.76, 0.74)
-			pelo = "moño"
-			mochila = false
-			falda = Color(0.22, 0.2, 0.24)
-			pantalon = Color(0.6, 0.5, 0.45)
-			tex_pant = "tela_algodon"
-			zapato = Color(0.12, 0.1, 0.1)
-			color_piel = Color(0.84, 0.68, 0.58)
-			if cara < 0:
-				cara = CARA_VIEJA
-		Estilo.VENDEDOR:
-			color_ropa = Color(0.82, 0.8, 0.74)
-			chaqueta = _elegir([Color(0.3, 0.25, 0.22), Color(0.2, 0.25, 0.32)])
-			tex_chaq = "tela_lana"
-			color_pelo = Color(0.35, 0.33, 0.32)
-			pelo = "canoso"
-			pantalon = Color(0.25, 0.24, 0.22)
-			tex_pant = "tela_algodon"
-			mochila = false
-			mujer = false
-			if cara < 0:
-				cara = CARA_VIEJO
-		Estilo.CARABINERO:
-			color_ropa = Color(0.24, 0.3, 0.2)
-			tex_ropa = "tela_algodon"
-			chaqueta = Color(0.2, 0.26, 0.17)
-			tex_chaq = "tela_algodon"
-			pantalon = Color(0.2, 0.26, 0.17)
-			tex_pant = "tela_algodon"
-			gorra = Color(0.2, 0.26, 0.17)
-			cinturon = true
-			pelo = "pelado"
-			mochila = false
-			mujer = false
-			if cara < 0:
-				cara = _elegir([11, 10])
-		Estilo.NORMAL:
-			pelo = _elegir(["corto", "largo", "corto", "pelado"])
-			manga_corta = _rng.randf() < 0.4
-			estampado = _elegir([-1, -1, 4, 2])
-	if mujer and estilo not in [Estilo.VECINA, Estilo.ABUELA, Estilo.CARABINERO]:
-		if pelo in ["corto", "pelado", "gorro", "largo"]:
-			pelo = _elegir(["largo", "largo", "tomate", "bob", "chasquilla"])
-		if falda == null and estilo in [Estilo.PUNK, Estilo.NORMAL] and _rng.randf() < 0.35:
-			falda = _elegir([negro, Color(0.5, 0.08, 0.1), Color(0.18, 0.2, 0.3)])
-		if _rng.randf() < 0.3:
-			color_pelo = _elegir([Color(0.3, 0.16, 0.08), Color(0.55, 0.32, 0.15), Color(0.08, 0.06, 0.05)])
-	if especial:
-		mochila = false
-		capucha = true
-		pelo = "corto"
-		mujer = false
-		cara = CARA_CABRO
-	if cara < 0:
-		cara = _elegir(CARAS_MUJER if mujer else CARAS_HOMBRE)
-	if _rng.randf() < 0.12 and not especial and estilo in [Estilo.METALERO, Estilo.PUNK, Estilo.EMO, Estilo.NORMAL]:
-		color_pelo = _elegir([Color(0.35, 0.2, 0.1), Color(0.5, 0.05, 0.08), Color(0.12, 0.1, 0.3)])
-
-	var m_ropa := _mat(color_ropa, tex_ropa)
-	var m_piel := _mat(color_piel)
-	var m_pant := _mat(pantalon, tex_pant)
-	var m_zap := _mat(zapato, "tela_cuero")
-	var m_chaq: Material = _mat(chaqueta, tex_chaq) if chaqueta != null else m_ropa
-	var ancho_hombro := 0.17 if mujer else 0.19
-	var cadera_x := 0.02 if mujer else 0.0
-
-	# ---------------- piernas
-	_cadera = _pivote(_visual, Vector3(0, _alto_cadera, 0))
-	_mi(_cadera, _malla("pelvis%s" % mujer, [
-		[0.08, 0.15 + cadera_x * 0.5, 0.095], [0.0, 0.165 + cadera_x, 0.1],
-		[-0.07, 0.155 + cadera_x, 0.095], [-0.12, 0.07, 0.07]]), m_pant)
-	if cinturon:
-		_cil(_cadera, Vector3(0, 0.06, 0), 0.158 + cadera_x * 0.5, 0.16 + cadera_x * 0.5, 0.035, _mat(Color(0.05, 0.05, 0.05)), 12).scale = Vector3(1, 1, 0.62)
-		_caja(_cadera, Vector3(0, 0.06, 0.1), Vector3(0.05, 0.035, 0.012), _mat(Color(0.75, 0.75, 0.72)))
-	var piernas: Array[Node3D] = []
-	var rodillas: Array[Node3D] = []
-	for lado in [1.0, -1.0]:  # izquierda del personaje = +x
-		var m := _pivote(_cadera, Vector3(0.088 * lado, -0.02, 0))
-		_cil(m, Vector3(0, -0.21, 0), 0.078, 0.056, 0.42, m_pant)
-		var r := _pivote(m, Vector3(0, -0.42, 0))
-		_cil(r, Vector3(0, -0.2, 0), 0.055, 0.042, 0.4, m_pant)
-		_caja(r, Vector3(0, -0.435, 0.04), Vector3(0.095, 0.07, 0.25), m_zap)
-		if zapato.r > 0.8 or estilo == Estilo.POLERON:
-			_caja(r, Vector3(0, -0.465, 0.04), Vector3(0.1, 0.02, 0.255), _mat(Color(0.92, 0.92, 0.9)))
-		piernas.append(m)
-		rodillas.append(r)
-	_muslo_i = piernas[0]
-	_muslo_d = piernas[1]
-	_rodilla_i = rodillas[0]
-	_rodilla_d = rodillas[1]
-	if falda != null:
-		var largo := 0.5 if estilo in [Estilo.VECINA, Estilo.ABUELA] else 0.3
-		_mi(_cadera, _malla("falda%.2f" % largo, [[0.08, 0.16, 0.1], [-0.1, 0.19, 0.13], [-largo, 0.22, 0.17]]), _mat(falda, "tela_algodon" if estilo != Estilo.VECINA else "tela_lana"))
-
-	# ---------------- torso
-	_torso = _pivote(_cadera, Vector3(0, 0.05, 0))
-	var anillos_torso: Array
-	if mujer:
-		anillos_torso = [[0.52, 0.055, 0.05], [0.49, 0.13, 0.08], [0.45, 0.175, 0.1], [0.36, 0.16, 0.125, 0.01],
-			[0.27, 0.15, 0.11], [0.14, 0.13, 0.09], [0.0, 0.15, 0.095]]
-	else:
-		anillos_torso = [[0.52, 0.06, 0.05], [0.49, 0.15, 0.09], [0.45, 0.2, 0.105], [0.36, 0.185, 0.115],
-			[0.24, 0.165, 0.105], [0.12, 0.15, 0.095], [0.0, 0.155, 0.095]]
-	_mi(_torso, _malla("torso%s" % mujer, anillos_torso), m_ropa)
-	var z_pecho := 0.128 if mujer else 0.117
-	if estampado >= 0:
-		var q := _quad(_torso, Vector3(0, 0.31, z_pecho + 0.002), Vector2(0.15, 0.15), _mat_tex("estampado_%d" % estampado))
-		q.rotation.x = -0.08
-	if chaqueta != null:
-		# Chaqueta abierta: una capa un poco más grande, con la polera asomando al medio.
-		var capa: Array = []
-		for a in anillos_torso:
-			var b: Array = a.duplicate()
-			b[1] = b[1] * 1.08 + 0.004
-			b[2] = b[2] * 1.1 + 0.004
-			capa.append(b)
-		_mi(_torso, _malla("chaqueta%s" % mujer, capa), m_chaq)
-		_caja(_torso, Vector3(0, 0.25, z_pecho + 0.012), Vector3(0.11, 0.42, 0.01), m_ropa)
-		if estampado >= 0:
-			_quad(_torso, Vector3(0, 0.33, z_pecho + 0.018), Vector2(0.1, 0.1), _mat_tex("estampado_%d" % estampado))
-		if estilo == Estilo.PUNK:
-			for i in 4:
-				_caja(_torso, Vector3(-0.1 + (i % 2) * 0.03, 0.42 - i * 0.05, z_pecho + 0.02), Vector3(0.02, 0.02, 0.01), _mat(Color(0.8, 0.8, 0.78)))
-		if estilo == Estilo.CARABINERO:
-			_caja(_torso, Vector3(-0.09, 0.38, z_pecho + 0.02), Vector3(0.05, 0.06, 0.01), _mat(Color(0.75, 0.65, 0.3)))
-	if capucha:
-		_mi(_torso, _malla("capucha", [[0.6, 0.06, 0.04, -0.12], [0.55, 0.13, 0.07, -0.1], [0.48, 0.15, 0.08, -0.08]], 8), m_ropa)
-		_caja(_torso, Vector3(0, 0.16, 0.112), Vector3(0.2, 0.1, 0.02), _mat(color_ropa.darkened(0.2), "tela_lana"))
-		for lado in [-1.0, 1.0]:
-			_caja(_torso, Vector3(0.045 * lado, 0.38, 0.115), Vector3(0.01, 0.12, 0.01), _mat(Color(0.85, 0.85, 0.82)))
-	if mochila:
-		_caja(_torso, Vector3(0, 0.3, -0.16), Vector3(0.26, 0.32, 0.12), _mat(_elegir([Color(0.1, 0.1, 0.12), Color(0.2, 0.25, 0.45), Color(0.45, 0.12, 0.12)]), "tela_algodon"))
-
-	# ---------------- brazos (pivote en el hombro)
-	var m_manga: Material = m_chaq if chaqueta != null else m_ropa
-	var brazos: Array[Node3D] = []
-	var codos: Array[Node3D] = []
-	for lado in [1.0, -1.0]:
-		var b := _pivote(_torso, Vector3(ancho_hombro * lado, 0.455, 0))
-		_esfera(b, Vector3(0, -0.01, 0), 0.055, m_manga)
-		var largo_manga := 0.15 if manga_corta and chaqueta == null else 0.29
-		_cil(b, Vector3(0, -largo_manga * 0.5, 0), 0.05, 0.045, largo_manga, m_manga)
-		if largo_manga < 0.29:
-			_cil(b, Vector3(0, -0.22, 0), 0.04, 0.036, 0.14, m_piel)
-		var c := _pivote(b, Vector3(0, -0.29, 0))
-		var piel_antebrazo := manga_corta and chaqueta == null
-		_cil(c, Vector3(0, -0.125, 0), 0.04, 0.032, 0.25, m_piel if piel_antebrazo else m_manga)
-		_caja(c, Vector3(0, -0.29, 0.005), Vector3(0.05, 0.085, 0.028), m_piel)  # mano
-		_caja(c, Vector3(-0.02 * lado, -0.27, 0.02), Vector3(0.016, 0.045, 0.016), m_piel, Vector3(0.4, 0, 0))  # pulgar
-		if lado > 0.0 and _rng.randf() < 0.3:
-			_cil(c, Vector3(0, -0.22, 0), 0.036, 0.036, 0.025, _mat(Color(0.75, 0.75, 0.72)))  # reloj
-		brazos.append(b)
-		codos.append(c)
-	_brazo_i = brazos[0]
-	_brazo_d = brazos[1]
-	_codo_i = codos[0]
-	_codo_d = codos[1]
-	# Lata en la mano derecha.
-	_lata = _pivote(_codo_d, Vector3(0, -0.3, 0.035))
-	# Lata de Baltazar (la misma del cooler): azul con franja dorada.
-	_cil(_lata, Vector3.ZERO, 0.03, 0.03, 0.11, _mat(Color(0.12, 0.16, 0.42)), 8)
-	_cil(_lata, Vector3(0, 0.01, 0), 0.031, 0.031, 0.035, _mat(Color(0.9, 0.75, 0.3)), 8)
-
-	# ---------------- cuello y cabeza
-	_cuello = _pivote(_torso, Vector3(0, 0.5, 0.0))
-	_cil(_cuello, Vector3(0, 0.04, 0), 0.042, 0.05, 0.11, m_piel)
-	_cabeza = _pivote(_cuello, Vector3(0, 0.08, 0.01))
-	for e in ["normal", "cerrados", "boca"]:
-		_mats_cara.append(_mat_cara(cara, e))
-	_malla_cabeza = _mi(_cabeza, _malla_cabeza_base(), _mats_cara[0])
-	_caja(_cabeza, Vector3(0, 0.1, 0.1), Vector3(0.024, 0.04, 0.022), m_piel, Vector3(-0.3, 0, 0))  # nariz
-	for lado in [-1.0, 1.0]:
-		_caja(_cabeza, Vector3(0.076 * lado, 0.115, -0.005), Vector3(0.016, 0.05, 0.034), m_piel)  # orejas
-	_pelo(pelo, gorra)
-
+	Cuerpo.armar(self, receta)
+	Pelo.armar(self, receta)
+	Accesorios.armar(self, receta)
 	if solo_busto:
 		_muslo_i.visible = false
 		_muslo_d.visible = false
@@ -635,68 +359,13 @@ func _armar() -> void:
 		sentado = true
 
 
-func _pelo(tipo: String, gorra) -> void:
-	var m := _mat(color_pelo, "pelo")
-	match tipo:
-		"largo":
-			_mi(_cabeza, _malla_pelo("largo"), m)
-			_mi(_cabeza, _malla("melena", [[0.17, 0.07, 0.06, -0.035], [0.05, 0.088, 0.07, -0.04],
-				[-0.08, 0.095, 0.065, -0.05], [-0.17, 0.08, 0.05, -0.06]], 10), m)
-		"chasquilla":
-			_mi(_cabeza, _malla_pelo("chasquilla"), m)
-			_caja(_cabeza, Vector3(0.025, 0.17, 0.088), Vector3(0.12, 0.05, 0.02), m, Vector3(-0.2, 0, 0.3))
-			if mujer:
-				_mi(_cabeza, _malla("melena", [[0.17, 0.07, 0.06, -0.035], [0.05, 0.088, 0.07, -0.04],
-					[-0.08, 0.095, 0.065, -0.05], [-0.17, 0.08, 0.05, -0.06]], 10), m)
-		"tomate":
-			_mi(_cabeza, _malla_pelo("moño"), m)
-			var cola := _pivote(_cabeza, Vector3(0, 0.17, -0.1))
-			cola.rotation.x = 0.5
-			_cil(cola, Vector3(0, -0.1, 0), 0.03, 0.018, 0.22, m, 6)
-			_cil(_cabeza, Vector3(0, 0.17, -0.095), 0.03, 0.03, 0.025, _mat(_elegir([Color(0.8, 0.1, 0.2), Color(0.1, 0.1, 0.1)])), 6, Vector3(PI * 0.5, 0, 0))
-		"bob":
-			_mi(_cabeza, _malla_pelo("bob"), m)
-			_caja(_cabeza, Vector3(0, 0.185, 0.085), Vector3(0.14, 0.04, 0.02), m, Vector3(-0.25, 0, 0))
-		"moño":
-			_mi(_cabeza, _malla_pelo("moño"), m)
-			_esfera(_cabeza, Vector3(0, 0.2, -0.085), 0.045, m)
-			if estilo == Estilo.VECINA:
-				for i in 5:
-					_cil(_cabeza, Vector3(-0.06 + i * 0.03, 0.235, 0.01 - (i % 2) * 0.03), 0.016, 0.016, 0.06,
-						_mat(Color(0.95, 0.45, 0.6)), 6, Vector3(0, 0, PI * 0.5))
-		"gorro":
-			var lana := _mat(_elegir([Color(0.1, 0.1, 0.12), Color(0.5, 0.1, 0.12), Color(0.2, 0.3, 0.2)]), "tela_lana")
-			_mi(_cabeza, _malla_pelo("gorro"), lana)
-		_:
-			_mi(_cabeza, _malla_pelo(tipo), m)
-	if gorra != null:
-		var mg := _mat(gorra, "tela_algodon")
-		_mi(_cabeza, _malla_pelo("jockey"), mg)
-		var visera := _caja(_cabeza, Vector3(0, 0.17, 0.12), Vector3(0.15, 0.012, 0.09), mg, Vector3(0.12, 0, 0))
-		if estilo == Estilo.CARABINERO:
-			visera.position = Vector3(0, 0.175, 0.105)
-			_caja(_cabeza, Vector3(0, 0.215, 0.07), Vector3(0.05, 0.03, 0.01), _mat(Color(0.75, 0.65, 0.3)))
-
-
 func _poner_instrumento() -> void:
 	for n in _piezas_instrumento:
 		if is_instance_valid(n):
 			n.queue_free()
 	_piezas_instrumento.clear()
 	if instrumento in [Instrumento.GUITARRA, Instrumento.BAJO]:
-		_guitarra(instrumento == Instrumento.BAJO)
-
-
-func _guitarra(bajo: bool) -> void:
-	var g := _pivote(_torso, Vector3(-0.02, 0.17, 0.16))
-	_piezas_instrumento.append(g)
-	g.rotation.z = 0.5
-	var cuerpo := _mat(Color(0.55, 0.06, 0.08) if not bajo else Color(0.08, 0.08, 0.1))
-	_caja(g, Vector3(-0.08, 0, 0), Vector3(0.3, 0.34 if not bajo else 0.38, 0.06), cuerpo)
-	_caja(g, Vector3(-0.08, 0, 0.032), Vector3(0.1, 0.07, 0.005), _mat(Color(0.85, 0.85, 0.82)))
-	_caja(g, Vector3(0.35, 0, 0), Vector3(0.6 if not bajo else 0.74, 0.05, 0.035), _mat(Color(0.35, 0.22, 0.12)))
-	_caja(g, Vector3(0.69 if not bajo else 0.76, 0, 0), Vector3(0.12, 0.075, 0.035), _mat(Color(0.1, 0.1, 0.1)))
-	_piezas_instrumento.append(_caja(_torso, Vector3(0, 0.32, 0.125), Vector3(0.05, 0.48, 0.008), _mat(Color(0.05, 0.05, 0.05)), Vector3(0, 0, -0.75)))  # correa
+		_piezas_instrumento = Accesorios.instrumento(self, instrumento == Instrumento.BAJO)
 
 
 func _crear_interactuable() -> void:

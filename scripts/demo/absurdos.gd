@@ -53,6 +53,7 @@ func _llega_colado() -> void:
 	var a := Asistente.new()
 	a.estilo = Asistente.Estilo.POLERON
 	a.nombre = "Kevin"
+	a.ficha = "kevin"
 	a.mujer = false
 	a.color_ropa = Color(0.85, 0.85, 0.82)  # polerón blanco, gorro jockey
 	a.altura = 0.98
@@ -222,6 +223,7 @@ func _ambulancia(a: Node3D, donde: Vector3, k: float) -> void:
 		p.estilo = Asistente.Estilo.NORMAL
 		p.nombre = "Paramédico"
 		p.mujer = i == 1
+		p.ficha = "paramedica" if i == 1 else "paramedico"
 		p.color_ropa = Color(0.9, 0.45, 0.12)  # traje naranjo
 		p.sin_interaccion = true
 		p.mirar_jugador = false

@@ -95,6 +95,13 @@ const NOCHE := {
 	],
 }
 
+## Ficha de persona/fichas.gd de cada uno.
+const FICHA_DE := {
+	"sopaipillero": "sopaipillero", "cuidador": "cuidador", "senora_paradero": "senora_paradero",
+	"cabro_1": "cabro_esquina", "cabro_2": "cabra_esquina", "curao": "don_enrique", "nina_pelota": "nina",
+	"pokemon_1": "pokemona", "pokemon_2": "pokemon", "pokemon_3": "pokemona_punk", "evangelico": "hermano",
+}
+
 var _gente := {}
 var _veces := {}
 var _noche := false
@@ -110,6 +117,7 @@ func _ready() -> void:
 		a.position = d[2]
 		a.rotation.y = d[3]
 		a.mujer = d[4]
+		a.ficha = FICHA_DE.get(clave, "")
 		a.paciencia = 9999.0
 		if clave == "senora_paradero":
 			a.sentado = true  # en la banca del paradero, esperando la micro

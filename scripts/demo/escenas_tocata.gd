@@ -65,6 +65,7 @@ func _llega_cata() -> void:
 	var a := Asistente.new()
 	a.estilo = Asistente.Estilo.EMO
 	a.nombre = "Cata"
+	a.ficha = "cata"
 	a.mujer = true
 	a.color_ropa = Color(0.12, 0.1, 0.12)
 	a.paciencia = 9999.0
@@ -194,6 +195,7 @@ func _sacar_foto() -> Texture2D:
 	var nico := Asistente.new()
 	nico.estilo = Asistente.Estilo.POLERON
 	nico.nombre = "Nico"
+	nico.ficha = "nico"
 	nico.mujer = false
 	nico.color_ropa = Color(0.14, 0.15, 0.18)
 	nico.sin_interaccion = true
@@ -248,6 +250,7 @@ func _llega_pareja() -> void:
 	bastian = Asistente.new()
 	bastian.estilo = Asistente.Estilo.EMO
 	bastian.nombre = "Bastián"
+	bastian.ficha = "bastian"
 	bastian.mujer = false
 	bastian.paciencia = 9999.0
 	bastian.position = BASTIAN_LUGAR
@@ -255,6 +258,7 @@ func _llega_pareja() -> void:
 	fran = Asistente.new()
 	fran.estilo = Asistente.Estilo.PUNK
 	fran.nombre = "Fran"
+	fran.ficha = "fran"
 	fran.mujer = true
 	fran.paciencia = 9999.0
 	fran.position = FRAN_LUGAR

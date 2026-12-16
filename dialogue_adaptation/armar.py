@@ -33,7 +33,7 @@ VOCES = {
     "Curao": "hNqeH7Wflw48bjzFSP93",         # Loko Pepe
     "Cabro": "noaVHWy2woNTVUCZEZEI",         # Carlos
     "???": "noaVHWy2woNTVUCZEZEI",           # Carlos (el cabro fantasma)
-    "Guitarrista": "noaVHWy2woNTVUCZEZEI",   # Carlos
+    "Toño": "noaVHWy2woNTVUCZEZEI",   # Carlos
     "Público": "noaVHWy2woNTVUCZEZEI",       # Carlos (mujeres del público: Catalina cálida)
     "Abuela": "aYQAm4rWuigkeuRA5i92",        # Grandma Aurora (multilingual_v2, sin etiquetas)
     "Señora Carmen": "rydssQ600JSAmdsCmuQu", # Katty
