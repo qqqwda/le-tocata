@@ -1214,12 +1214,62 @@ func _process(delta: float) -> void:
 	super(delta)
 	if fase in [Fase.PRUEBA, Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2]:
 		_proceso_charcos(delta)
-	# La lluvia se oye menos adentro de la casa.
+	# La lluvia se oye menos adentro de la casa, y ahogada (sin agudos), como a través del techo.
+	var p := jugador.global_position
+	var adentro_casa := p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0 and p.y > 0.3
 	if lluvia.sonando and fase != Fase.RECUERDO:
-		var p := jugador.global_position
-		var adentro_casa := p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0 and p.y > 0.3
 		var objetivo := -11.0 if adentro_casa else -2.0
 		lluvia.volumen_db = lerpf(lluvia.volumen_db, objetivo, minf(1.0, delta * 2.0))
+	_ahogar_lluvia(adentro_casa and fase != Fase.RECUERDO, delta)
+	_musica_por_pieza(p, delta)
+
+
+## La banda en el living suena a pieza chica: el tope de volumen cercano (max_db del reproductor
+## 3D, que no toca el ruido ni el volumen del ampli) baja según dónde está Nico. Fuera del living
+## la música llega a través de muros y del piso. Así las voces quedan sobre la música como en la
+## Noche 1 (6 a 11 dB; tools/medir_voces_n2.gd). "normal" es el tope de siempre (sintetizador.gd).
+const MUSICA_TOPE_DB := {"living": -1.0, "abajo": 0.0, "arriba": -1.0, "afuera": -2.0, "normal": 4.0}
+
+
+func _musica_por_pieza(p: Vector3, delta: float) -> void:
+	var r := banda._reproductor as AudioStreamPlayer3D if banda else null
+	if r == null:
+		return
+	var pieza := "afuera"
+	if banda.position.distance_to(_centro_escenario()) > 2.0 or fase == Fase.RECUERDO:
+		pieza = "normal"                      # la radio del Tata o el recuerdo: como siempre
+	elif p.y > 2.8:
+		pieza = "arriba"
+	elif p.x > -3.9 and p.x < 1.0 and p.z > -10.0 and p.z < -5.1:
+		pieza = "living"
+	elif p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0:
+		pieza = "abajo"                       # pasillo y cocina
+	r.max_db = lerpf(r.max_db, MUSICA_TOPE_DB[pieza], minf(1.0, delta * 2.0))
+
+
+## Pasabajos del bus "Lluvia" (sale a Ambiente): se cierra adentro de la casa y se abre afuera.
+var _pasabajos_lluvia: AudioEffectLowPassFilter
+const LLUVIA_CORTE_AFUERA := 16000.0
+const LLUVIA_CORTE_ADENTRO := 700.0
+
+
+func _ahogar_lluvia(adentro_casa: bool, delta: float) -> void:
+	if _pasabajos_lluvia == null:
+		var i := AudioServer.get_bus_index("Lluvia")
+		if i < 0:
+			AudioServer.add_bus()
+			i = AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, "Lluvia")
+			AudioServer.set_bus_send(i, "Ambiente" if AudioServer.get_bus_index("Ambiente") >= 0 else "Master")
+			AudioServer.add_bus_effect(i, AudioEffectLowPassFilter.new())
+		_pasabajos_lluvia = AudioServer.get_bus_effect(i, 0) as AudioEffectLowPassFilter
+		_pasabajos_lluvia.cutoff_hz = LLUVIA_CORTE_AFUERA
+		if lluvia._reproductor:
+			lluvia._reproductor.bus = "Lluvia"
+	# El corte se mueve en escala logarítmica (de oído), en ~1 s al cruzar la puerta.
+	var objetivo := log(LLUVIA_CORTE_ADENTRO if adentro_casa else LLUVIA_CORTE_AFUERA)
+	var actual := log(_pasabajos_lluvia.cutoff_hz)
+	_pasabajos_lluvia.cutoff_hz = exp(lerpf(actual, objetivo, minf(1.0, delta * 3.0)))
 
 
 func _actualizar_hud() -> void:
