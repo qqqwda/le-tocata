@@ -2,8 +2,10 @@ extends Node3D
 ## Lluvia visible sobre el patio (el recuerdo de 2001). Partículas en GPU: líneas finas que caen
 ## y salpicaduras en el suelo. Barata: dos GPUParticles3D.
 
-@export var centro := Vector3(-0.5, 0, 6.0)
-@export var extension := Vector3(9.0, 0.5, 11.0)
+## Solo sobre el patio: la casa (techada) llega hasta z = 0 y las gotas caen un poco hacia +z,
+## así que la caja empieza en z = 0,6.
+@export var centro := Vector3(-0.5, 0, 8.8)
+@export var extension := Vector3(9.0, 0.5, 8.2)
 
 
 func _ready() -> void:
