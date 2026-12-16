@@ -66,9 +66,9 @@ func _correr() -> void:
 	quit()
 
 
-## Por vista: ms por cuadro (reloj), y el desglose promedio de la GPU, el render en la CPU y los
-## scripts (_process) y la física, para saber qué pesa. Si hay otro Godot usando la GPU, el reloj
-## y la GPU salen inflados: compara siempre contra una medición de la Noche 1 hecha al lado.
+## Por vista: ms por cuadro (reloj), y el promedio de la GPU, el render en la CPU, el paso de
+## proceso (Performance.TIME_PROCESS: todo el cuadro salvo la física) y la física. Si hay otro
+## Godot usando la máquina, todo sale inflado: compara siempre contra noche=1 medido al lado.
 func _medir(cam: Camera3D, vistas: Dictionary) -> void:
 	var vp := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
@@ -77,21 +77,21 @@ func _medir(cam: Camera3D, vistas: Dictionary) -> void:
 		await create_timer(3.0).timeout
 		var gpu := 0.0
 		var cpu := 0.0
-		var scripts := 0.0
+		var proceso := 0.0
 		var fisica := 0.0
 		var t0 := Time.get_ticks_usec()
 		for i in 60:
 			await process_frame
 			gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 			cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp)
-			scripts += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+			proceso += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 			fisica += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 		var ms := (Time.get_ticks_usec() - t0) / 60000.0
-		print("RENDIMIENTO %s: %.1f ms/cuadro (%.0f fps), %d draw calls, %d objetos | gpu %.1f, render cpu %.1f, scripts %.1f, física %.1f ms" % [
+		print("RENDIMIENTO %s: %.1f ms/cuadro (%.0f fps), %d draw calls, %d objetos | gpu %.1f, render cpu %.1f, proceso %.1f, física %.1f ms" % [
 			v, ms, 1000.0 / ms,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
-			gpu / 60.0, cpu / 60.0, scripts / 60.0, fisica / 60.0])
+			gpu / 60.0, cpu / 60.0, proceso / 60.0, fisica / 60.0])
 
 
 ## La tocata con su director, como la abren tocata.bat y noche2.bat tocata, con la gente puesta.
