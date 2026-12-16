@@ -6,10 +6,8 @@ mentón (1). Codificación para shaders/psx_persona.gdshader:
   alfa 1.0       -> piel: rgb es un multiplicador gris (~0.62) del color de piel.
   alfa 0.25-1.0  -> mezcla de pelo (0.25) a piel (1.0): cejas, barba, chasquilla.
   alfa 0         -> color crudo: blanco de los ojos, iris, dientes, lentes.
-Rostros (256x128, "rostro_NN_expr"): las mismas caras para la cabeza esculpida en Blender
-(tools/personas_blender.py), con los rasgos movidos a donde están en la escultura (ojos en v=0.485,
-nariz en 0.695, boca en 0.80) y multiplicadas por el sombreado horneado (normales + oclusión de
-texturas/fuentes/personas/). Misma codificación.
+Estas son las cabezas de cajas (cuerpo.gd: la vecina de la ventana y Asistente.usar_modelo=false).
+Las caras de la cabeza esculpida en Blender (rostro_*) las pinta tools/rostros.py.
 Se corre solo o desde texturas.py. Es determinista.
 """
 import os
@@ -22,7 +20,6 @@ W, H = 128, 64
 CX = 64.0      # centro de la cara en x
 MEDIO = 27.0   # media cara en píxeles (~75 grados)
 GRIS = 0.62
-GRIS_ROSTRO = 0.81  # ver cabeza()
 
 # Identidades: (nombre, rasgos)
 IDENTIDADES = [
@@ -54,37 +51,6 @@ def _malla(w=W, h=H):
     return fx, fy
 
 
-# Rostros para la cabeza de Blender: v de la escultura -> v donde el pintor de caras pone cada rasgo.
-RW, RH = 256, 128
-ANCLAS_ESCULTURA = [0.0, 0.41, 0.485, 0.695, 0.80, 0.93, 1.0]
-ANCLAS_PINTOR = [0.0, 0.395, 0.47, 0.625, 0.725, 0.92, 1.0]
-FUENTES_PERSONAS = os.path.join(RAIZ, "texturas", "fuentes", "personas")
-
-
-def _sombreado_rostro():
-    """Luz de frente y desde arriba sobre las normales de la escultura, por la oclusión."""
-    nor = np.asarray(Image.open(os.path.join(FUENTES_PERSONAS, "cabeza_normal.png")).convert("RGB"), float) / 255.0
-    ao = np.asarray(Image.open(os.path.join(FUENTES_PERSONAS, "cabeza_ao.png")).convert("L"), float) / 255.0
-    n = nor * 2.0 - 1.0  # espacio de objeto de Blender: x derecha, y atrás, z arriba
-    n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
-    luz = np.array([0.25, -0.8, 0.55])
-    luz /= np.linalg.norm(luz)
-    lam = np.clip((n * luz).sum(axis=2), 0.0, 1.0)
-    s = (0.55 + 0.5 * lam) * (0.35 + 0.65 * ao ** 2)
-    # El frente de la cara queda en 1 (mismo tono que el cuello y las manos) y el contraste se
-    # aplana: la luz del juego hace el resto. Antes la cara quedaba al 60-78 % de la piel.
-    fx, fy = _malla(s.shape[1], s.shape[0])
-    frente = (np.abs(fx) < 0.6) & (fy > 0.45) & (fy < 0.75)
-    s = s / s[frente].mean()
-    return np.clip(1.0 + (s - 1.0) * 0.6, 0.72, 1.12)
-
-
-def lamina_rostro():
-    fx, fy = _malla(RW, RH)
-    fy = np.interp(fy, ANCLAS_ESCULTURA, ANCLAS_PINTOR)
-    return dict(w=RW, h=RH, fx=fx, fy=fy, sombra=_sombreado_rostro(), prefijo="rostro")
-
-
 def _elipse(fx, fy, cx, cy, rx, ry):
     return ((fx - cx) / rx) ** 2 + ((fy - cy) / ry) ** 2
 
@@ -94,20 +60,12 @@ def _suave(d, borde=1.0):
     return np.clip(1.0 - (d - 1.0) / borde, 0.0, 1.0)
 
 
-def cabeza(idx, nombre, r, expr, lamina=None):
-    if lamina is None:
-        fx, fy = _malla()
-        W_, H_ = W, H
-    else:
-        fx, fy, W_, H_ = lamina["fx"], lamina["fy"], lamina["w"], lamina["h"]
-    # Gris de la piel: psx_persona lee la textura como sRGB (la pasa a lineal) y la multiplica
-    # por 1.6. Con 0.62 la cara quedaba al 55 % del color de piel y el cuello al 100 %; 0.81
-    # da 1.0 (las cabezas viejas se quedan como estaban).
-    gris = GRIS if lamina is None else GRIS_ROSTRO
-    rgb = np.full((H_, W_, 3), gris)
-    a = np.ones((H_, W_))
+def cabeza(idx, nombre, r, expr):
+    fx, fy = _malla()
+    rgb = np.full((H, W, 3), GRIS)
+    a = np.ones((H, W))
     rng = np.random.default_rng(900 + idx)
-    n = ruido(W_, H_, 16 * W_ // W, 2, 910 + idx)
+    n = ruido(W, H, 16, 2, 910 + idx)
     viejo = r.get("viejo", False)
     mujer = r.get("mujer", False)
     nino = r.get("nino", False)
@@ -120,10 +78,8 @@ def cabeza(idx, nombre, r, expr, lamina=None):
     mult(np.ones_like(fx), 1.0)
     rgb *= (0.98 + n * 0.04)[..., None]
     # Lados y nuca un poco más oscuros (la luz real hace el resto).
-    horneado = lamina is not None  # la escultura ya trae lados, mandíbula y mentón
     lado = np.clip((np.abs(fx) - 0.7) / 0.8, 0, 1)
-    if not horneado:
-        mult(lado, 0.9)
+    mult(lado, 0.9)
     # Frente iluminada y cuencas de los ojos.
     ojo_y = 0.47 if not nino else 0.5
     for s in (-1, 1):
@@ -147,9 +103,9 @@ def cabeza(idx, nombre, r, expr, lamina=None):
         surco &= (fy > 0.63) & (fy < 0.74)
         mult(surco.astype(float), 0.88 if not viejo else 0.75)
     mandibula = np.clip((np.abs(fx) - 0.55) / 0.3, 0, 1) * np.clip((fy - 0.62) / 0.2, 0, 1)
-    mult(mandibula, 0.82 if not horneado else 0.94)
+    mult(mandibula, 0.82)
     bajo_menton = np.clip((fy - 0.9) / 0.08, 0, 1)
-    mult(bajo_menton, 0.72 if not horneado else 0.9)
+    mult(bajo_menton, 0.72)
 
     # Boca.
     boca_y = 0.725 if not nino else 0.71
@@ -185,13 +141,12 @@ def cabeza(idx, nombre, r, expr, lamina=None):
             mult(parpado.astype(float), 0.42)
         else:
             blanco = _elipse(fx, fy, cx, ojo_y, ojo_w * 0.5, ojo_h) < 1.0
-            rgb[blanco] = (0.82, 0.79, 0.74) if lamina is None else (0.66, 0.62, 0.58)
+            rgb[blanco] = (0.82, 0.79, 0.74)
             a[blanco] = 0.0
-            ancho_iris = 0.07 if lamina is None else 0.085
-            iris = (np.abs(fx - cx - 0.01 * s) < ancho_iris) & (np.abs(fy - ojo_y) < ojo_h * 1.1) & blanco
+            iris = (np.abs(fx - cx - 0.01 * s) < 0.07) & (np.abs(fy - ojo_y) < ojo_h * 1.1) & blanco
             col_iris = rng.choice([(0.2, 0.12, 0.07), (0.12, 0.08, 0.05), (0.25, 0.2, 0.12)])
             rgb[iris] = col_iris
-            pupila = iris & (np.abs(fx - cx - 0.01 * s) < (0.035 if lamina is None else 0.045))
+            pupila = iris & (np.abs(fx - cx - 0.01 * s) < 0.035)
             rgb[pupila] = (0.04, 0.03, 0.03)
             sobre = (np.abs(fx - cx) < ojo_w * 0.6) & (np.abs(fy - (ojo_y - ojo_h - 0.012)) < 0.011)
             mult(sobre.astype(float), 0.4 if not (mujer or r.get("delineado")) else 0.22)
@@ -214,7 +169,7 @@ def cabeza(idx, nombre, r, expr, lamina=None):
                 y -= 0.006
             m = (np.abs(fx - x) < 0.025) & (np.abs(fy - y) < grosor)
             a[m] = 0.25
-            rgb[m] = gris * 0.85
+            rgb[m] = GRIS * 0.85
 
     # Barba, bigote.
     barba = r.get("barba")
@@ -226,15 +181,15 @@ def cabeza(idx, nombre, r, expr, lamina=None):
         dentro &= ~((np.abs(fx) < 0.22) & (np.abs(fy - boca_y) < 0.03))
         dentro &= a > 0.5
         if barba == "dias":
-            pts = dentro & (rng.random((H_, W_)) < 0.5)
+            pts = dentro & (rng.random((H, W)) < 0.5)
             a[pts] = np.clip(0.84 - dist[pts] * 0.8, 0.74, 0.84)
         else:
             a[dentro] = np.clip(0.55 - dist[dentro] * 6.0, 0.25, 0.55) + rng.random(dentro.sum()) * 0.06
-            rgb[dentro] = gris * (0.85 + n[dentro][..., None] * 0.2)
+            rgb[dentro] = GRIS * (0.85 + n[dentro][..., None] * 0.2)
     if r.get("bigote") or barba == "completa":
         bg = (np.abs(fx) < 0.24) & (fy > nariz_b + 0.035) & (fy < boca_y - 0.02)
         a[bg] = 0.25
-        rgb[bg] = gris * 0.8
+        rgb[bg] = GRIS * 0.8
     if r.get("pecas"):
         for _ in range(18):
             x = rng.uniform(-0.55, 0.55)
@@ -268,14 +223,9 @@ def cabeza(idx, nombre, r, expr, lamina=None):
         rgb[puente_l] = (0.08, 0.07, 0.07)
         a[puente_l] = 0.0
 
-    if lamina is not None:
-        # Sombreado horneado: fuerte en la piel, suave en lo pintado crudo (ojos, dientes).
-        sm = lamina["sombra"][..., None]
-        crudo = (a < 0.12)[..., None]
-        rgb = rgb * np.where(crudo, 0.75 + 0.25 * sm, sm)
     rgb = cuantizar(np.clip(rgb, 0, 1))
     im = Image.fromarray(np.dstack([(rgb * 255).astype(np.uint8), (np.clip(a, 0, 1) * 255).astype(np.uint8)]), "RGBA")
-    nombre_png = "%s_%02d_%s" % (lamina["prefijo"] if lamina else "cabeza", idx, expr)
+    nombre_png = "cabeza_%02d_%s" % (idx, expr)
     im.save(os.path.join(SALIDA, nombre_png + ".png"))
     escribir_import(nombre_png, borde_alfa=False)
 
@@ -285,12 +235,10 @@ def cabezas():
         for e in EXPRESIONES:
             cabeza(idx, nombre, r, e)
     print("ok cabezas", len(IDENTIDADES), "x", len(EXPRESIONES))
-    if os.path.exists(os.path.join(FUENTES_PERSONAS, "cabeza_normal.png")):
-        lam = lamina_rostro()
-        for idx, (nombre, r) in enumerate(IDENTIDADES):
-            for e in EXPRESIONES:
-                cabeza(idx, nombre, r, e, lam)
-        print("ok rostros", len(IDENTIDADES), "x", len(EXPRESIONES))
+    # Las caras de la cabeza esculpida (necesitan el horneado de tools/personas_blender.py).
+    if os.path.exists(os.path.join(RAIZ, "texturas", "fuentes", "personas", "cabeza_normal.png")):
+        import rostros
+        rostros.todos()
 
 
 # ------------------------------------------------------------------ telas

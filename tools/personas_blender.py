@@ -6,6 +6,7 @@ tools/texturas_personas.py:
   texturas/fuentes/personas/<cuerpo>_sombra.png   oclusión del cuerpo (en la UV del cuerpo)
   texturas/fuentes/personas/cabeza_ao.png         oclusión de la cabeza esculpida (UV de la cabeza)
   texturas/fuentes/personas/cabeza_normal.png     normales de la cabeza esculpida (espacio objeto)
+  (y cabeza_ao_mujer.png, cabeza_normal_mujer.png para la escultura de mujer)
 
 Uso, sin abrir Blender:
     blender -b -P tools/personas_blender.py -- [solo=hombre] [sin_horneado]
@@ -181,7 +182,17 @@ def _campana(x, c, w):
     return math.exp(-((x - c) / w) ** 2)
 
 
-def punto_cabeza(th, v, detalle=True):
+# Rasgos esculpidos: hombre y mujer (arco de cejas y mentón más suaves, nariz más fina, labios
+# y pómulos más llenos). La forma base es la misma, así el pelo de pelo.gd calza en las dos.
+RASGOS = {
+    False: dict(ceja=0.009, cuenca=0.010, nariz=0.020, nariz_ancho=0.065, aletas=0.005, pomulo=0.006,
+                labio_sup=0.005, labio_inf=0.004, menton=0.007),
+    True: dict(ceja=0.004, cuenca=0.009, nariz=0.015, nariz_ancho=0.052, aletas=0.0035, pomulo=0.0075,
+               labio_sup=0.0065, labio_inf=0.006, menton=0.0045),
+}
+
+
+def punto_cabeza(th, v, detalle=True, mujer=False):
     """th: ángulo (0 = al frente, -Y; positivo hacia +X); v: 0 coronilla .. 1 mentón.
     Misma forma base que asistente.gd (_punto_cabeza) más los rasgos esculpidos."""
     r = PERFIL_R[-1]
@@ -204,20 +215,21 @@ def punto_cabeza(th, v, detalle=True):
     f = frente ** 3
     ax = abs(s)
     g = _campana
+    R = RASGOS[bool(mujer)]
     d = 0.0
-    d += 0.009 * g(v, 0.41, 0.05) * g(ax, 0.3, 0.25) * f               # arco de las cejas
-    d -= 0.010 * g(v, 0.485, 0.035) * g(ax, 0.43, 0.12) * f            # cuencas de los ojos
+    d += R["ceja"] * g(v, 0.41, 0.05) * g(ax, 0.3, 0.25) * f           # arco de las cejas
+    d -= R["cuenca"] * g(v, 0.485, 0.035) * g(ax, 0.43, 0.12) * f      # cuencas de los ojos
     d += 0.004 * g(v, 0.49, 0.02) * g(ax, 0.43, 0.07) * f              # globo del ojo
     if v > 0.45:
-        d += 0.020 * g(v, 0.63, 0.085) * g(ax, 0.0, 0.065) * f         # nariz
-    d += 0.005 * g(v, 0.695, 0.02) * g(ax, 0.0, 0.11) * f              # aletas
-    d += 0.006 * g(v, 0.59, 0.05) * g(ax, 0.58, 0.10) * f              # pómulos
+        d += R["nariz"] * g(v, 0.63, 0.085) * g(ax, 0.0, R["nariz_ancho"]) * f  # nariz
+    d += R["aletas"] * g(v, 0.695, 0.02) * g(ax, 0.0, 0.11) * f        # aletas
+    d += R["pomulo"] * g(v, 0.59, 0.05) * g(ax, 0.58, 0.10) * f        # pómulos
     d -= 0.005 * g(v, 0.70, 0.10) * g(ax, 0.72, 0.12) * f              # mejilla bajo el pómulo
-    d += 0.005 * g(v, 0.775, 0.018) * g(ax, 0.0, 0.16) * f             # labio superior
-    d += 0.004 * g(v, 0.825, 0.018) * g(ax, 0.0, 0.14) * f             # labio inferior
+    d += R["labio_sup"] * g(v, 0.775, 0.018) * g(ax, 0.0, 0.16) * f    # labio superior
+    d += R["labio_inf"] * g(v, 0.825, 0.018) * g(ax, 0.0, 0.14) * f    # labio inferior
     d -= 0.004 * g(v, 0.80, 0.008) * g(ax, 0.0, 0.18) * f              # línea de la boca
     d -= 0.004 * g(v, 0.865, 0.02) * g(ax, 0.0, 0.12) * f              # bajo el labio
-    d += 0.007 * g(v, 0.93, 0.04) * g(ax, 0.0, 0.18) * f               # mentón
+    d += R["menton"] * g(v, 0.93, 0.04) * g(ax, 0.0, 0.18) * f         # mentón
     y -= d
     # Orejas: un bulto a cada lado.
     x += math.copysign(0.014 * g(v, 0.52, 0.07) * g(c, 0.05, 0.13), s)
@@ -233,7 +245,7 @@ def angulos_cabeza(lados):
     return out
 
 
-def malla_cabeza(nombre, lados, anillos, detalle=True):
+def malla_cabeza(nombre, lados, anillos, detalle=True, mujer=False):
     """Anillos de la coronilla al mentón. UV: u da la vuelta (0.5 al frente), v baja (0 arriba)."""
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new()
@@ -244,7 +256,7 @@ def malla_cabeza(nombre, lados, anillos, detalle=True):
         fila = []
         for j in range(lados + 1):
             th = ths[j] if j < lados else math.pi
-            fila.append(bm.verts.new(punto_cabeza(th, v, detalle)))
+            fila.append(bm.verts.new(punto_cabeza(th, v, detalle, mujer)))
         filas.append(fila)
     for i in range(anillos):
         for j in range(lados):
@@ -661,14 +673,14 @@ def suavizar(im, pasos):
     im.pixels = px
 
 
-def hornear_cabeza(alta, baja):
+def hornear_cabeza(alta, baja, sufijo=""):
     if not preparar_cycles():
         return
     mat = bpy.data.materials.new("cabeza_horneado")
     mat.use_nodes = True
     baja.data.materials.clear()
     baja.data.materials.append(mat)
-    for tipo, archivo in (("AO", "cabeza_ao"), ("NORMAL", "cabeza_normal")):
+    for tipo, archivo in (("AO", "cabeza_ao" + sufijo), ("NORMAL", "cabeza_normal" + sufijo)):
         im = imagen(archivo, (256, 128))
         nodo_imagen(baja, im)
         bpy.ops.object.select_all(action="DESELECT")
@@ -705,7 +717,7 @@ def persona(nombre, mujer, x=0.0):
     cuerpo, nodos = malla_cuerpo(nombre + "_cuerpo", mujer)
     uv_cuerpo(cuerpo)
     hs = huesos(nodos)
-    cabeza = malla_cabeza(nombre + "_cabeza", 20, 16)
+    cabeza = malla_cabeza(nombre + "_cabeza", 20, 16, mujer=mujer)
     cabeza.location = hs["cabeza"][0]
     activar(cabeza)
     bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
@@ -747,13 +759,13 @@ def main():
             exportar(esq, nombre + ".glb")
         esq.location.x = x
         hechos.append(esq)
-    if HORNEAR and not SOLO or SOLO == "hombre":
-        if HORNEAR:
-            alta = malla_cabeza("cabeza_alta", 160, 120)
-            baja = malla_cabeza("cabeza_baja", 20, 16)
+    if HORNEAR:
+        for mujer, sufijo in ((False, ""), (True, "_mujer")):
+            alta = malla_cabeza("cabeza_alta", 160, 120, mujer=mujer)
+            baja = malla_cabeza("cabeza_baja", 20, 16, mujer=mujer)
             # Lejos de los cuerpos, que si no le tapan la luz (quedaba entre los pies).
             alta.location.x = baja.location.x = 50.0
-            hornear_cabeza(alta, baja)
+            hornear_cabeza(alta, baja, sufijo)
             bpy.data.objects.remove(alta, do_unlink=True)
             bpy.data.objects.remove(baja, do_unlink=True)
     return hechos
