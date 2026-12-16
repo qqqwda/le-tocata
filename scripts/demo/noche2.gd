@@ -131,6 +131,7 @@ func _ready() -> void:
 # ================================================================ arranque
 
 func _empezar() -> void:
+	_cargar_claves()  # antes de preparar la casa: la caja del Pato depende del cuaderno
 	_preparar_noche2()
 	match str(_retomar.get("punto", "")):
 		"n2_noche":
@@ -737,9 +738,13 @@ func _on_caja_cables() -> void:
 		await _linea("", "En la caja de cables está el alargador naranjo. El viejo. El que ibas a botar.")
 		await _linea("", "Está enrollado en ocho, con la cinta amarrada en la punta. Así lo enrollaba el Pato.")
 		await _linea("Nico", "...Lo habrá guardado la abuela.")
+	elif not enchufado:
+		# Fue a buscar otro (_on_zapatilla): no hay ninguno que llegue al living.
+		await _linea("", "Alargadores enredados. Todos cortos, de los de la plancha. Ninguno llega de la cocina al living.")
+		await _linea("Nico", "Va a tener que ser el naranjo. Con cinta y todo.")
 	else:
-		await _linea("", "Alargadores enredados. El naranjo no está: está en el escenario, donde lo dejaste.")
-		await _linea("", "Lo revisas. La punta del enchufe está negra, quemada. Anoche no se cortó nunca de verdad.")
+		await _linea("", "Alargadores enredados. El naranjo no está: está tendido hasta el living.")
+		await _linea("", "Te acuerdas de la punta del enchufe: negra, quemada. Anoche no se cortó nunca de verdad.")
 	_terminar_dialogo()
 
 
@@ -828,7 +833,12 @@ func _on_don_lucho() -> void:
 			await _linea("Don Lucho", "De la cocina. Ya. Esa parte está buena. Esa la hice... esa está buena.", don_lucho)
 		else:
 			await _linea("Don Lucho", "Por nada, mijo. Por preguntar. Uno se pone viejo y pregunta.", don_lucho)
-		plata -= 7000
+		if plata >= 7000:
+			plata -= 7000
+		else:
+			# De la Noche 1 puede venir con menos plata: no queda debiendo en negativo.
+			await _linea("Don Lucho", "¿No te alcanza? Ya, llévatelas. Me pagai después de la tocata.", don_lucho)
+			plata = 0
 		chelas_compradas = true
 		await _linea("Don Lucho", "Te las dejo en la vereda. Y Nico... si salta el automático, no lo fuerces. Me llamas.", don_lucho)
 		_cargable("pack", Vector3(3.3, 0, -18.3), 0.2)
@@ -1781,6 +1791,10 @@ func _cable_colgado(a: Vector3, b: Vector3) -> Node3D:
 	return n
 
 
+## Si en la confesión Nico le preguntó por el cable del poste (ni lo encaró ni lo perdonó).
+var lucho_cable := false
+
+
 func _confesion() -> void:
 	_empezar_dialogo(_lucho_n2)
 	await _linea("Don Lucho", "El dos mil, tu abuelo ya no estaba. Tú me pediste la luz pal patio. Pa las tocatas.", _lucho_n2)
@@ -1797,6 +1811,7 @@ func _confesion() -> void:
 			await _linea("Nico", "Era lo que se hacía. Yo se lo pedí.")
 			await _linea("Don Lucho", "No me la hagas fácil, Nico. No me la merezco.", _lucho_n2)
 		_:
+			lucho_cable = true
 			await _linea("Nico", "Usted dijo que ese cable no lo puso usted. ¿Quién lo puso?")
 			await _linea("Don Lucho", "Esa noche no había luz en ninguna casa, mijo. Alguien se colgó del poste pa que siguieran tocando.", _lucho_n2)
 			await _linea("Don Lucho", "Pregúntale a tus amigos. A los que estaban esa noche. Yo estaba cerrando.", _lucho_n2)
@@ -1879,7 +1894,7 @@ func _final() -> void:
 	var lineas := PackedStringArray(["LE TOCATA", "", "Noche 2 de 5", "",
 		"Entradas: $%s   ·   Chelas: $%s" % [_miles(recaudado_entradas), _miles(recaudado_chelas)],
 		"Charcos secados: %d" % charcos_secados,
-		"Don Lucho: %s" % ("encarado" if lucho_encarado else "perdonado"),
+		"Don Lucho: %s" % ("encarado" if lucho_encarado else ("le preguntaste por el cable" if lucho_cable else "perdonado")),
 		"La carta del Pato: %s" % ("contigo" if vale_carta else "con la Vale"),
 		"En la pizarra: \"%s\"" % escrito,
 		"", "CONTINUARÁ"])
@@ -1935,7 +1950,7 @@ func _perder() -> void:
 # ================================================================ partidas
 
 func _claves_partida() -> Array:
-	return super() + ["cajas_movidas", "vio_fotolog", "hablo_cata_tel", "kevin_pagado", "lucho_encarado",
+	return super() + ["cajas_movidas", "vio_fotolog", "hablo_cata_tel", "kevin_pagado", "lucho_encarado", "lucho_cable",
 		"pizarra_2", "vale_carta", "fena_demo", "charcos_secados"]
 
 

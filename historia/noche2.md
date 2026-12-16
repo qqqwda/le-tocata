@@ -72,5 +72,5 @@ Por eso la abuela le dice "el Lucho" al calefón (él lo instaló). Ver `histori
 
 ## Flags nuevos (se guardan para la Noche 3)
 
-`lucho_encarado`, `pizarra_2` (0 culpa propia, 1 Don Lucho, 2 repartida), `vale_carta`,
+`lucho_encarado`, `lucho_cable` (le preguntó por el cable del poste), `pizarra_2` (0 culpa propia, 1 Don Lucho, 2 repartida), `vale_carta`,
 `fena_demo`, `charcos_secados`.
