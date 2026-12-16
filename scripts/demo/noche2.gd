@@ -1243,7 +1243,7 @@ func _process(delta: float) -> void:
 ## 3D, que no toca el ruido ni el volumen del ampli) baja según dónde está Nico. Fuera del living
 ## la música llega a través de muros y del piso. Así las voces quedan sobre la música como en la
 ## Noche 1 (6 a 11 dB; tools/medir_voces_n2.gd). "normal" es el tope de siempre (sintetizador.gd).
-const MUSICA_TOPE_DB := {"living": -1.0, "abajo": 0.0, "arriba": -1.0, "afuera": -2.0, "normal": 4.0}
+const MUSICA_TOPE_DB := {"living": -1.0, "cocina": 1.5, "abajo": 0.0, "arriba": -1.0, "afuera": -2.0, "normal": 4.0}
 
 
 func _musica_por_pieza(p: Vector3, delta: float) -> void:
@@ -1257,8 +1257,10 @@ func _musica_por_pieza(p: Vector3, delta: float) -> void:
 		pieza = "arriba"
 	elif p.x > -3.9 and p.x < 1.0 and p.z > -10.0 and p.z < -5.1:
 		pieza = "living"
+	elif p.x > 0.2 and p.x < 3.8 and p.z > -4.0 and p.z < 0.0:
+		pieza = "cocina"                      # lejos de la banda: con el tope del pasillo, la voz quedaba +12 dB
 	elif p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0:
-		pieza = "abajo"                       # pasillo y cocina
+		pieza = "abajo"                        # el pasillo
 	r.max_db = lerpf(r.max_db, MUSICA_TOPE_DB[pieza], minf(1.0, delta * 2.0))
 
 
@@ -1310,7 +1312,7 @@ func _nivel_grito() -> float:
 	elif p.x > -3.9 and p.x < 1.0 and p.z > -10.0 and p.z < -5.1:
 		lugar = 1.0                            # living
 	elif p.x > -3.9 and p.x < 3.9 and p.z > -5.1 and p.z < 0.0:
-		lugar = 0.65                           # pasillo y cocina
+		lugar = 0.65                            # el pasillo
 	var vol := 1.0 if banda.volumen_db > -7.0 else 0.6
 	return lugar * vol
 
