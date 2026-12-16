@@ -1019,12 +1019,12 @@ func _on_zapatilla() -> void:
 	enchufado = true
 	zapatilla.activo = false
 	_aplicar_luces(true, true)
-	# Los Picaflores suben a probar; entraron estilando y dejaron el primer charco.
-	var esc: Array = mudanza.BANDA_LIVING
+	# Los Picaflores suben a probar (por el borde de la tarima); entraron estilando y dejaron el
+	# primer charco.
 	var instr := [Asistente.Instrumento.BATERIA, Asistente.Instrumento.GUITARRA]
 	for k in picaflores.size():
 		var b: Node3D = picaflores[k]
-		b.ir_a([esc[k][0]])
+		b.ir_a(mudanza.ruta_tarima(k, true))
 		b.llego.connect(_subir_picaflor.bind(b, k, instr[k]), CONNECT_ONE_SHOT)
 	await _esperar(1.5)
 	_nuevo_charco(true)
@@ -1440,7 +1440,7 @@ func _fin_set_1() -> void:
 		b.sentado = false
 		b.tocando = false
 		b.pose = 3
-		b.ir_a([ESPERA_PICAFLORES[k]])
+		b.ir_a(mudanza.ruta_tarima(k, false) + [ESPERA_PICAFLORES[k]])
 	# Llega la Vale.
 	_vale2 = Asistente.new()
 	_vale2.estilo = Asistente.Estilo.EMO
