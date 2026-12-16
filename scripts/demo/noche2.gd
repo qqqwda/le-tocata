@@ -18,6 +18,7 @@ extends "res://scripts/demo/juego.gd"
 const Mudanza := preload("res://scripts/demo/mudanza.gd")
 const Fotolog := preload("res://scripts/demo/fotolog.gd")
 const EscenasTocataN2 := preload("res://scripts/demo/escenas_tocata.gd")
+const EscenasN2 := preload("res://scripts/demo/escenas_n2.gd")
 
 # ---------------------------------------------------------------- lugares
 const INICIO_N2 := Vector3(-1.75, 3.22, -1.7)        # junto al colchón del Pato, segundo piso
@@ -121,6 +122,9 @@ var vale_carta := false
 var fena_demo := false
 var charcos_secados := 0
 var apagon := false
+## Qué le respondió Nico a la Fran y el Bastián esta noche (escenas_n2.gd): -1 no les habló.
+var pareja_n2 := -1
+var escenas_n2: Node
 
 var picaflores: Array = []          # [baterista (Tomi), guitarrista (Fabi)]
 var charcos: Array = []             # [{nodo, inter, en_cable, tam}]
@@ -178,6 +182,9 @@ func _ready() -> void:
 	mudanza = Mudanza.new()
 	mudanza.main = main
 	add_child(mudanza)
+	escenas_n2 = EscenasN2.new()
+	escenas_n2.juego = self
+	add_child(escenas_n2)
 
 
 # ================================================================ arranque
@@ -1434,15 +1441,18 @@ func _cobrar(a: Node3D) -> void:
 	a.mirar_a = mudanza.mirar_desde(destino)
 	# La frase de la Noche 1 se cambia por una de esta noche.
 	hud.limpiar_subtitulos()
-	match a.get("nombre"):
-		"Cata":
-			hud.decir("Cata", "¡Hola, Nico! Toma la luca. Hoy pago, pa que no digan.")
-		"Kevin":
-			hud.decir("Kevin", "Ya, toma la luca. Pero lo anoto en el expediente.")
-		"Vale":
-			hud.decir("Vale", "Hola, Nico. Vine igual. Después hablamos, ¿ya?")
-		_:
-			hud.decir("Asistente", FRASES_COBRO_N2[_sin_repetir("cobro", FRASES_COBRO_N2.size())], -1.0, a.mujer)
+	if a.has_meta("pareja"):
+		escenas_n2.al_cobrar(a)
+	else:
+		match a.get("nombre"):
+			"Cata":
+				hud.decir("Cata", "¡Hola, Nico! Toma la luca. Hoy pago, pa que no digan.")
+			"Kevin":
+				hud.decir("Kevin", "Ya, toma la luca. Pero lo anoto en el expediente.")
+			"Vale":
+				hud.decir("Vale", "Hola, Nico. Vine igual. Después hablamos, ¿ya?")
+			_:
+				hud.decir("Asistente", FRASES_COBRO_N2[_sin_repetir("cobro", FRASES_COBRO_N2.size())], -1.0, a.mujer)
 	# Entró mojado: a veces deja un charco.
 	if randf() < 0.55:
 		_nuevo_charco(randf() < 0.3)
@@ -1453,6 +1463,8 @@ func _usar_persona(a: Node3D) -> void:
 		super(a)
 	elif a in canaleta:
 		await _hablar_canaleta(a)
+	elif a.has_meta("pareja"):
+		await escenas_n2.hablar(a)
 	elif a == _vale2:
 		await _hablar_vale_n2()
 	elif a == _cata:
@@ -2482,7 +2494,7 @@ func _perder() -> void:
 
 func _claves_partida() -> Array:
 	return super() + ["cajas_movidas", "vio_fotolog", "hablo_cata_tel", "kevin_pagado", "lucho_encarado", "lucho_cable",
-		"pizarra_2", "vale_carta", "fena_demo", "charcos_secados"]
+		"pizarra_2", "vale_carta", "fena_demo", "charcos_secados", "pareja_n2"]
 
 
 func _guardar(punto: String, lugar: String) -> void:

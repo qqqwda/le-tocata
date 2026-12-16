@@ -179,6 +179,14 @@ const FICHAS := {
 		"pantalon": NEGRO, "tex_pant": "tela_jeans", "zapato": NEGRO, "tipo_zapato": "lona",
 		"pelo": "chasquilla_lado", "color_pelo": Color(0.15, 0.1, 0.07), "color_piel": Color(0.86, 0.68, 0.55),
 		"accesorios": ["munequeras"], "cinturon": true, "mochila": true, "color_mochila": Color(0.12, 0.12, 0.14)},
+	# El Cristóbal, 19 (Noche 2): el nuevo de la Fran si en la Noche 1 Nico le dio la razón. Estudia
+	# contabilidad, trae paraguas de repuesto. Lo más opuesto a una tocata.
+	"cristobal": {"estilo": E.NORMAL, "mujer": false, "cara": 3, "contextura": "normal",
+		"color_ropa": Color(0.85, 0.85, 0.9), "tex_ropa": "tela_algodon", "estampado": "", "manga_corta": false,
+		"chaqueta": Color(0.25, 0.3, 0.45), "prenda": "parka", "tex_chaq": "tela_algodon",
+		"pantalon": Color(0.4, 0.36, 0.3), "tex_pant": "tela_algodon", "zapato": Color(0.2, 0.14, 0.1),
+		"tipo_zapato": "zapato", "pelo": "peinado_atras", "color_pelo": Color(0.15, 0.1, 0.06), "gorra": null,
+		"color_piel": Color(0.82, 0.64, 0.52), "accesorios": [], "mochila": false, "andar": "rigido"},
 	# El cabro del polerón noventero: un niño. Nadie se acuerda de su cara.
 	"cabro_fantasma": {"estilo": E.POLERON, "mujer": false, "especial": true, "altura": 0.88,
 		"cara": "cabro_borroso", "contextura": "nino", "tex_ropa": "tela_lana", "capucha": true,

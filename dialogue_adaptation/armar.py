@@ -54,6 +54,7 @@ VOCES = {
     "Coni": "6Gr4AVmTax1pMJO0lHRK",          # Catalina (Chilean Spanish)
     "Joaco": "vsZteLIJLQO7A9Tx7enX",         # Matías
     "Pelusa": "0cheeVA5B3Cv6DGq65cT",        # Alejandro
+    "Cristóbal": "PYVTo00Q8WsiZWb97ZHV",     # Diego (el nuevo de la Fran, formal)
 }
 
 # Líneas que no saca original.json: las con %s/%d (sin voz, siguen con blips) y la del ampli,

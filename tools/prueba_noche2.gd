@@ -12,12 +12,13 @@ enum F { INTRO, TARDE, BANDA, PRUEBA, CENA, TOCATA, ENTRETIEMPO, TOCATA2, RECUER
 
 ## Entre las cuatro pasan todos los valores: sin cuaderno, alargador viejo, rata_trato 0/1/2,
 ## tomadas 0/3/4, cata_foto sí/no, las 3 respuestas de la confesión y de la pizarra, y poca plata
-## (no alcanza pa las chelas de Don Lucho).
+## (no alcanza pa las chelas de Don Lucho). "pareja": cómo terminó la Fran y el Bastián en la
+## Noche 1 (-1 sin dato) y "pareja_op": qué les responde Nico (escenas_n2.gd).
 const RAMAS := [
-	{"cuaderno": 1, "alargador": 1, "vecina": 1, "rata": 1, "tomadas": 3, "foto": 0, "confesion": 0, "pizarra": 0, "plata": 9000},
-	{"cuaderno": 0, "alargador": 0, "vecina": 0, "rata": 0, "tomadas": 0, "foto": 1, "confesion": 1, "pizarra": 1, "plata": 3000},
-	{"cuaderno": 1, "alargador": 0, "vecina": 1, "rata": 2, "tomadas": 4, "foto": 0, "confesion": 2, "pizarra": 2, "plata": 9000},
-	{"cuaderno": 0, "alargador": 1, "vecina": 0, "rata": 2, "tomadas": 0, "foto": 1, "confesion": 0, "pizarra": 1, "plata": 9000},
+	{"cuaderno": 1, "alargador": 1, "vecina": 1, "rata": 1, "tomadas": 3, "foto": 0, "confesion": 0, "pizarra": 0, "plata": 9000, "pareja": 0, "pareja_op": 0},
+	{"cuaderno": 0, "alargador": 0, "vecina": 0, "rata": 0, "tomadas": 0, "foto": 1, "confesion": 1, "pizarra": 1, "plata": 3000, "pareja": 1, "pareja_op": 1},
+	{"cuaderno": 1, "alargador": 0, "vecina": 1, "rata": 2, "tomadas": 4, "foto": 0, "confesion": 2, "pizarra": 2, "plata": 9000, "pareja": 2, "pareja_op": 1},
+	{"cuaderno": 0, "alargador": 1, "vecina": 0, "rata": 2, "tomadas": 0, "foto": 1, "confesion": 0, "pizarra": 1, "plata": 9000, "pareja": -1, "pareja_op": 2},
 ]
 const ESCRITO_PIZARRA := ["fue mi culpa", "fue Don Lucho", "no fue una sola cosa"]
 
@@ -53,7 +54,7 @@ func _correr() -> void:
 	# Lo que dejó la Noche 1 (como si se hubiera jugado entera), según la rama.
 	juego._retomar = {"alargador_nuevo": rama["alargador"] == 1, "cuaderno": rama["cuaderno"] == 1,
 		"vecina_amiga": rama["vecina"] == 1, "tomadas": rama["tomadas"], "rata_trato": rama["rata"],
-		"cata_foto": rama["foto"] == 1, "plata": rama["plata"]}
+		"cata_foto": rama["foto"] == 1, "plata": rama["plata"], "pareja": rama["pareja"]}
 	root.add_child(main)
 	current_scene = main
 	jugador = main.get_node("Jugador")
@@ -164,6 +165,22 @@ func _correr() -> void:
 			if a and is_instance_valid(a) and a in juego.adentro + juego.jauria and juego._en_dialogo == 0 and not a.caminando() and not a.has_meta("probado"):
 				a.set_meta("probado", true)
 				await juego._usar_persona(a)
+		# La Fran y el Bastián (escenas_n2.gd): se les habla una vez, con la respuesta de la rama.
+		var en: Node = juego.escenas_n2
+		for a in [en.bastian, en.fran, en.cristobal]:
+			if a and is_instance_valid(a) and a in juego.adentro and juego._en_dialogo == 0 and not a.caminando() and not a.has_meta("probado"):
+				a.set_meta("probado", true)
+				if not fotos.has("pareja"):
+					fotos["pareja"] = true
+					_mirar(a.global_position + Vector3(1.2, 1.6, -1.4), a.global_position + Vector3(0, 1.2, 0))
+					await _foto("pareja_vuelve")
+				juego.hud.auto_elegir = rama["pareja_op"]
+				await juego._usar_persona(a)
+				juego.hud.auto_elegir = 0
+				if a == en.bastian and en.bastian_escalera:
+					await _seg(1.0)
+					_mirar(Vector3(-1.2, 1.7, -8.0), en.PIE_ESCALERA + Vector3(0, 1.0, 0))
+					await _foto("bastian_escalera")
 		if juego.fase == F.TOCATA and juego.adentro.size() >= 6 and not fotos.has("living"):
 			fotos["living"] = true
 			_mirar(Vector3(0.3, 2.0, -9.4), juego._centro_escenario() + Vector3(0, 0.8, 0))
@@ -198,6 +215,10 @@ func _correr() -> void:
 			_mirar(Vector3(-0.45, 1.75, -5.5), Vector3(-2.0, 0.95, -6.4))
 			await _foto("canaleta_tocando_lado")
 	_revisar(juego.recaudado_entradas > 0, "no se cobró ninguna entrada")
+	var esperados := {0: ["fran", "bastian"], 1: ["fran", "cristobal", "bastian"], 2: ["bastian"], -1: ["fran", "cristobal", "bastian"]}
+	for quien in esperados[rama["pareja"]]:
+		_revisar(juego.escenas_n2.get(quien) != null, "no llegó %s (pareja %d)" % [quien, rama["pareja"]])
+	_revisar(juego.pareja_n2 >= 0, "no se habló con la pareja (pareja_n2 %d)" % juego.pareja_n2)
 	_revisar(juego.fena_demo, "no habló con el Feña del demo")
 	_revisar(juego.apagon, "no llegó el apagón (fase %d)" % juego.fase)
 	if _fallo:

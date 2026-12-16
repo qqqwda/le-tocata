@@ -3646,5 +3646,329 @@
   "personaje": "Coni",
   "contexto": "noche2.gd:1869",
   "texto": "Ese tablero tiene fusibles de loza. Mi abuelo tenía uno igual. \"Nunca salta\", decía. Eso no es bueno, Nico."
+ },
+ {
+  "id": "438ba4fa2db4",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:80",
+  "texto": "¡Nico! ¡Llegamos! ¡Juntos!"
+ },
+ {
+  "id": "487daa302465",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:94",
+  "texto": "(curao) ¡Nicooo! ¡Hermanooo! ¡Ábreme, que llueve pa adentro!"
+ },
+ {
+  "id": "8654d5d0410c",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:121",
+  "texto": "Toma, Nico. La luca. Hoy invita el Basti, pero la plata es mía."
+ },
+ {
+  "id": "627c244d2c15",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:123",
+  "texto": "Hola, Nico. Vengo con alguien. ...No, no es el Bastián."
+ },
+ {
+  "id": "907da17a606b",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:125",
+  "texto": "Buenas noches. ¿Me da boleta? ...Ya, no importa. Para el control de gastos."
+ },
+ {
+  "id": "46e3606191f0",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:128",
+  "texto": "(curao) Toma, Nico. La Fran se fue donde su mamá. Con la chela. ...Digo, sin mí."
+ },
+ {
+  "id": "3f0246e320b1",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:130",
+  "texto": "(sollozando) Hola, Nico. Vine igual. Pa demostrarle que estoy bien."
+ },
+ {
+  "id": "7e6105c65f65",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:132",
+  "texto": "Hola, Nico. Gracias por lo del otro día, weón. En serio."
+ },
+ {
+  "id": "adb66b338819",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:163",
+  "texto": "¡Nico! Estamos bien, ¿cachai? Gracias a ti. Bueno, a la tocata. Bueno, a ti."
+ },
+ {
+  "id": "df524b6a9cdf",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:164",
+  "texto": "Nos pusimos el mismo nick en el Messenger. \"Fran y Basti x siempre\". Con estrellitas."
+ },
+ {
+  "id": "a3e82309a3c5",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:165",
+  "texto": "Y con corazón. De pololos. No de amigos."
+ },
+ {
+  "id": "8da148aa9cbb",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:170",
+  "texto": "Te vamos a invitar al matri, Nico. En el 2015, más o menos."
+ },
+ {
+  "id": "49e5794711c7",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:171",
+  "texto": "Toma. La chela de hoy la pagamos nosotros. Por la del otro día."
+ },
+ {
+  "id": "8b44cab4d03e",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:176",
+  "texto": "...¿Qué pasa con el flog de la Cata, Bastián?"
+ },
+ {
+  "id": "1e17586617b0",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:177",
+  "texto": "¡NADA! ¡Nico, weón! ¡¿Por qué hací eso?!"
+ },
+ {
+  "id": "f402603e9deb",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:178",
+  "texto": "Era broma, tonto. ...¿Era broma, Nico?"
+ },
+ {
+  "id": "b25899aeae97",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:183",
+  "texto": "¡A bailar en siete! ...¿Cómo se baila en siete, Fran?"
+ },
+ {
+  "id": "fa8f72ad6137",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:184",
+  "texto": "Con los ojos cerrados, Basti. Como todo."
+ },
+ {
+  "id": "abe3979da16a",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:193",
+  "texto": "...Ya, ya. Te perdono. Pero me firmai el flog a mí. Con DOS corazones."
+ },
+ {
+  "id": "b362ce7ab692",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:202",
+  "texto": "Mucho gusto. Cristóbal. Estudio contabilidad. Traje paraguas para los dos. Y uno de repuesto."
+ },
+ {
+  "id": "6a44e7945a56",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:203",
+  "texto": "La Fran dice que tú le diste la razón con el otro. Gracias, supongo."
+ },
+ {
+  "id": "2c137081a39e",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:208",
+  "texto": "Hola, Nico. Él es el Cristóbal. Estudia contabilidad. Es muy estable."
+ },
+ {
+  "id": "1db250b21398",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:209",
+  "texto": "Buenas. Lindo living. ¿Es propio o arrendado?"
+ },
+ {
+  "id": "6db00b9b8b10",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:213",
+  "texto": "Igualmente. Si necesitai ayuda con las cuentas de la tocata, avísame. Sin cobrar."
+ },
+ {
+  "id": "129ac001a7b8",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:215",
+  "texto": "No sé. Ni me importa. ...¿Viene? ¿Te dijo si venía?"
+ },
+ {
+  "id": "3876a32d7bf5",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:217",
+  "texto": "Alguien tiene que llevar las cuentas, po. ¿Cuánto llevai recaudado? ¿Con o sin IVA?"
+ },
+ {
+  "id": "83ca1894535f",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:218",
+  "texto": "...Es tierno. Te juro que es tierno."
+ },
+ {
+  "id": "f20d86e7de11",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:225",
+  "texto": "(sollozando) ¿Ese es el nuevo? ¿El del paraguas? ...Tiene un paraguas de repuesto, weón."
+ },
+ {
+  "id": "19671e36fd5b",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:226",
+  "texto": "(sollozando) Yo nunca he tenido un paraguas de repuesto. Ni uno normal."
+ },
+ {
+  "id": "69eec20b91d5",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:234",
+  "texto": "Yo no quiero peces, Nico. Quiero a la Fran. ...Y un completo."
+ },
+ {
+  "id": "cd3edac43b77",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:237",
+  "texto": "...Ya. Ya. Si me muero, ponle un tema de Tronic a mi flog."
+ },
+ {
+  "id": "7b34c11847cd",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:247",
+  "texto": "Gracias. ...Está tibia. Como mi corazón."
+ },
+ {
+  "id": "a47e337b6e2b",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:249",
+  "texto": "...Igual gracias por preguntar, Nico. Eres el único."
+ },
+ {
+  "id": "2a79894ce71a",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:263",
+  "texto": "Fran... ¿hablamos? Cinco minutos."
+ },
+ {
+  "id": "8c7e11031907",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:264",
+  "texto": "...Cinco. Afuera, bajo el alero."
+ },
+ {
+  "id": "6c5986ddc863",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:266",
+  "texto": "Lleven el paraguas de repuesto. Para eso es."
+ },
+ {
+  "id": "d726ccb13715",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:288",
+  "texto": "(curao) Nico. Nico. ¿Sabíai que la chela que nos pasaste fue la primera de muchas?"
+ },
+ {
+  "id": "3af9da4998b3",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:289",
+  "texto": "(curao) La Fran se aburrió a la cuarta. Yo seguí solo. Por los dos. Por el amor."
+ },
+ {
+  "id": "68e7d285e961",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:294",
+  "texto": "(curao) El agua es la chela de los pobres, Nico. ...Ya. Tráeme. Con hielo."
+ },
+ {
+  "id": "ccb84d0b19e8",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:299",
+  "texto": "(curao) La escalera. Sí. Desde arriba se ve todo, Nico. Todo."
+ },
+ {
+  "id": "b9564022acc9",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:309",
+  "texto": "(curao) Un taxi... como los ricos. Te quiero, Nico. Te quiero harto."
+ },
+ {
+  "id": "0aebd776c3ad",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:311",
+  "texto": "(curao) No tení plata, Nico. Yo tampoco. Somos iguales. ...Me voy a pata."
+ },
+ {
+  "id": "73533948e179",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:512",
+  "texto": "Si el Basti se pone a llorar con la banda, no es pena. Es que es sensible."
+ },
+ {
+  "id": "dd7080acdff5",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:512",
+  "texto": "Le dije a la Cata que me firmara el flog a mí. Pa equilibrar."
+ },
+ {
+  "id": "6923fbe4fd24",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:515",
+  "texto": "El Cristóbal baila como si estuviera sacando la cuenta. Es tierno."
+ },
+ {
+  "id": "8f883946dcad",
+  "personaje": "Fran",
+  "contexto": "escenas_n2.gd:515",
+  "texto": "¿El Bastián está bien? ...No le digai que pregunté."
+ },
+ {
+  "id": "b01b83a43908",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:518",
+  "texto": "¿Esto es math rock? Yo escucho más que nada a Cristián Castro."
+ },
+ {
+  "id": "7c50d52d2185",
+  "personaje": "Cristóbal",
+  "contexto": "escenas_n2.gd:518",
+  "texto": "Llevai como veinte lucas en entradas. Sin contar las chelas. Te lo anoto, si querí."
+ },
+ {
+  "id": "0c1a6426ac49",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:522",
+  "texto": "(curao) ...¿Esa es la Fran? No. Es una lámpara. Una lámpara linda."
+ },
+ {
+  "id": "a2b9fda6d287",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:522",
+  "texto": "(curao) Nico. Te quiero harto. ¿Te lo había dicho? Te quiero harto."
+ },
+ {
+  "id": "2802e9be114e",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:525",
+  "texto": "(sollozando) Voy a poner una de Tronic en mi nick. Una triste."
+ },
+ {
+  "id": "fcca5263a3d5",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:525",
+  "texto": "Si la Fran me mira, avísame. No mires. Avísame igual."
+ },
+ {
+  "id": "9220940dedba",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:528",
+  "texto": "La Fran me prestó su delineador. ¿Se nota?"
+ },
+ {
+  "id": "8747fdf11328",
+  "personaje": "Bastián",
+  "contexto": "escenas_n2.gd:528",
+  "texto": "Ahora en el Messenger me tiene en \"Disponible\". Siempre."
  }
 ]

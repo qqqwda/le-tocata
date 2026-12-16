@@ -179,6 +179,10 @@ var noche := 1
 ## 1 lo dejó quedarse, 2 lo echó), si la Cata le sacó la foto y cuántas se tomó.
 var rata_trato := -1
 var cata_foto := false
+## Cómo terminó la pelea de la Fran y el Bastián en el pasillo (escenas_tocata.gd): -1 no se vio,
+## 0 Nico los calmó, 1 le dio la razón a la Fran (o se fueron cada uno por su lado), 2 les pasó una
+## chela. La Noche 2 los trae de vuelta según esto (escenas_n2.gd).
+var pareja := -1
 var tomadas := 0
 
 ## Para la prueba automática: acorta todos los tiempos.
@@ -2362,6 +2366,8 @@ func _reiniciar() -> void:
 func _datos_siguiente_noche() -> Dictionary:
 	tomadas = maxi(tomadas, borrachera.tomadas)
 	cata_foto = cata_foto or escenas.cata_foto
+	if escenas.pareja_resultado >= 0:
+		pareja = escenas.pareja_resultado
 	var d := {}
 	for k in _claves_partida():
 		d[k] = get(k)
@@ -2615,7 +2621,7 @@ func _guardar(punto: String, lugar: String) -> void:
 
 ## Lo que se guarda en la partida (cada noche agrega lo suyo).
 func _claves_partida() -> Array:
-	return CLAVES_PARTIDA + ["rata_trato", "cata_foto", "tomadas"]
+	return CLAVES_PARTIDA + ["rata_trato", "cata_foto", "tomadas", "pareja"]
 
 
 func _cargar_claves() -> void:

@@ -26,6 +26,7 @@ const PERFILES := {
 	"Coni": [385.0, 0.5, 0.04, 0.03, 2],
 	"Joaco": [185.0, 0.4, 0.05, 0.05, 2],
 	"Pelusa": [150.0, 0.8, 0.04, 0.1, 1],
+	"Cristóbal": [205.0, 0.1, 0.06, 0.02, 2],
 }
 
 ## Nombres que suenan a voz de mujer cuando no están en la tabla.

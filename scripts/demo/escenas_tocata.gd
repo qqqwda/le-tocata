@@ -34,6 +34,9 @@ var cata_foto := false
 var bastian: Node3D
 var fran: Node3D
 var pareja_hecha := false
+## Cómo terminó la pelea (lo guarda juego.gd para la Noche 2): -1 no se vio, 0 Nico los calmó,
+## 1 le dio la razón a la Fran o se fueron solos, 2 les pasó una chela.
+var pareja_resultado := -1
 var _t_flash := 6.0
 var _i_pelea := 0
 var _t_pelea := 0.0
@@ -327,6 +330,7 @@ func _meterse() -> void:
 		0:
 			await juego._linea("Fran", "...Tiene razón el Nico.", fran)
 			await juego._linea("Bastián", "...¿Bailamos?", bastian)
+			pareja_resultado = 0
 			juego._terminar_dialogo()
 			juego.hud.decir("Público", "¡Ooooooh!")
 			_a_bailar()
@@ -346,6 +350,7 @@ func _meterse() -> void:
 				await juego._linea("Fran", "BASTIÁN.", fran)
 				await juego._linea("Bastián", "...Tú primero.", bastian)
 				fran.con_chela = true
+				pareja_resultado = 2
 				juego._terminar_dialogo()
 				_a_bailar()
 			else:
@@ -373,6 +378,8 @@ func _a_bailar() -> void:
 ## La Fran se va llorando por el portón; el Bastián se queda llorando en el lavadero.
 func _fran_se_va() -> void:
 	pareja_hecha = true
+	if pareja_resultado < 0:
+		pareja_resultado = 1
 	fran.enojada = false
 	bastian.enojada = false
 	fran.velocidad = 1.8

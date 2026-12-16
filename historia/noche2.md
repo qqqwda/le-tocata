@@ -50,6 +50,16 @@ Por eso la abuela le dice "el Lucho" al calefón (él lo instaló). Ver `histori
    - Cobro, chelas y ruido como en la Noche 1 (el ruido sube más lento: muros y lluvia).
    - La Cata llega a contar lo del fotolog. La Jauría mira: el Feña le habla a Nico de grabar un
      demo en el patio antes que se venda (semilla de la Noche 4).
+   - **Vuelven la Fran y el Bastián** (`escenas_n2.gd`), según cómo terminó su pelea del pasillo
+     en la Noche 1 (`pareja`; sin dato, como si se hubieran separado):
+     - Nico los calmó: llegan juntos, con el mismo nick en el Messenger. "Me alegro" (pagan una
+       chela), "¿Y el flog de la Cata?" (se enojan un rato, en broma) o "a bailar".
+     - Le dio la razón a la Fran: ella llega con el Cristóbal (contabilidad, paraguas de repuesto) y
+       el Bastián después, solo. A él: "hay más peces en el mar", "anda a hablarle" (salen a
+       conversar bajo el alero con el paraguas del Cristóbal) o pasarle la chela que Nico lleva.
+     - Les pasó una chela: el Bastián llega solo y curao. "Toma agua", "siéntate en la escalera" (se
+       queda al pie de la escalera del living) o "te pido un taxi" ($2.000, si alcanza).
+     - Lo que respondió Nico queda en `pareja_n2`.
 7. **ENTRETIEMPO**: los Picaflores terminan. El Feña pone un cassette de la Jauría en la radio del
    Tata (suena solo en el entretiempo). Llega la Vale (la carta del Pato: semilla de la Noche 4).
    - **Llega Canaleta Rota** (`historia/banda_nueva.md`): el auto del papá del Pelusa se queda pegado
