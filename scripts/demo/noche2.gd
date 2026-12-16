@@ -1660,31 +1660,44 @@ func _recuerdo() -> void:
 	don_lucho.visible = false
 	var pos_lucho := DON_LUCHO
 	jugador.global_position = pos_lucho
-	var hacia := Vector3(0.0, 2.6, -9.0) - (pos_lucho + Vector3(0, 1.6, 0))
+	# Un poco hacia arriba: que entren el techo de la casa y el cable que cruza desde el poste.
+	var hacia := Vector3(0.0, 3.6, -9.0) - (pos_lucho + Vector3(0, 1.6, 0))
 	jugador.rotation.y = atan2(-hacia.x, -hacia.z)
 	var cab := jugador.get_node_or_null("Cabeza") as Node3D
 	if cab:
 		cab.rotation.x = atan2(hacia.y, Vector2(hacia.x, hacia.z).length())
 	post.set_shader_parameter("saturacion", 0.0)
 	post.set_shader_parameter("grano", 0.2)
-	post.set_shader_parameter("contraste", 1.15)
+	# Blanco y negro neutro (sin el tinte morado de la noche) y más claro: con el contraste
+	# que pivotea en el gris medio, una cuadra a oscuras se iba a negro puro.
+	# (restaurar_post() devuelve el tinte y el contraste al terminar.)
+	post.set_shader_parameter("contraste", 1.0)
+	post.set_shader_parameter("tinte", Color(1.3, 1.3, 1.3))
 	# El resplandor del patio por sobre el techo, y el cable que va del poste a la casa.
 	var brillo := OmniLight3D.new()
 	brillo.light_color = Color(1.0, 0.8, 0.5)
-	brillo.light_energy = 9.0
-	brillo.omni_range = 16.0
+	brillo.light_energy = 14.0
+	brillo.omni_range = 18.0
 	brillo.shadow_enabled = false
 	brillo.position = Vector3(0, 5.5, 4.0)
 	main.add_child(brillo)
 	# Sobre el techo, el resplandor del patio se ve desde la calle.
 	var techo := OmniLight3D.new()
 	techo.light_color = Color(1.0, 0.8, 0.5)
-	techo.light_energy = 6.0
-	techo.omni_range = 11.0
+	techo.light_energy = 9.0
+	techo.omni_range = 13.0
 	techo.shadow_enabled = false
 	techo.position = Vector3(0, 7.5, -4.0)
 	brillo.add_child(techo)
 	techo.global_position = Vector3(0, 7.5, -4.0)
+	# La luna detrás de las nubes: apenas una luz fría y pareja para que se lean la calle
+	# mojada y la fachada (sin sombra, para que nada parpadee).
+	var luna := DirectionalLight3D.new()
+	luna.light_color = Color(0.75, 0.8, 0.9)
+	luna.light_energy = 0.25
+	luna.shadow_enabled = false
+	brillo.add_child(luna)
+	luna.rotation = Vector3(-0.7, 0.4, 0.0)
 	# Relámpagos: de a ratos se ve la calle entera, la casa y el cable.
 	var relampago := DirectionalLight3D.new()
 	relampago.light_color = Color(0.85, 0.9, 1.0)
@@ -1774,7 +1787,8 @@ func _cable_colgado(a: Vector3, b: Vector3) -> Node3D:
 		var t := float(i) / tramos
 		var p := a.lerp(b, t) + Vector3(0, -1.2 * 4.0 * t * (1.0 - t), 0)
 		var largo := prev.distance_to(p)
-		var seg := _cil(n, (prev + p) * 0.5, 0.012, largo, _mat(Color(0.05, 0.05, 0.05)))
+		# Gris claro y más grueso que un cable real: mojado, brilla contra el cielo oscuro.
+		var seg := _cil(n, (prev + p) * 0.5, 0.03, largo, _mat(Color(0.6, 0.6, 0.6), 0.6))
 		seg.look_at_from_position((prev + p) * 0.5, p, Vector3.UP if absf((p - prev).normalized().y) < 0.99 else Vector3.RIGHT)
 		seg.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 		prev = p
