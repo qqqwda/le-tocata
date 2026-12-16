@@ -23,18 +23,18 @@ const T_BASTIAN_SOLO := 235.0   # separados: el Bastián llega después, solo
 ## arreglan.
 const ALERO := [Vector3(-2.75, 0, -10.75), Vector3(-2.3, 0, -10.8)]
 ## Al pie de la escalera del living.
-const PIE_ESCALERA := Vector3(-3.25, 0.42, -9.35)
-## La escalera (casa_chilena.gd): x -3,35 al centro, la primera huella empieza en z -9,04 + 0,24 y
+const PIE_ESCALERA := Vector3(-5.05, 0.42, -9.35)
+## La escalera (casa_chilena.gd): x -5,15 al centro, la primera huella empieza en z -9,04 + 0,24 y
 ## cada peldaño sube 17,5 cm. Se tira desde el quinto (1,3 m), del lado de la baranda.
-const ESC_X := -3.35
+const ESC_X := -5.15
 const ESC_Z0 := -9.04
 const ESC_HUELLA := 0.24
 const ESC_ALTO := 0.175
 const PELDANO_SALTO := 5
 ## Donde lo atajan (el público frente a la tarima) y las cajas donde cae si no (ROPA ABUELA y
 ## NO ABRIR, contra la escalera: 76 cm de alto).
-const ATERRIZAJE := Vector3(-1.75, 0.42, -7.45)
-const CAJAS_ESCALERA := Vector3(-2.62, 0.42 + 0.76, -7.95)
+const ATERRIZAJE := Vector3(-3.45, 0.42, -7.75)
+const CAJAS_ESCALERA := Vector3(-4.42, 0.42 + 0.76, -7.95)
 ## Cuándo: en "Paraguas dado vuelta" (canaleta_4), después del primer coro (0:35).
 const T_DIVE_EN_TEMA := 35.0
 const T_DIVE_RAPIDO := 120.0  # en la prueba rápida, por reloj del set
@@ -301,8 +301,8 @@ func _bastian_curao() -> void:
 			j._terminar_dialogo()
 			bastian_escalera = true
 			bastian.mirar_a = null
-			bastian.ir_a([Vector3(-1.9, 0.42, -8.7), PIE_ESCALERA])
-			bastian.mirar_a = Vector3(-1.5, 1.4, -7.0)
+			bastian.ir_a([Vector3(-4.25, 0.42, -9.3), PIE_ESCALERA])
+			bastian.mirar_a = Vector3(-2.8, 1.4, -6.5)
 			bastian.pose = 2
 		_:
 			if j.plata >= 2000:
@@ -382,7 +382,7 @@ func _stage_dive(a: Node3D) -> void:
 	# Sube peldaño por peldaño (asistente.gd camina plano y sube al llegar a cada punto).
 	var ruta: Array = []
 	if a.position.distance_to(PIE_ESCALERA) > 0.3:
-		ruta.append(Vector3(-1.9, PIE_ESCALERA.y, -8.75))
+		ruta.append(Vector3(-4.25, PIE_ESCALERA.y, -9.3))
 		ruta.append(PIE_ESCALERA)
 	for i in range(1, PELDANO_SALTO + 1):
 		ruta.append(Vector3(ESC_X, PIE_ESCALERA.y + i * ESC_ALTO, ESC_Z0 + i * ESC_HUELLA + ESC_HUELLA * 0.5))
@@ -475,20 +475,20 @@ func _terminar_dive(a: Node3D, antes: Vector3, mirar_antes) -> void:
 	a.remove_meta("buceando")
 	var piso: Vector3 = a.global_position
 	piso.y = 0.42
-	if piso.x < -2.85:
-		piso = Vector3(-2.2, 0.42, -8.55)  # al lado de las cajas, no dentro de la escalera
+	if piso.x < -4.65:
+		piso = Vector3(-4.2, 0.42, -9.2)  # al lado de las cajas, no dentro de la escalera
 	a.global_transform = Transform3D(Basis(Vector3.UP, PI), piso)
 	a.velocidad = 1.3
 	if a == bastian:
 		bastian_escalera = false
 		a.pose = -1
 	a.mirar_a = mirar_antes
-	a.ir_a([antes if a != bastian else Vector3(-1.2, 0.42, -8.3)])
+	a.ir_a([antes if a != bastian else Vector3(-1.05, 0.42, -8.75)])
 
 
 func _nico_en_living() -> bool:
 	var p: Vector3 = juego.jugador.global_position
-	return p.x > -3.9 and p.x < 1.0 and p.z > -10.0 and p.z < -5.0 and p.y < 2.8
+	return p.x > -5.7 and p.x < 1.0 and p.z > -10.0 and p.z < -5.0 and p.y < 2.8
 
 
 ## Mientras vuela, la cabeza de Nico lo sigue (como el vuelo del Kevin, absurdos.gd).

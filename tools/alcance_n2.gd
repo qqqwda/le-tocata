@@ -38,7 +38,7 @@ const SUBIDA_RAMPA := 0.13
 const ZONA_MIN := Vector2(-31.0, -22.0)
 const ZONA_MAX := Vector2(25.0, 16.0)
 ## Recorte de la casa para el mapa.
-const CASA_MIN := Vector2(-4.5, -11.0)
+const CASA_MIN := Vector2(-6.3, -11.0)
 const CASA_MAX := Vector2(4.5, 1.0)
 ## Desde dónde empieza el relleno: recién entrando al living.
 const INICIO := Vector3(0.1, 0.42, -9.35)

@@ -38,7 +38,7 @@ func _fachada_casa() -> void:
 	var reja := _m_recorte("reja_ventana", Color(0.16, 0.3, 0.2))
 	var marco := _m_color(Color(0.92, 0.9, 0.85))
 	# Ventanas del primer piso: visillo de la abuela y cortina, con protección de fierro.
-	var ventanas := [[Vector3(-2.5, 1.9, z), "ventana_visillo", 0.7, true], [Vector3(2.5, 1.9, z), "ventana_cortina_verde", 0.5, true],
+	var ventanas := [[Vector3(-2.5, 1.9, z), "ventana_visillo", 0.7, true], [Vector3(-4.1, 1.9, z), "ventana_visillo", 0.6, true], [Vector3(2.5, 1.9, z), "ventana_cortina_verde", 0.5, true],
 		[Vector3(-2.0, 4.5, z), "ventana_oscura", 0.0, false], [Vector3(2.0, 4.5, z), "ventana_visillo", 0.4, false]]
 	for v in ventanas:
 		var p: Vector3 = v[0]
@@ -79,9 +79,9 @@ func _fachada_casa() -> void:
 	# La casa se vende: letrero amarrado a la reja de la ventana.
 	_quad(f, Vector3(-2.5, 1.55, z - 0.24), Vector2(0.8, 0.4), _m_recorte("letrero_se_vende"), PI, 0.04)
 	# Zócalo y cornisa entre pisos.
-	_caja(f, Vector3(0, 0.35, z - 0.02), Vector3(8.04, 0.7, 0.05), _m_tri("estuco", Color(0.55, 0.42, 0.33), Vector2.ONE, false, 0.5))
-	_caja(f, Vector3(0, 3.2, z - 0.06), Vector3(8.1, 0.16, 0.14), _m_tri("estuco", Color(0.92, 0.84, 0.7)))
-	_caja(f, Vector3(0, 5.94, z - 0.08), Vector3(8.2, 0.12, 0.18), _m_tri("estuco", Color(0.92, 0.84, 0.7)))
+	_caja(f, Vector3(-0.9, 0.35, z - 0.02), Vector3(9.84, 0.7, 0.05), _m_tri("estuco", Color(0.55, 0.42, 0.33), Vector2.ONE, false, 0.5))
+	_caja(f, Vector3(-0.9, 3.2, z - 0.06), Vector3(9.9, 0.16, 0.14), _m_tri("estuco", Color(0.92, 0.84, 0.7)))
+	_caja(f, Vector3(-0.9, 5.94, z - 0.08), Vector3(10.0, 0.12, 0.18), _m_tri("estuco", Color(0.92, 0.84, 0.7)))
 	# Medidor de luz y caja del teléfono junto al pasillo.
 	_caja(f, Vector3(3.55, 1.6, z - 0.1), Vector3(0.34, 0.46, 0.16), _m_color(Color(0.55, 0.57, 0.6)))
 	_caja(f, Vector3(3.55, 1.65, z - 0.185), Vector3(0.18, 0.18, 0.01), _m_color(Color(0.15, 0.18, 0.2)))
@@ -484,8 +484,10 @@ func _ovejas() -> void:
 
 # ================================================================ interior de la casa
 ## Planta (ver Hueco_* en casa.tscn): primer piso con living-comedor, pieza de la abuela,
-## pasillo, baño, pieza del fondo y cocina. La escalera sube por el muro poniente del living
-## (x -3,8..-2,9), del lado de la calle hacia el fondo, y llega al pasillo de arriba
+## pasillo, baño, pieza del fondo y cocina. El living llega hasta x -5,6: la casa se ensanchó
+## 1,8 m al poniente (ANCHO_OESTE) para la tocata de la Noche 2; las piezas de atrás siguen
+## terminando en x -3,8. La escalera sube por el muro poniente del living
+## (x -5,6..-4,7), del lado de la calle hacia el fondo, y llega al pasillo de arriba
 ## (z -5,25..-4,3), que reparte a la pieza de Nico (adelante), la pieza donde se quedaba el Pato
 ## (atrás) y la puerta cerrada de la pieza del Tata (al fondo del pasillo, muro oriente).
 ## Piso de abajo a y=0.42; piso de arriba a y=3.22.
@@ -494,7 +496,9 @@ const PB := 0.42
 const P2 := 3.22
 ## Escalera: 16 contrahuellas de 17,5 cm y huellas de 24 cm. La última huella termina en
 ## ESC_TOPE, donde empieza el piso del pasillo de arriba.
-const ESC_X := -3.35
+const ESC_X := -5.15
+## Lo que se ensanchó la casa hacia el poniente (el muro de afuera pasó de x -4 a -5,8).
+const ANCHO_OESTE := 1.8
 const ESC_TOPE := -5.2
 const ESC_PASOS := 16
 const ESC_HUELLA := 0.24
@@ -509,11 +513,11 @@ func _interior() -> void:
 	var cielo := _m_tri("estuco", Color(0.93, 0.92, 0.88))
 	# Pisos y cielos (2 cm de las caras del hueco, para que no peleen).
 	var piezas := [
-		[Vector3(-1.45, 0, -7.5), Vector2(4.7, 4.6), parquet, PB], [Vector3(2.45, 0, -7.0), Vector2(2.7, 5.6), parquet, PB],
+		[Vector3(-2.35, 0, -7.5), Vector2(6.5, 4.6), parquet, PB], [Vector3(2.45, 0, -7.0), Vector2(2.7, 5.6), parquet, PB],
 		[Vector3(-0.6, 0, -2.6), Vector2(1.2, 4.8), parquet, PB], [Vector3(-2.6, 0, -1.3), Vector2(2.4, 2.2), baldosa, PB],
 		[Vector3(-2.6, 0, -3.8), Vector2(2.4, 2.4), parquet, PB],
 		[Vector3(-1.9, 0, -2.15), Vector2(3.8, 3.9), parquet, P2], [Vector3(-1.4, 0, -7.6), Vector2(2.8, 4.4), parquet, P2],
-		[Vector3(-1.9, 0, -4.75), Vector2(3.8, 0.9), parquet, P2],
+		[Vector3(-2.8, 0, -4.75), Vector2(5.6, 0.9), parquet, P2],
 	]
 	for pz in piezas:
 		var cen: Vector3 = pz[0]
@@ -521,16 +525,16 @@ func _interior() -> void:
 		var y: float = pz[3]
 		_caja(c, Vector3(cen.x, y - 0.01, cen.z), Vector3(tam.x, 0.02, tam.y), pz[2])
 		# El cielo del living tiene el hueco de la escalera (va aparte, más abajo).
-		if pz[0] != Vector3(-1.45, 0, -7.5):
+		if pz[0] != Vector3(-2.35, 0, -7.5):
 			_caja(c, Vector3(cen.x, y + 2.57, cen.z), Vector3(tam.x, 0.02, tam.y), cielo)
-	# Cielo del living sin el hueco de la escalera (x -3,8..-2,9; z -8,4..-5,2).
-	_caja(c, Vector3(-1.0, PB + 2.57, -7.5), Vector3(3.8, 0.02, 4.6), cielo)
-	_caja(c, Vector3(-3.35, PB + 2.57, -9.1), Vector3(0.9, 0.02, 1.4), cielo)
+	# Cielo del living sin el hueco de la escalera (x -5,6..-4,7; z -8,4..-5,2).
+	_caja(c, Vector3(-1.9, PB + 2.57, -7.5), Vector3(5.6, 0.02, 4.6), cielo)
+	_caja(c, Vector3(-5.15, PB + 2.57, -9.1), Vector3(0.9, 0.02, 1.4), cielo)
 	# Arriba: la franja de piso y de cielo entre el pasillo y el muro de la pieza de Nico, y el
 	# cielo del cajón de la escalera (se tocan borde con borde, sin solaparse).
-	_caja(c, Vector3(-1.45, P2 - 0.01, -5.225), Vector3(2.9, 0.02, 0.05), parquet)
-	_caja(c, Vector3(-1.45, P2 + 2.57, -5.225), Vector3(2.9, 0.02, 0.05), cielo)
-	_caja(c, Vector3(-3.35, P2 + 2.57, -6.8), Vector3(0.9, 0.02, 3.2), cielo)
+	_caja(c, Vector3(-2.35, P2 - 0.01, -5.225), Vector3(4.7, 0.02, 0.05), parquet)
+	_caja(c, Vector3(-2.35, P2 + 2.57, -5.225), Vector3(4.7, 0.02, 0.05), cielo)
+	_caja(c, Vector3(-5.15, P2 + 2.57, -6.8), Vector3(0.9, 0.02, 3.2), cielo)
 	# Guardapolvos de madera en el living.
 	var madera := _m_tri("madera", Color(0.55, 0.38, 0.25))
 	_escalera(c)
@@ -566,36 +570,36 @@ func _escalera(c: Node3D) -> void:
 	e.add_child(rampa)
 	var madera := _m_tri("madera", Color(0.5, 0.33, 0.2))
 	var oscura := _m_tri("madera", Color(0.36, 0.23, 0.14))
-	# Huellas (con 2 cm de nariz) y contrahuellas. Van de x -3,78 a -2,93: sus puntas quedan
+	# Huellas (con 2 cm de nariz) y contrahuellas. Van de x -5,58 a -4,73: sus puntas quedan
 	# metidas en las zancas y no hay caras en el mismo plano.
 	for i in range(1, ESC_PASOS):
 		var z_ini := z0 + i * ESC_HUELLA
 		var y := PB + i * alto
-		_caja(e, Vector3(-3.355, y - 0.018, z_ini + ESC_HUELLA * 0.5 - 0.01), Vector3(0.85, 0.036, ESC_HUELLA + 0.02), madera)
-		_caja(e, Vector3(-3.355, y - alto * 0.5 - 0.018, z_ini + 0.01), Vector3(0.84, alto - 0.036, 0.02), oscura)
+		_caja(e, Vector3(-5.155, y - 0.018, z_ini + ESC_HUELLA * 0.5 - 0.01), Vector3(0.85, 0.036, ESC_HUELLA + 0.02), madera)
+		_caja(e, Vector3(-5.155, y - alto * 0.5 - 0.018, z_ini + 0.01), Vector3(0.84, alto - 0.036, 0.02), oscura)
 	# Zancas: la del muro y la del lado abierto (tapan las puntas de los peldaños).
-	for zx in [[-3.775, 0.03], [-2.93, 0.04]]:
+	for zx in [[-5.575, 0.03], [-4.73, 0.04]]:
 		_caja(e, medio + arriba * -0.09 + Vector3(zx[0] - ESC_X, 0, 0), Vector3(zx[1], 0.3, largo), oscura, false, Vector3(-ang, 0, 0))
 	# Baranda del lado del living: pilar abajo, barrotes y pasamanos a 90 cm de las narices.
 	var z_pilar := z0 + ESC_HUELLA * 0.6
 	var y_pilar := PB + (z_pilar - z0) * pendiente
-	_caja(e, Vector3(-2.93, PB + (y_pilar - PB + 1.0) * 0.5, z_pilar), Vector3(0.08, y_pilar - PB + 1.0, 0.08), oscura)
-	_caja(e, Vector3(-2.93, y_pilar + 1.02, z_pilar), Vector3(0.1, 0.04, 0.1), madera)
+	_caja(e, Vector3(-4.73, PB + (y_pilar - PB + 1.0) * 0.5, z_pilar), Vector3(0.08, y_pilar - PB + 1.0, 0.08), oscura)
+	_caja(e, Vector3(-4.73, y_pilar + 1.02, z_pilar), Vector3(0.1, 0.04, 0.1), madera)
 	# Pilar de arriba, sobre la última huella (ahí termina el pasamanos).
 	var y_ultima := PB + (ESC_PASOS - 1) * alto
-	_caja(e, Vector3(-2.935, y_ultima + (P2 + 0.95 - y_ultima) * 0.5, ESC_TOPE - 0.05), Vector3(0.07, P2 + 0.95 - y_ultima, 0.07), oscura)
+	_caja(e, Vector3(-4.735, y_ultima + (P2 + 0.95 - y_ultima) * 0.5, ESC_TOPE - 0.05), Vector3(0.07, P2 + 0.95 - y_ultima, 0.07), oscura)
 	for i in range(2, ESC_PASOS):
 		var zb := z0 + (i + 0.5) * ESC_HUELLA
 		var piso_b := PB + i * alto
 		var alto_b := (PB + (zb - z0) * pendiente + 0.9) - piso_b
-		_caja(e, Vector3(-2.93, piso_b + alto_b * 0.5, zb), Vector3(0.025, alto_b, 0.025), madera)
-	var ini := Vector3(-2.93, y_pilar + 0.9, z_pilar)
-	var fin := Vector3(-2.93, P2 + 0.9, ESC_TOPE)
+		_caja(e, Vector3(-4.73, piso_b + alto_b * 0.5, zb), Vector3(0.025, alto_b, 0.025), madera)
+	var ini := Vector3(-4.73, y_pilar + 0.9, z_pilar)
+	var fin := Vector3(-4.73, P2 + 0.9, ESC_TOPE)
 	_caja(e, (ini + fin) * 0.5, Vector3(0.06, 0.05, (fin - ini).length()), madera, false, Vector3(-ang, 0, 0))
 	# Pasamanos del muro (fierro con soportes) para el que sube.
 	var fierro := _m_color(Color(0.2, 0.15, 0.12))
-	var p_ini := Vector3(-3.74, PB + 0.9 + ESC_HUELLA * pendiente, z0 + ESC_HUELLA)
-	var p_fin := Vector3(-3.74, P2 + 0.9, ESC_TOPE - 0.1)
+	var p_ini := Vector3(-5.54, PB + 0.9 + ESC_HUELLA * pendiente, z0 + ESC_HUELLA)
+	var p_fin := Vector3(-5.54, P2 + 0.9, ESC_TOPE - 0.1)
 	_caja(e, (p_ini + p_fin) * 0.5, Vector3(0.035, 0.035, (p_fin - p_ini).length()), fierro, false, Vector3(-ang, 0, 0))
 	for t in [0.1, 0.5, 0.9]:
 		var sp: Vector3 = p_ini.lerp(p_fin, t)
@@ -610,11 +614,11 @@ func _escalera(c: Node3D) -> void:
 	for i in range(1, ESC_PASOS):
 		var fb := CollisionShape3D.new()
 		fb.shape = bb
-		fb.position = Vector3(-2.93, PB + i * alto + 0.5, z0 + (i + 0.5) * ESC_HUELLA)
+		fb.position = Vector3(-4.73, PB + i * alto + 0.5, z0 + (i + 0.5) * ESC_HUELLA)
 		tope.add_child(fb)
 	# Ampolleta del cajón de la escalera, con su interruptor.
-	_luz_interior(e, Vector3(-3.35, P2 + 2.3, -6.4), Color(1.0, 0.82, 0.55), 0.45, 4.0)
-	_cilindro(e, Vector3(-3.35, P2 + 2.47, -6.4), 0.05, 0.05, 0.1, _m_color(Color(1.0, 0.9, 0.7), 2.0), 8)
+	_luz_interior(e, Vector3(-5.15, P2 + 2.3, -6.4), Color(1.0, 0.82, 0.55), 0.45, 4.0)
+	_cilindro(e, Vector3(-5.15, P2 + 2.47, -6.4), 0.05, 0.05, 0.1, _m_color(Color(1.0, 0.9, 0.7), 2.0), 8)
 
 
 func _living(c: Node3D, madera: Material) -> void:
@@ -672,8 +676,8 @@ func _living(c: Node3D, madera: Material) -> void:
 		_cuadro(l, Vector3(0.88, PB + 1.55 + (k % 2) * 0.12, -6.75 + k * 0.4), Vector2(0.22, 0.28), -PI * 0.5, Color(0.7, 0.65, 0.55))
 	_quad(l, Vector3(-1.4, PB + 2.05, -9.78), Vector2(0.28, 0.28), _m_recorte("reloj"), 0.0)
 	# Luz de techo (lámpara de lágrimas, cálida).
-	_luz_interior(l, Vector3(-1.4, PB + 2.3, -7.4), Color(1.0, 0.78, 0.5), 0.9, 5.5)
-	_cilindro(l, Vector3(-1.4, PB + 2.45, -7.4), 0.25, 0.1, 0.15, _m_color(Color(0.9, 0.85, 0.7), 1.0), 8)
+	_luz_interior(l, Vector3(-2.2, PB + 2.3, -7.4), Color(1.0, 0.78, 0.5), 0.9, 6.0)
+	_cilindro(l, Vector3(-2.2, PB + 2.45, -7.4), 0.25, 0.1, 0.15, _m_color(Color(0.9, 0.85, 0.7), 1.0), 8)
 
 
 func _pieza_abuela(c: Node3D, madera: Material) -> void:
@@ -830,6 +834,7 @@ func _ventanas_interiores(c: Node3D, madera: Material) -> void:
 	c.add_child(v)
 	var lista := [
 		[Vector3(-2.5, 1.9, -9.8), 0.0, Vector2(1.0, 1.2), false, true, true],  # living, a la calle
+		[Vector3(-4.1, 1.9, -9.8), 0.0, Vector2(1.0, 1.2), false, true, true],  # living ampliado, a la calle
 		[Vector3(2.5, 1.9, -9.8), 0.0, Vector2(1.0, 1.2), false, true, true],  # pieza de la abuela, a la calle
 		[Vector3(3.8, 1.9, -6.0), -PI * 0.5, Vector2(1.0, 1.2), false, true, false],  # abuela, al lado (respaldo de la cama)
 		[Vector3(-2.2, 1.9, -0.2), PI, Vector2(1.0, 1.2), true, false, false],  # baño, al patio

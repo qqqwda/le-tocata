@@ -72,7 +72,7 @@ func _correr() -> void:
 	await _foto("despertar_pieza_pato")
 	await juego._on_abuela()
 	await juego._on_caja_pato()
-	_mirar(Vector3(0.2, 2.0, -9.3), Vector3(-1.8, 0.8, -6.0))
+	_mirar(Vector3(0.2, 2.0, -9.3), Vector3(-2.7, 0.8, -6.0))
 	await _foto("living_en_mudanza")
 	for i in juego.BASURA.size():
 		juego._on_basura(i)
@@ -88,7 +88,7 @@ func _correr() -> void:
 		await _cuadros(3)
 		juego._on_accion_libre()
 	_revisar(juego.cajas_movidas == juego.mudanza.CAJAS_LIVING.size(), "cajas: %d" % juego.cajas_movidas)
-	_mirar(Vector3(0.2, 2.0, -9.3), Vector3(-1.8, 0.6, -5.8))
+	_mirar(Vector3(0.2, 2.0, -9.3), Vector3(-2.7, 0.6, -5.8))
 	await _foto("escenario_de_cajas")
 	await _hasta(func(): return juego._telefono_suena, 10.0, "no sonó el teléfono")
 	await juego._on_cosa_casa("telefono")
@@ -185,7 +185,7 @@ func _correr() -> void:
 					await _foto("bastian_escalera")
 		if juego.fase == F.TOCATA and juego.adentro.size() >= 6 and not fotos.has("living"):
 			fotos["living"] = true
-			_mirar(Vector3(0.3, 2.0, -9.4), juego._centro_escenario() + Vector3(0, 0.8, 0))
+			_mirar(Vector3(-1.1, 2.3, -9.55), juego._centro_escenario() + Vector3(0, 0.8, 0))
 			await _foto("tocata_living")
 			_mirar(Vector3(2.2, 2.0, -0.6), Vector3(0.6, 1.0, -3.0))
 			await _foto("tocata_cocina")
@@ -211,10 +211,10 @@ func _correr() -> void:
 			_revisar(juego.banda.repertorio == "canaleta_living", "el segundo set no es de Canaleta Rota (%s)" % juego.banda.repertorio)
 			_revisar(juego.canaleta.size() == 4, "Canaleta Rota no son cuatro")
 			await _seg(1.5)
-			_mirar(Vector3(0.3, 2.0, -9.4), juego._centro_escenario() + Vector3(0, 0.8, -0.8))
+			_mirar(Vector3(-1.1, 2.3, -9.55), juego._centro_escenario() + Vector3(0, 0.8, -0.8))
 			await _foto("canaleta_tocando")
 			# De lado, desde la puerta del pasillo: la banda sin el público delante.
-			_mirar(Vector3(-0.45, 1.75, -5.5), Vector3(-2.0, 0.95, -6.4))
+			_mirar(Vector3(-0.45, 1.75, -5.5), Vector3(-3.0, 0.95, -6.2))
 			await _foto("canaleta_tocando_lado")
 		# El stage dive desde la escalera (escenas_n2.gd): en el aire y al caer, desde la esquina
 		# de la puerta, por encima de las cabezas.

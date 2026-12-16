@@ -19,7 +19,7 @@ const OJO := 1.6
 
 ## Piezas: [centro x, z, ancho x, largo z, piso]. Se fotografían sus cuatro muros.
 const PIEZAS := {
-	"living": [-1.45, -7.5, 4.7, 4.6, PB],
+	"living": [-2.35, -7.5, 6.5, 4.6, PB],
 	"abuela": [2.45, -7.0, 2.7, 5.6, PB],
 	"pasillo": [-0.6, -2.6, 1.2, 4.8, PB],
 	"bano": [-2.6, -1.3, 2.4, 2.2, PB],
@@ -30,26 +30,26 @@ const PIEZAS := {
 }
 ## Vistas sueltas: [desde, hacia] (posición de la cámara y punto que mira).
 const VISTAS := {
-	"escalera_abajo": [Vector3(-0.6, 2.0, -9.4), Vector3(-3.35, 1.6, -6.4)],
-	"escalera_pie": [Vector3(-2.2, 1.9, -9.5), Vector3(-3.35, 2.6, -5.4)],
-	"escalera_lado": [Vector3(-0.4, 1.8, -6.2), Vector3(-3.6, 2.2, -6.6)],
-	"escalera_subiendo": [Vector3(-3.35, 3.2, -7.2), Vector3(-3.35, 4.4, -4.6)],
-	"escalera_arriba": [Vector3(-2.3, 4.85, -4.5), Vector3(-3.35, 2.6, -7.6)],
-	"escalera_bajando": [Vector3(-3.35, 4.85, -4.55), Vector3(-3.35, 2.2, -8.2)],
-	"llegada_arriba": [Vector3(-3.5, 4.85, -4.75), Vector3(0.0, 4.2, -4.775)],
-	"techo_living": [Vector3(-1.2, 1.4, -8.2), Vector3(-2.8, 3.0, -5.6)],
+	"escalera_abajo": [Vector3(-0.6, 2.0, -9.4), Vector3(-5.15, 1.6, -6.4)],
+	"escalera_pie": [Vector3(-3.4, 1.9, -9.5), Vector3(-5.15, 2.6, -5.4)],
+	"escalera_lado": [Vector3(-1.0, 1.8, -6.2), Vector3(-5.4, 2.2, -6.6)],
+	"escalera_subiendo": [Vector3(-5.15, 3.2, -7.2), Vector3(-5.15, 4.4, -4.6)],
+	"escalera_arriba": [Vector3(-4.1, 4.85, -4.5), Vector3(-5.15, 2.6, -7.6)],
+	"escalera_bajando": [Vector3(-5.15, 4.85, -4.55), Vector3(-5.15, 2.2, -8.2)],
+	"llegada_arriba": [Vector3(-5.3, 4.85, -4.75), Vector3(0.0, 4.2, -4.775)],
+	"techo_living": [Vector3(-1.2, 1.4, -8.2), Vector3(-4.6, 3.0, -5.6)],
 	"techo_fondo": [Vector3(-1.8, 1.5, -2.9), Vector3(-3.3, 3.0, -4.7)],
-	"pasillo_arriba": [Vector3(-0.3, 4.85, -4.8), Vector3(-3.8, 3.9, -5.0)],
+	"pasillo_arriba": [Vector3(-0.3, 4.85, -4.8), Vector3(-5.6, 3.9, -5.0)],
 	"pasillo_arriba_nico": [Vector3(-2.0, 4.85, -3.2), Vector3(-2.0, 4.2, -8.0)],
 	"puerta_calle": [Vector3(0.0, 2.0, -6.0), Vector3(0.0, 1.6, -10.0)],
 	# La gente de la cocina: desde la puerta del patio, desde la del pasillo y desde la mesa.
 	"cocina_gente_patio": [Vector3(0.9, 2.0, -0.4), Vector3(2.2, 1.2, -2.2)],
 	"cocina_gente_pasillo": [Vector3(0.4, 2.0, -1.9), Vector3(2.6, 1.2, -1.4)],
 	"cocina_gente_mesa": [Vector3(1.4, 2.0, -3.6), Vector3(2.1, 1.2, -1.2)],
-	"living_gente": [Vector3(0.3, 2.1, -9.3), Vector3(-1.6, 1.0, -6.6)],
+	"living_gente": [Vector3(0.3, 2.1, -9.3), Vector3(-2.4, 1.0, -6.6)],
 }
 ## La casa (planta baja y alta): solo se revisa a la gente que está adentro.
-const CASA_MIN := Vector2(-4.0, -9.9)
+const CASA_MIN := Vector2(-5.8, -9.9)
 const CASA_MAX := Vector2(3.9, 0.0)
 ## Las piezas de la planta baja que se fotografían en las fases de la Noche 2 (con gente).
 const PIEZAS_N2 := ["living", "pasillo", "cocina", "abuela", "fondo"]

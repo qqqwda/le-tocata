@@ -15,7 +15,8 @@ const VISTAS := {
 	"aerea_amplia": [Vector3(-60.0, 30.0, -50.0), Vector3(-85.0, 0.0, 0.0)],
 	"living": [Vector3(0.3, 2.1, -5.6), Vector3(-1.6, 1.0, -9.6)],
 	"pieza_abuela": [Vector3(1.4, 2.0, -5.0), Vector3(3.6, 1.0, -8.0)],
-	"escalera": [Vector3(-1.5, 2.0, -9.4), Vector3(-3.35, 2.6, -5.0)],
+	"escalera": [Vector3(-1.5, 2.0, -9.4), Vector3(-5.15, 2.6, -5.0)],
+	"living_ampliado": [Vector3(0.0, 2.0, -9.5), Vector3(-4.5, 1.0, -6.0)],
 	"pieza_nico": [Vector3(-3.3, 4.9, -5.2), Vector3(-1.0, 3.6, -9.6)],
 	"pieza_pato": [Vector3(-0.5, 4.9, -4.3), Vector3(-2.8, 3.4, -0.6)],
 	"bano": [Vector3(-1.5, 2.1, -2.2), Vector3(-3.4, 1.0, -0.6)],
@@ -31,6 +32,8 @@ const VISTAS := {
 	"escenario": [Vector3(2.9, 1.9, 4.3), Vector3(-0.5, 1.2, 1.3)],
 	"publico": [Vector3(2.6, 1.5, 4.2), Vector3(-1.0, 1.0, 8.0)],
 	"fila": [Vector3(6.6, 1.6, -13.4), Vector3(4.5, 1.0, -11.2)],
+	"desde_botilleria": [Vector3(0.5, 1.7, -17.5), Vector3(-1.5, 2.6, -9.0)],
+	"aerea_casa": [Vector3(-3.0, 18.0, -19.0), Vector3(-3.0, 0.0, -4.0)],
 }
 
 const Asistente := preload("res://scripts/demo/asistente.gd")

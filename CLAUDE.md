@@ -89,7 +89,7 @@ Todo el código, los comentarios, los nodos y los textos van **en español**. Ma
 - `scripts/demo/juego.gd` es el **director del demo**: fases, interactuables, fila, cobro, ruido, cortes de luz, la banda en el escenario, la vecina en la ventana, el recuerdo y los finales.
 - `scripts/demo/hud.gd` es la interfaz con estética de terminal verde. `hablar()` muestra una caja de diálogo y espera E o Espacio (en la prueba, `auto_avanzar`). `elegir()` ofrece opciones con las teclas 1 a 3. `decir()` pone subtítulos sueltos que no detienen el juego.
 - `scripts/demo/calle.gd` es la gente del pasaje con la que se puede conversar (sopaipillero, cuidador, señora del paradero, cabros, el curao, una niña y un predicador). Tiene frases de tarde y de noche.
-- La **casa se recorre entera**. Los huecos están en `casa.tscn` (CSG `Hueco_*`/`Puerta_*`) y los muebles en `casa_chilena.gd` (`_interior`):
+- La **casa se recorre entera** y ocupa x -5,8..4, z -10..0 (se ensanchó 1,8 m al poniente, `ANCHO_OESTE`, para la tocata del living: el living va de x -5,6 a 0,9 y la escalera sube por el muro poniente en x -5,15; las piezas de atrás siguen terminando en x -3,8). Las zonas "dentro de la casa" (`_suelo()`, `_musica_por_pieza()`, `_nivel_grito()`, la lluvia, `_nico_en_living()` y las herramientas) usan x > -5,7. Los huecos están en `casa.tscn` (CSG `Hueco_*`/`Puerta_*`) y los muebles en `casa_chilena.gd` (`_interior`):
   - primer piso (piso a y=0,42): living-comedor, pieza de la abuela, pasillo, baño con calefón, pieza del fondo y cocina
   - escalera junto al muro poniente
   - segundo piso (piso a y=3,22): pieza de Nico, pieza del Pato y la puerta cerrada del Tata

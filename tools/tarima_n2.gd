@@ -66,10 +66,10 @@ func _correr() -> void:
 	print("baja por adelante: queda en %s" % _txt(r[1]))
 	_revisar(r[1].z < Mudanza.TARIMA_MIN.y - 0.2 and absf(r[1].y - PISO_COLISION) < 0.03, "no bajó por el borde de adelante (queda en %s)" % _txt(r[1]))
 	# 4. Por el borde de adelante no se sube (informativo: la subida es por la tabla).
-	r = await _caminar(Vector3(-1.4, Mudanza.PB, -7.2), PI, "mover_adelante", 0.8)
+	r = await _caminar(Vector3(-1.6, Mudanza.PB, -7.6), PI, "mover_adelante", 0.8)
 	print("contra el borde de adelante: max y %.3f (se sube solo por la tabla)" % r[0])
 	# 5. Control: la escalera de la casa con el mismo método.
-	r = await _caminar(Vector3(-3.35, Mudanza.PB, -9.6), PI, "mover_adelante", 3.5)
+	r = await _caminar(Vector3(-5.15, Mudanza.PB, -9.6), PI, "mover_adelante", 3.5)
 	print("escalera: queda en %s" % _txt(r[1]))
 	_revisar(r[1].y > 3.1, "control: no subió la escalera (queda en %s)" % _txt(r[1]))
 

@@ -1364,7 +1364,7 @@ func _process(delta: float) -> void:
 			b.tocando = suena
 	# La lluvia se oye menos adentro de la casa, y ahogada (sin agudos), como a través del techo.
 	var p := jugador.global_position
-	var adentro_casa := p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0 and p.y > 0.3
+	var adentro_casa := p.x > -5.7 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0 and p.y > 0.3
 	if lluvia.sonando and fase != Fase.RECUERDO:
 		var objetivo := -11.0 if adentro_casa else -2.0
 		lluvia.volumen_db = lerpf(lluvia.volumen_db, objetivo, minf(1.0, delta * 2.0))
@@ -1388,11 +1388,11 @@ func _musica_por_pieza(p: Vector3, delta: float) -> void:
 		pieza = "normal"                      # la radio del Tata o el recuerdo: como siempre
 	elif p.y > 2.8:
 		pieza = "arriba"
-	elif p.x > -3.9 and p.x < 1.0 and p.z > -10.0 and p.z < -5.1:
+	elif p.x > -5.7 and p.x < 1.0 and p.z > -10.0 and p.z < -5.1:
 		pieza = "living"
 	elif p.x > 0.2 and p.x < 3.8 and p.z > -4.0 and p.z < 0.0:
 		pieza = "cocina"                      # lejos de la banda: con el tope del pasillo, la voz quedaba +12 dB
-	elif p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0:
+	elif p.x > -5.7 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0:
 		pieza = "abajo"                        # el pasillo
 	r.max_db = lerpf(r.max_db, MUSICA_TOPE_DB[pieza], minf(1.0, delta * 2.0))
 
@@ -1442,9 +1442,9 @@ func _nivel_grito() -> float:
 	var lugar := 0.3
 	if p.y > 2.8:
 		lugar = 0.1
-	elif p.x > -3.9 and p.x < 1.0 and p.z > -10.0 and p.z < -5.1:
+	elif p.x > -5.7 and p.x < 1.0 and p.z > -10.0 and p.z < -5.1:
 		lugar = 1.0                            # living
-	elif p.x > -3.9 and p.x < 3.9 and p.z > -5.1 and p.z < 0.0:
+	elif p.x > -5.7 and p.x < 3.9 and p.z > -5.1 and p.z < 0.0:
 		lugar = 0.65                            # el pasillo
 	var vol := 1.0 if banda.volumen_db > -7.0 else 0.6
 	return lugar * vol
@@ -1878,7 +1878,7 @@ func _bajan_equipos() -> void:
 	# Entran a la casa y esperan junto a la tarima (los de la tarima, en el borde).
 	for k in canaleta.size():
 		var m: Node3D = canaleta[k]
-		var lugar: Vector3 = mudanza.BORDE_BANDA[k][0] if k < 2 else mudanza.CANALETA_LIVING[k][0]
+		var lugar: Vector3 = mudanza.BORDE_BANDA[k][0]
 		m.ir_a([PUERTA_AFUERA + Vector3(k * 0.3, 0, 0), PUERTA_ADENTRO, lugar])
 		m.mirar_a = Vector3(-0.2, 1.4, -8.0)
 	# Entran estilando: un charco en la entrada.
@@ -1981,16 +1981,13 @@ func _empezar_fiesta() -> void:
 	if _canaleta_estado < 4:
 		_entran_solos()  # (no pasa en el juego: el set espera a que armen)
 	_canaleta_estado = 5
-	# Suben a su lugar: los de la tarima por el borde si están ahí; si no (venían atrasados), ya.
+	# Suben a su lugar por el borde de la tarima si están ahí; si no (venían atrasados), ya.
 	for k in canaleta.size():
 		var b: Node3D = canaleta[k]
 		if not is_instance_valid(b):
 			continue
-		if k < 2 and b.position.distance_to(mudanza.BORDE_BANDA[k][0]) < 1.0:
-			b.ir_a(mudanza.ruta_tarima(k, true))
-			b.llego.connect(_subir_canaleta.bind(b, k), CONNECT_ONE_SHOT)
-		elif k >= 2 and b.position.distance_to(mudanza.CANALETA_LIVING[k][0]) < 1.5:
-			b.ir_a([mudanza.CANALETA_LIVING[k][0]])
+		if b.position.distance_to(mudanza.BORDE_BANDA[k][0]) < 1.0:
+			b.ir_a(mudanza.ruta_tarima(k, true, mudanza.CANALETA_LIVING[k][0]))
 			b.llego.connect(_subir_canaleta.bind(b, k), CONNECT_ONE_SHOT)
 		else:
 			b.ir_a([])
@@ -2302,7 +2299,9 @@ func _recuerdo() -> void:
 const TABLERO_N2 := Vector3(3.66, 1.7, -1.2)
 ## Donde esperan los Picaflores mientras no tocan: frente a la tarima, del lado del living
 ## (detrás de la tarima, en +z, está el muro de la pieza del fondo).
-const ESPERA_PICAFLORES := [Vector3(-2.3, 0.42, -7.3), Vector3(-1.3, 0.42, -7.1)]
+## Donde esperan los Picaflores fuera de la tarima (antes de probar y en el entretiempo): atrás
+## del público, junto a la ventana de la calle, sin pisar LUGARES_LIVING ni el paso a la escalera.
+const ESPERA_PICAFLORES := [Vector3(-2.75, 0.42, -9.45), Vector3(-3.45, 0.42, -9.45)]
 
 
 ## Un relámpago cada pocos segundos mientras dure el recuerdo (la luz se borra con `brillo`).

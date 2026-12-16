@@ -18,8 +18,9 @@ const PB := 0.42
 const ALTO_CABLE := 0.024
 ## Alto de la tarima (cajas de bebida de 15 cm y tablas de 3 cm).
 const ALTO_TARIMA := 0.18
-## Rincón donde estaba el sofá: la tarima (x y z mínimos y máximos).
-const TARIMA_MIN := Vector2(-2.85, -6.55)
+## La tarima contra el muro del fondo del living, del pie de la escalera hasta cerca de la puerta
+## del pasillo (x y z mínimos y máximos): 3,3 x 1,7 m, caben los cuatro de Canaleta Rota arriba.
+const TARIMA_MIN := Vector2(-4.55, -6.95)
 const TARIMA_MAX := Vector2(-1.25, -5.25)
 ## Tabla de subida en el costado oriente de la tarima (el jugador no sube escalones de más de
 ## 8 cm): centro en z, ancho y largo en el suelo (de x -1,25 hacia el pasillo). ~23°.
@@ -50,34 +51,40 @@ const APILADAS := [
 ## La banda en la tarima: [posición, rot_y] del baterista (sentado) y de la guitarrista.
 ## Miran hacia el living y la puerta de la calle (rot ≈ PI mira a -z).
 const BANDA_LIVING := [
-	[Vector3(-2.45, PB + ALTO_TARIMA, -5.55), 2.8],
-	[Vector3(-1.6, PB + ALTO_TARIMA, -5.98), 2.8],
+	[Vector3(-3.0, PB + ALTO_TARIMA, -5.6), PI],
+	[Vector3(-1.85, PB + ALTO_TARIMA, -6.4), PI - 0.3],
 ]
 ## Por dónde suben y bajan los de la banda: [en el suelo frente al borde, arriba del borde].
+## Uno por músico (0 y 1: Picaflores y los mismos lugares de Canaleta; 2 y 3: la Ro y la Coni).
 ## asistente.gd camina sin cambiar de altura hasta llegar a cada punto: así no van hundidos en
 ## la tarima ni flotando sobre el piso; solo "suben el escalón" justo en el borde.
 const BORDE_BANDA := [
-	[Vector3(-2.62, PB, -6.62), Vector3(-2.62, PB + ALTO_TARIMA, -6.48)],
-	[Vector3(-1.45, PB, -6.62), Vector3(-1.45, PB + ALTO_TARIMA, -6.48)],
+	[Vector3(-2.45, PB, -7.02), Vector3(-2.45, PB + ALTO_TARIMA, -6.88)],
+	[Vector3(-1.85, PB, -7.02), Vector3(-1.85, PB + ALTO_TARIMA, -6.88)],
+	[Vector3(-3.95, PB, -7.02), Vector3(-3.95, PB + ALTO_TARIMA, -6.88)],
+	[Vector3(-2.2, PB, -7.02), Vector3(-2.2, PB + ALTO_TARIMA, -6.88)],
 ]
 ## Canaleta Rota (segundo set): [posición, rot_y] del Pelusa (batería, la del Tomi), el Joaco
-## (guitarra, arriba de la tarima), la Ro (voz y guitarra) y la Coni (bajo), las dos en el suelo
-## frente a la tarima (el Pelusa y el Joaco suben por BORDE_BANDA, como los Picaflores).
+## (guitarra), la Ro (voz y guitarra, adelante al lado de la escalera) y la Coni (bajo, junto a la
+## batería). Los cuatro arriba de la tarima; suben por BORDE_BANDA.
 const CANALETA_LIVING := [
-	[Vector3(-2.45, PB + ALTO_TARIMA, -5.55), 2.8],
-	[Vector3(-1.6, PB + ALTO_TARIMA, -5.98), 2.8],
-	[Vector3(-2.15, PB, -6.8), PI],
-	[Vector3(-0.85, PB, -6.74), PI - 0.35],
+	[Vector3(-3.0, PB + ALTO_TARIMA, -5.6), PI],
+	[Vector3(-1.85, PB + ALTO_TARIMA, -6.4), PI - 0.3],
+	[Vector3(-3.95, PB + ALTO_TARIMA, -6.35), PI + 0.25],
+	[Vector3(-2.1, PB + ALTO_TARIMA, -5.7), PI - 0.15],
 ]
 ## Donde se dejan los equipos al entrarlos (bombo, ampli, estuche): al borde de la tarima.
-const DESTINO_EQUIPOS := Vector3(-1.9, PB, -6.85)
+const DESTINO_EQUIPOS := Vector3(-2.6, PB, -7.2)
 
 ## Público dentro de la casa (separados ~0,6 m, fuera de muros y muebles; verificado con
 ## tools/captura_mudanza.gd, que avisa ENCERRADA si alguno choca).
+## Tres filas frente a la tarima, a ~0,7 m entre sí, y uno junto a la estufa. Queda libre el paso de
+## la puerta de la calle a la del pasillo (x ≈ -0,7..0,25) y el pie de la escalera.
 const LUGARES_LIVING: Array[Vector3] = [
-	Vector3(-2.4, PB, -7.0), Vector3(-1.8, PB, -7.05), Vector3(-1.2, PB, -7.0), Vector3(0.0, PB, -7.05),
-	Vector3(-2.0, PB, -7.65), Vector3(-1.45, PB, -7.65), Vector3(-0.85, PB, -7.6), Vector3(-0.25, PB, -7.65),
-	Vector3(-1.8, PB, -8.25), Vector3(-0.6, PB, -8.25),
+	Vector3(-3.85, PB, -7.6), Vector3(-3.15, PB, -7.6), Vector3(-2.45, PB, -7.6), Vector3(-1.75, PB, -7.6), Vector3(-1.05, PB, -7.6),
+	Vector3(-3.5, PB, -8.25), Vector3(-2.8, PB, -8.25), Vector3(-2.1, PB, -8.25), Vector3(-1.4, PB, -8.25),
+	Vector3(-3.85, PB, -8.9), Vector3(-3.15, PB, -8.9), Vector3(-2.45, PB, -8.9), Vector3(-1.75, PB, -8.9),
+	Vector3(0.5, PB, -7.55),
 ]
 ## En la cocina, sin tapar el paso de la puerta del patio (0,8; -0,35) a la del pasillo (0,1; -1,8).
 const LUGARES_COCINA: Array[Vector3] = [
@@ -181,7 +188,7 @@ func vaciar_living() -> void:
 func _sofa_envuelto(padre: Node3D) -> void:
 	var s := Node3D.new()
 	s.name = "Sofa_Envuelto"
-	s.position = Vector3(-3.35, PB, -6.12)
+	s.position = Vector3(-5.15, PB, -6.12)
 	padre.add_child(s)
 	var largo := 1.45
 	casa._caja(s, Vector3(0, 0.41, 0), Vector3(0.8, 0.82, largo), casa._m_tri("tela_lana", Color(0.42, 0.3, 0.22), Vector2(2, 2)), true)
@@ -256,10 +263,10 @@ func _pilas(padre: Node3D) -> void:
 	_caja_fija(padre, "Caja_Loza", "LOZA", Vector3(-1.74, PB, -9.48), 0.05, "FRÁGIL")
 	_caja_fija(padre, "Caja_Cocina", "COCINA", Vector3(-1.72, PB + 0.38, -9.5), -0.1)
 	# Contra la escalera: ropa, fotos y la caja del Pato (el director la puede esconder).
-	_caja_fija(padre, "Caja_Ropa", "ROPA ABUELA", Vector3(-2.62, PB, -8.12), PI * 0.5 + 0.03)
-	_caja_fija(padre, "Caja_Fotos", "FOTOS", Vector3(-2.62, PB, -7.6), PI * 0.5 - 0.05)
-	_caja_fija(padre, "Caja_No_Abrir", "NO ABRIR", Vector3(-2.6, PB + 0.38, -8.05), PI * 0.5 - 0.1)
-	var pato := _caja_fija(padre, "Caja_Pato", "PATO", Vector3(-2.64, PB + 0.38, -7.6), PI * 0.5 + 0.08, "", Vector3(0.42, 0.3, 0.36))
+	_caja_fija(padre, "Caja_Ropa", "ROPA ABUELA", Vector3(-4.42, PB, -8.12), PI * 0.5 + 0.03)
+	_caja_fija(padre, "Caja_Fotos", "FOTOS", Vector3(-4.42, PB, -7.6), PI * 0.5 - 0.05)
+	_caja_fija(padre, "Caja_No_Abrir", "NO ABRIR", Vector3(-4.4, PB + 0.38, -8.05), PI * 0.5 - 0.1)
+	var pato := _caja_fija(padre, "Caja_Pato", "PATO", Vector3(-4.44, PB + 0.38, -7.6), PI * 0.5 + 0.08, "", Vector3(0.42, 0.3, 0.36))
 	_cinta(pato, Vector3(0.0, 0.3, 0.0))
 	# Alfombra enrollada, parada contra el muro oriente entre la vitrina y la puerta de la
 	# abuela (en el rincón de la calle chocaba con la ventana y tapaba el pie de la escalera).
@@ -297,7 +304,7 @@ func _diarios(padre: Node3D) -> void:
 	padre.add_child(d)
 	# [x, z, rot, capa]: cada capa va 1,2 cm sobre la anterior (y la primera 1,2 cm sobre el piso).
 	var hojas := [[-1.35, -8.8, 0.3, 0], [-1.1, -8.95, -0.5, 1], [0.15, -8.6, 1.2, 0],
-		[-2.1, -6.98, 0.9, 0], [-2.0, -9.1, -0.2, 0]]
+		[-2.9, -9.25, 0.9, 0], [-2.0, -9.1, -0.2, 0]]
 	for h in hojas:
 		var mi := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
@@ -392,10 +399,10 @@ func armar_escenario() -> void:
 	# Cajas de bebida plásticas (sin marca) como patas.
 	var colores := [Color(0.7, 0.12, 0.1), Color(0.85, 0.65, 0.1), Color(0.15, 0.4, 0.2), Color(0.7, 0.12, 0.1), Color(0.15, 0.3, 0.6), Color(0.85, 0.65, 0.1)]
 	var k := 0
-	for fx in [0.22, 0.5, 0.78]:
+	for fx in [0.08, 0.3, 0.5, 0.7, 0.92]:
 		for fz in [0.18, 0.82]:
 			var p := Vector3(TARIMA_MIN.x + ancho * fx, PB + 0.075, TARIMA_MIN.y + fondo * fz)
-			casa._caja(_escenario, p, Vector3(0.4, 0.15, 0.3), casa._m_color(colores[k]), false, Vector3(0, (k % 3 - 1) * 0.06, 0))
+			casa._caja(_escenario, p, Vector3(0.4, 0.15, 0.3), casa._m_color(colores[k % colores.size()]), false, Vector3(0, (k % 3 - 1) * 0.06, 0))
 			# Asas de la caja (huecos oscuros en los costados largos).
 			for lado in [-1.0, 1.0]:
 				casa._caja(_escenario, p + Vector3(0, 0.03, lado * 0.155).rotated(Vector3.UP, (k % 3 - 1) * 0.06), Vector3(0.14, 0.04, 0.012), casa._m_color(Color(0.05, 0.05, 0.05)), false, Vector3(0, (k % 3 - 1) * 0.06, 0))
@@ -408,7 +415,7 @@ func armar_escenario() -> void:
 		var tono := Color(0.62, 0.47, 0.32).darkened((i % 3) * 0.08)
 		casa._caja(_escenario, Vector3(cx + (i % 2) * 0.02 - 0.01, PB + 0.15 + 0.015, z), Vector3(ancho, 0.03, ancho_tabla), casa._m_tri("madera", tono))
 	# Alfombra vieja bajo la batería (1 cm sobre las tablas).
-	casa._caja(_escenario, Vector3(TARIMA_MIN.x + 0.5, PB + ALTO_TARIMA + 0.015, cz), Vector3(0.95, 0.01, fondo - 0.1), casa._m_tri("alfombra", Color(0.8, 0.7, 0.7), Vector2(0.5, 0.71)))
+	casa._caja(_escenario, Vector3(BANDA_LIVING[0][0].x, PB + ALTO_TARIMA + 0.015, cz), Vector3(1.2, 0.01, fondo - 0.1), casa._m_tri("alfombra", Color(0.8, 0.7, 0.7), Vector2(0.5, 0.71)))
 	# Colisión: un solo bloque.
 	var col := StaticBody3D.new()
 	col.name = "Colision_Tarima"
@@ -448,11 +455,12 @@ func _rampa_tarima() -> void:
 	_escenario.add_child(rampa)
 
 
-## Ruta de un músico (k: 0 baterista, 1 guitarrista) para subir a su lugar o bajar al borde.
-func ruta_tarima(k: int, subir: bool) -> Array:
+## Ruta de un músico (k: su borde en BORDE_BANDA) para subir a su lugar o bajar al borde. Sin
+## destino, sube al lugar de los Picaflores (BANDA_LIVING).
+func ruta_tarima(k: int, subir: bool, destino = null) -> Array:
 	var borde: Array = BORDE_BANDA[k]
 	if subir:
-		return [borde[0], borde[1], BANDA_LIVING[k][0]]
+		return [borde[0], borde[1], destino if destino != null else BANDA_LIVING[k][0]]
 	return [borde[1], borde[0]]
 
 
@@ -535,7 +543,7 @@ func armar_canaleta() -> void:
 	# El ampli: 1 cm sobre lo más alto del sofá envuelto (las cuerdas, a 0,89 m), mirando al living.
 	var a := Node3D.new()
 	a.name = "Ampli_Ro"
-	a.position = Vector3(-3.3, PB + 0.9, -6.0)
+	a.position = Vector3(-5.1, PB + 0.9, -6.0)
 	a.rotation.y = PI * 0.5 - 0.15
 	c.add_child(a)
 	casa._caja(a, Vector3(0, 0.21, 0), Vector3(0.5, 0.42, 0.26), casa._m_tri("tela_cuero", Color(0.35, 0.2, 0.12), Vector2(3, 3)))
@@ -550,7 +558,7 @@ func armar_canaleta() -> void:
 	# El bombo del Pelusa, acostado bajo la escalera, con el tarro de pintura adentro.
 	var b := Node3D.new()
 	b.name = "Bombo_Pelusa"
-	b.position = Vector3(-3.4, PB, -7.3)
+	b.position = Vector3(-5.2, PB, -7.3)
 	b.rotation.y = 0.25
 	c.add_child(b)
 	casa._cilindro(b, Vector3(0, 0.27, 0), 0.26, 0.26, 0.38, casa._m_color(Color(0.15, 0.25, 0.5)), 12, false, Vector3(PI * 0.5, 0, 0))

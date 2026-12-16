@@ -11,10 +11,10 @@ const Asistente := preload("res://scripts/demo/asistente.gd")
 
 const VISTAS := {
 	"living_puerta": [Vector3(0.05, 1.65, -9.55), Vector3(-1.9, 0.8, -5.8)],
-	"living_escenario": [Vector3(-1.0, 1.85, -5.45), Vector3(-0.6, 0.9, -9.6)],
-	"living_esquina": [Vector3(0.2, 2.45, -9.6), Vector3(-1.6, 0.4, -6.4)],
-	"escalera": [Vector3(0.3, 1.6, -7.3), Vector3(-3.3, 0.8, -6.6)],
-	"tarima": [Vector3(-0.6, 1.5, -7.6), Vector3(-2.0, 0.6, -5.6)],
+	"living_escenario": [Vector3(-2.8, 1.85, -5.45), Vector3(-1.6, 0.9, -9.6)],
+	"living_esquina": [Vector3(0.2, 2.45, -9.6), Vector3(-2.6, 0.4, -6.4)],
+	"escalera": [Vector3(0.3, 1.6, -7.3), Vector3(-5.1, 0.8, -6.6)],
+	"tarima": [Vector3(-0.3, 1.7, -8.6), Vector3(-2.9, 0.6, -5.8)],
 	"cocina": [Vector3(3.3, 1.75, -0.45), Vector3(0.6, 0.6, -2.4)],
 	"cocina_entrada": [Vector3(1.6, 1.4, -2.4), Vector3(0.5, 0.42, -0.9)],
 	"pasillo": [Vector3(-0.6, 1.65, -0.45), Vector3(-0.5, 0.6, -5.4)],

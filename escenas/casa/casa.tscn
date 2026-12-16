@@ -19,8 +19,8 @@
 use_collision = true
 
 [node name="Volumen_Casa" type="CSGBox3D" parent="Estructura"]
-position = Vector3(0, 3, -5)
-size = Vector3(8, 6, 10)
+position = Vector3(-0.9, 3, -5)
+size = Vector3(9.8, 6, 10)
 material = ExtResource("m_madera")
 
 [node name="Hueco_Cocina" type="CSGBox3D" parent="Estructura"]
@@ -43,8 +43,8 @@ material = ExtResource("m_madera")
 
 [node name="Hueco_Living" type="CSGBox3D" parent="Estructura"]
 operation = 2
-position = Vector3(-1.45, 1.7, -7.5)
-size = Vector3(4.7, 2.6, 4.6)
+position = Vector3(-2.35, 1.7, -7.5)
+size = Vector3(6.5, 2.6, 4.6)
 material = ExtResource("m_papel")
 
 [node name="Hueco_Pieza_Abuela" type="CSGBox3D" parent="Estructura"]
@@ -109,7 +109,7 @@ material = ExtResource("m_papel")
 
 [node name="Hueco_Escalera" type="CSGBox3D" parent="Estructura"]
 operation = 2
-position = Vector3(-3.35, 4.35, -6.8)
+position = Vector3(-5.15, 4.35, -6.8)
 size = Vector3(0.9, 2.9, 3.2)
 material = ExtResource("m_papel")
 
@@ -127,8 +127,8 @@ material = ExtResource("m_papel")
 
 [node name="Hueco_Pasillo_Arriba" type="CSGBox3D" parent="Estructura"]
 operation = 2
-position = Vector3(-1.9, 4.5, -4.775)
-size = Vector3(3.8, 2.6, 0.95)
+position = Vector3(-2.8, 4.5, -4.775)
+size = Vector3(5.6, 2.6, 0.95)
 material = ExtResource("m_papel")
 
 [node name="Puerta_Pasillo_Pato" type="CSGBox3D" parent="Estructura"]
@@ -144,15 +144,15 @@ size = Vector3(0.9, 2.1, 0.5)
 material = ExtResource("m_papel")
 
 [node name="Techo_Dos_Aguas" type="CSGPolygon3D" parent="."]
-position = Vector3(0, 6, 0.3)
+position = Vector3(-0.9, 6, 0.3)
 use_collision = true
-polygon = PackedVector2Array(-4.4, -0.1, 0, 2.6, 4.4, -0.1, 4, -0.1, 0, 2.35, -4, -0.1)
+polygon = PackedVector2Array(-5.3, -0.1, 0, 2.6, 5.3, -0.1, 4.9, -0.1, 0, 2.35, -4.9, -0.1)
 depth = 10.6
 material = ExtResource("m_techo")
 
 [node name="Frontones" type="CSGPolygon3D" parent="."]
-position = Vector3(0, 6, 0)
-polygon = PackedVector2Array(-4, 0, 4, 0, 0, 2.3)
+position = Vector3(-0.9, 6, 0)
+polygon = PackedVector2Array(-4.9, 0, 4.9, 0, 0, 2.3)
 depth = 10.0
 material = ExtResource("m_madera")
 
@@ -175,6 +175,11 @@ material = ExtResource("m_vidrio")
 
 [node name="Ventana_Frontal_1" type="CSGBox3D" parent="Ventanas"]
 position = Vector3(-2.5, 1.9, -10.02)
+size = Vector3(1, 1.2, 0.04)
+material = ExtResource("m_calida")
+
+[node name="Ventana_Frontal_5" type="CSGBox3D" parent="Ventanas"]
+position = Vector3(-4.1, 1.9, -10.02)
 size = Vector3(1, 1.2, 0.04)
 material = ExtResource("m_calida")
 
@@ -209,12 +214,12 @@ size = Vector3(0.04, 1.3, 1)
 material = ExtResource("m_vidrio")
 
 [node name="Ventana_Lateral_Izq_1" type="CSGBox3D" parent="Ventanas"]
-position = Vector3(-4.02, 1.9, -5)
+position = Vector3(-5.82, 1.9, -5)
 size = Vector3(0.04, 1.2, 1)
 material = ExtResource("m_vidrio")
 
 [node name="Ventana_Lateral_Izq_2" type="CSGBox3D" parent="Ventanas"]
-position = Vector3(-4.02, 4.5, -5)
+position = Vector3(-5.82, 4.5, -5)
 size = Vector3(0.04, 1.3, 1)
 material = ExtResource("m_vidrio")
 

@@ -236,7 +236,7 @@ func _ir(destino: Vector3, mirar: Vector3) -> void:
 
 
 func _en_casa(p: Vector3) -> bool:
-	return p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0
+	return p.x > -5.7 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0
 
 
 func _piso(p: Vector3) -> float:

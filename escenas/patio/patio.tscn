@@ -91,9 +91,9 @@ size = Vector3(0.1, 1.8, 25)
 material = ExtResource("m_cerco")
 
 [node name="Cerco_Costado_Casa" type="CSGBox3D" parent="Cercos"]
-position = Vector3(-5.25, 0.9, -0.5)
+position = Vector3(-6.15, 0.9, -0.5)
 use_collision = true
-size = Vector3(2.5, 1.8, 0.1)
+size = Vector3(0.7, 1.8, 0.1)
 material = ExtResource("m_cerco")
 
 [node name="Poste_Porton" type="CSGBox3D" parent="Cercos"]

@@ -237,7 +237,7 @@ func _physics_process(delta: float) -> void:
 
 ## Qué hay bajo los pies (por zonas: la casa, el patio, la plaza y el resto).
 func _suelo(p: Vector3) -> String:
-	if p.y > 0.3 and p.x > -3.9 and p.x < 3.9 and p.z > -9.95 and p.z < 0.0:
+	if p.y > 0.3 and p.x > -5.7 and p.x < 3.9 and p.z > -9.95 and p.z < 0.0:
 		if p.y < 2.0:
 			if p.x > 0.2 and p.z > -4.0:
 				return "baldosa"  # cocina
