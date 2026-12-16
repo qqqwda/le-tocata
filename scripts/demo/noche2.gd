@@ -1276,7 +1276,7 @@ func _ruta_al_publico() -> Array:
 		ruta.append(mudanza.LUGARES_LIVING[i] + jit)
 	elif i < n_l + n_p:
 		ruta.append(RUTA_COCINA[0])
-		ruta.append(mudanza.LUGARES_PASILLO[i - n_l] + jit)
+		ruta.append(mudanza.LUGARES_PASILLO[i - n_l])  # sin correrlo: va pegado al muro
 	else:
 		ruta.append_array(RUTA_COCINA)
 		ruta.append(mudanza.LUGARES_COCINA[i - n_l - n_p] + jit)
@@ -1288,8 +1288,7 @@ func _cobrar(a: Node3D) -> void:
 		return
 	super(a)
 	var destino: Vector3 = a._ruta.back() if not a._ruta.is_empty() else a.position
-	if destino.z > -5.0:
-		a.mirar_a = Vector3(2.0, 0.42, -2.2) if destino.x > 0.15 else Vector3(-0.6, 0.42, -5.6)
+	a.mirar_a = mudanza.mirar_desde(destino)
 	# La frase de la Noche 1 se cambia por una de esta noche.
 	hud.limpiar_subtitulos()
 	match a.get("nombre"):
@@ -1348,16 +1347,16 @@ func _llega_jauria_invitada() -> void:
 		[Asistente.Estilo.METALERO, "Mono", false, "mono"],
 		[Asistente.Estilo.EMO, "Coca", true, "coca"],
 	]
-	var lugares: Array = mudanza.LUGARES_COCINA
+	var lugares: Array = mudanza.LUGARES_JAURIA_COCINA
 	for k in datos.size():
 		var d: Array = datos[k]
 		var b := _persona(d[0], d[1], LLEGADA, PI, d[2], d[3])
 		b.set_meta("jauria", true)
 		var ruta: Array = [PUERTA_AFUERA, PUERTA_ADENTRO]
 		ruta.append_array(RUTA_COCINA)
-		ruta.append(lugares[(lugares.size() - 1 - k) % lugares.size()])
+		ruta.append(lugares[k % lugares.size()])
 		b.ir_a(ruta)
-		b.mirar_a = RUTA_COCINA[0]
+		b.mirar_a = mudanza.MESA_COCINA
 		b.interactuable.activo = true
 		b.interactuable.texto = "Hablar con %s" % ("el Feña" if k == 0 else ("el Mono" if k == 1 else "la Coca"))
 		b.interactuable.usado.connect(_usar_persona.bind(b))
