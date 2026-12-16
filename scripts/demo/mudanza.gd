@@ -79,6 +79,15 @@ const LUGARES_COCINA: Array[Vector3] = [
 const LUGARES_PASILLO: Array[Vector3] = [
 	Vector3(-0.95, PB, -2.0), Vector3(-0.95, PB, -2.55), Vector3(-0.25, PB, -3.95), Vector3(-0.25, PB, -4.55),
 ]
+## La Jauría invitada, en torno a la mesa de la cocina (aparte de LUGARES_COCINA, que son del
+## público: antes compartían los tres de atrás y quedaban uno dentro del otro).
+const LUGARES_JAURIA_COCINA: Array[Vector3] = [
+	Vector3(2.75, PB, -3.4), Vector3(2.05, PB, -3.72), Vector3(0.95, PB, -2.5),
+]
+## Lo que mira la gente de la cocina: los cinco de adelante conversan en corro (su centro) y los
+## de atrás y la Jauría, la mesa con las sopaipillas.
+const CORRO_COCINA := Vector3(2.08, PB + 1.5, -1.33)
+const MESA_COCINA := Vector3(1.6, PB + 0.78, -3.05)
 
 ## Enchufe de la cocina (en el muro poniente, junto a la puerta del patio).
 const ENCHUFE_COCINA := Vector3(0.2, PB + 0.3, -1.0)
@@ -505,6 +514,16 @@ func armar_equipos() -> void:
 
 
 # ================================================================ alargador
+
+## Hacia dónde mira el público según su lugar en la casa: en el living, a la banda; en el
+## pasillo, hacia el living (de ahí viene la música); en la cocina, al corro o a la mesa.
+func mirar_desde(lugar: Vector3) -> Vector3:
+	if lugar.x > 0.15 and lugar.z > -4.0:
+		return CORRO_COCINA if lugar.z > -2.0 else MESA_COCINA
+	if lugar.z > -5.0:
+		return Vector3(-0.6, PB, -5.6)
+	return (BANDA_LIVING[0][0] + BANDA_LIVING[1][0]) * 0.5 + Vector3(0, 1.0, 0)
+
 
 ## Tiende el alargador por el suelo, del enchufe de la cocina a la zapatilla del escenario.
 ## nuevo = negro; viejo = naranjo, parchado con cinta aislante y con la punta quemada.
