@@ -25,7 +25,10 @@ const PIEZAS := [
 	["pieza del fondo", -2.6, 0.42, -3.6],
 	["cocina", 1.8, 0.42, -1.4],
 	["salida al patio", 0.8, 0.42, -0.35],
-	["pie de la escalera", -3.35, 0.42, -8.3],
+	["pie de la escalera", -3.35, 0.42, -9.4],
+	["mitad de la escalera", -3.35, 1.8, -7.15],
+	["llegada de la escalera", -3.35, 3.22, -4.8],
+	["pasillo de arriba", -1.0, 3.22, -4.8],
 	["pieza de Nico", -1.4, 3.22, -7.0],
 	["pieza del Pato", -1.9, 3.22, -2.4],
 ]

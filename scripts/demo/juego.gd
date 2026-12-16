@@ -2397,7 +2397,7 @@ const COSAS_CASA := {
 	"telefono": [Vector3(-0.17, 1.33, -3.0), "Teléfono"],
 	"colchon_pato": [Vector3(-1.2, 3.5, -1.0), "Colchón"],
 	"ampli_pato": [Vector3(-0.3, 3.75, -3.8), "Ampli viejo"],
-	"puerta_abuelo": [Vector3(-0.1, 4.3, -2.0), "Puerta cerrada"],
+	"puerta_abuelo": [Vector3(-0.1, 4.3, -4.775), "Puerta cerrada"],
 	"compu_nico": [Vector3(-2.2, 4.2, -9.45), "Computador"],
 	"guitarra_nico": [Vector3(-0.2, 3.6, -6.2), "Guitarra"],
 	"radio_fondo": [Vector3(-1.75, 1.0, -3.2), "Radio"],

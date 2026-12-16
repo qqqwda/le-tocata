@@ -231,11 +231,12 @@ func _pilas(padre: Node3D) -> void:
 	_caja_fija(padre, "Caja_No_Abrir", "NO ABRIR", Vector3(-2.6, PB + 0.38, -8.05), PI * 0.5 - 0.1)
 	var pato := _caja_fija(padre, "Caja_Pato", "PATO", Vector3(-2.64, PB + 0.38, -7.6), PI * 0.5 + 0.08, "", Vector3(0.42, 0.3, 0.36))
 	_cinta(pato, Vector3(0.0, 0.3, 0.0))
-	# Alfombra enrollada, parada en el rincón de la ventana.
+	# Alfombra enrollada, parada contra el muro oriente entre la vitrina y la puerta de la
+	# abuela (en el rincón de la calle chocaba con la ventana y tapaba el pie de la escalera).
 	var rollo := Node3D.new()
 	rollo.name = "Alfombra_Enrollada"
-	rollo.position = Vector3(-2.72, PB, -9.62)
-	rollo.rotation = Vector3(0.1, 0, -0.08)
+	rollo.position = Vector3(0.7, PB, -8.2)
+	rollo.rotation = Vector3(0.04, 0, -0.05)
 	padre.add_child(rollo)
 	casa._cilindro(rollo, Vector3(0, 0.75, 0), 0.1, 0.1, 1.5, casa._m_tri("alfombra", Color.WHITE, Vector2(2, 2)), 8, true)
 	casa._cilindro(rollo, Vector3(0, 0.75, 0), 0.045, 0.045, 1.52, casa._m_color(Color(0.35, 0.22, 0.14)), 8)
