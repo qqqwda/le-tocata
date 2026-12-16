@@ -457,7 +457,8 @@ func _process(delta: float) -> void:
 func _clip_modelo() -> String:
 	if sentado:
 		return ""
-	if caminando():
+	# Detenida para conversar con Nico conserva su ruta, pero está quieta: nada de clip de caminar.
+	if caminando() and not en_conversa:
 		return "caminar"
 	if enojada:
 		return "enojo"
