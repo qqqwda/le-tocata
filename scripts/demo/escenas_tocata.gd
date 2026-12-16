@@ -171,6 +171,7 @@ func _hablar_cata() -> void:
 			await juego._linea("Cata", "Si me dejai sacarte una, te firmo con \"pasa x mi flog ;)\".", cata)
 	await juego._linea("Cata", "Ya, mira la cámara. Uno, dos...", cata)
 	var tex := await _sacar_foto()
+	_guardar_foto(tex)
 	juego.hud.foto(tex)
 	await juego._linea("Cata", "Salió la raja. Mira.", cata)
 	await juego._linea("Cata", "...Oye. ¿Quién es el de atrás tuyo?", cata)
@@ -179,6 +180,18 @@ func _hablar_cata() -> void:
 	await juego._linea("Cata", "...Debe ser el flash. Igual la subo.", cata)
 	cata_foto = true
 	juego._terminar_dialogo()
+
+
+## La foto queda guardada con la partida: en la Noche 2 la Cata la sube a su fotolog.
+static func ruta_foto(slot: int) -> String:
+	return "user://foto_cata_%d.png" % slot
+
+
+func _guardar_foto(tex: Texture2D) -> void:
+	var cfg := get_node_or_null("/root/Config")
+	if cfg == null or juego.rapido or tex == null:
+		return
+	tex.get_image().save_png(ruta_foto(cfg.slot))
 
 
 ## Saca la foto desde los ojos de la Cata: Nico de frente y, detrás, una figura que solo

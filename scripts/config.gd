@@ -172,6 +172,20 @@ func guardar_partida(datos: Dictionary, s := -1) -> void:
 	c.save(_ruta_slot(s))
 
 
+## Directores de cada noche. main.tscn trae el de la Noche 1 (juego.gd); para las demás se le
+## cambia el script al nodo Juego antes de que entre al árbol.
+const DIRECTORES := {2: "res://scripts/demo/noche2.gd"}
+
+
+## Abre main.tscn con el director de la noche que dice `pendiente` ("noche", 1 si no dice).
+func abrir_juego(arbol: SceneTree) -> void:
+	var main: Node = load("res://main.tscn").instantiate()
+	var n := int(pendiente.get("noche", 1))
+	if DIRECTORES.has(n):
+		main.get_node("Juego").set_script(load(DIRECTORES[n]))
+	arbol.change_scene_to_node(main)
+
+
 func borrar_partida(s: int) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_ruta_slot(s)))
 

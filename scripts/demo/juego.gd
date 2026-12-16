@@ -173,6 +173,13 @@ var cooler_listo := 0
 var equipos := 0
 var repuso_chelas := false
 var vio_oveja := false
+## Qué noche se juega (juego.gd es la Noche 1; noche2.gd hereda de aquí).
+var noche := 1
+## Lo que pasa a la noche siguiente: cómo terminó con el Rata (-1 no lo encaró, 0 le cobró,
+## 1 lo dejó quedarse, 2 lo echó), si la Cata le sacó la foto y cuántas se tomó.
+var rata_trato := -1
+var cata_foto := false
+var tomadas := 0
 
 ## Para la prueba automática: acorta todos los tiempos.
 var rapido := false
@@ -303,6 +310,11 @@ func _armar() -> void:
 	_crear_personajes()
 	_recolectar_luces()
 	_preparar_escenario()
+	_empezar()
+
+
+## Arranca la noche según la partida a retomar. Cada noche reemplaza esta función.
+func _empezar() -> void:
 	match str(_retomar.get("punto", "")):
 		"noche":
 			_retomar_noche()
@@ -694,7 +706,7 @@ func _elegir(opciones: Array) -> int:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interactuar"):
 		if _puede_reiniciar:
-			get_tree().reload_current_scene()
+			_reiniciar()
 		elif hud.en_dialogo():
 			hud.saltar()
 
@@ -1636,7 +1648,7 @@ func _actualizar_prompt() -> void:
 
 func _proceso_tocata(delta: float) -> void:
 	var t := t_fase
-	var llegadas := LLEGADAS_1 if fase == Fase.TOCATA else LLEGADAS_2
+	var llegadas := _llegadas_del_set()
 	if _llegadas_hechas < llegadas.size() and t >= llegadas[_llegadas_hechas] * _k and fila.size() < FILA.size():
 		_llega_persona()
 		_llegadas_hechas += 1
@@ -1655,11 +1667,7 @@ func _proceso_tocata(delta: float) -> void:
 			_reordenar_fila()
 
 	# Cortes de luz.
-	var cortes: Array[float] = []
-	if fase == Fase.TOCATA:
-		cortes = CORTES_NUEVO_1 if alargador_nuevo else CORTES_VIEJO_1
-	elif not alargador_nuevo:
-		cortes = CORTES_VIEJO_2
+	var cortes := _cortes_del_set()
 	if _cortes_hechos < cortes.size() and t >= cortes[_cortes_hechos] * _k and luz and not _musica_bloqueada:
 		_cortes_hechos += 1
 		_cortar_luz()
@@ -1672,7 +1680,46 @@ func _proceso_tocata(delta: float) -> void:
 	# Pedidos de chela.
 	_proceso_pedidos(delta)
 
-	# Eventos.
+	_eventos_tocata(t)
+
+	# Ruido y volumen.
+	_proceso_ruido(delta)
+
+	for a in adentro:
+		if is_instance_valid(a) and not a in pedidos:
+			a.bailando = banda.sonando and not a.caminando() and not a.hablando
+	for b in jauria + cables:
+		if is_instance_valid(b) and b.instrumento == Asistente.Instrumento.NINGUNO:
+			b.bailando = banda.sonando and not b.hablando and not b.caminando()
+
+	# Fin del set.
+	if fase == Fase.TOCATA and t >= DURACION_SET * _k and luz:
+		_fin_set_1()
+
+
+## Ruta de quien acaba de pagar la entrada: por el pasillo hasta su lugar en el patio.
+func _ruta_al_publico() -> Array:
+	var ruta: Array = PASILLO.duplicate()
+	ruta.append(LUGARES[_lugar_libre % LUGARES.size()] + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2)))
+	return ruta
+
+
+## Segundos (de t_fase) en que llega cada persona a la fila en este set.
+func _llegadas_del_set() -> Array[float]:
+	return LLEGADAS_1 if fase == Fase.TOCATA else LLEGADAS_2
+
+
+## Segundos en que salta el automático en este set.
+func _cortes_del_set() -> Array[float]:
+	if fase == Fase.TOCATA:
+		return CORTES_NUEVO_1 if alargador_nuevo else CORTES_VIEJO_1
+	if not alargador_nuevo:
+		return CORTES_VIEJO_2
+	return []
+
+
+## Lo que pasa a cierta hora del set: el Rata, el perro, el cabro.
+func _eventos_tocata(t: float) -> void:
 	if fase == Fase.TOCATA and not _evento_rata and t >= T_RATA * _k:
 		_evento_rata = true
 		_rata()
@@ -1684,7 +1731,9 @@ func _proceso_tocata(delta: float) -> void:
 			_cabro_llego = true
 			_llega_persona(true)
 
-	# Ruido y volumen.
+
+## El ruido sube con la banda a todo volumen y baja con el volumen bajo; al llenarse, reclamo.
+func _proceso_ruido(delta: float) -> void:
 	_volumen_forzado = maxf(0.0, _volumen_forzado - delta)
 	var musica: bool = banda.sonando
 	# Mientras Nico conversa o revisa algo (diálogo u opciones abiertas), el ruido no sube:
@@ -1705,17 +1754,6 @@ func _proceso_tocata(delta: float) -> void:
 	_senal_ruido()
 	if ruido >= 100.0:
 		_reclamo()
-
-	for a in adentro:
-		if is_instance_valid(a) and not a in pedidos:
-			a.bailando = musica and not a.caminando() and not a.hablando
-	for b in jauria + cables:
-		if is_instance_valid(b) and b.instrumento == Asistente.Instrumento.NINGUNO:
-			b.bailando = musica and not b.hablando and not b.caminando()
-
-	# Fin del set.
-	if fase == Fase.TOCATA and t >= DURACION_SET * _k and luz:
-		_fin_set_1()
 
 
 func _proceso_pedidos(delta: float) -> void:
@@ -1813,8 +1851,7 @@ func _cobrar(a: Node3D) -> void:
 			hud.decir("Vale", "Hola, Nico. Después hablamos, ¿ya?")
 		else:
 			hud.decir("Asistente", FRASES_COBRO[randi() % FRASES_COBRO.size()], -1.0, a.mujer)
-		var ruta: Array = PASILLO.duplicate()
-		ruta.append(LUGARES[_lugar_libre % LUGARES.size()] + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2)))
+		var ruta: Array = _ruta_al_publico()
 		a.mirar_a = MIRAR_ESCENARIO
 		_lugar_libre += 1
 		a.ir_a(ruta)
@@ -1949,6 +1986,7 @@ func _on_rata(r: Node3D) -> void:
 	await _linea("Rata", "¡Wena, Nico! No me mirís así, weón. No ando con ni una.", r)
 	await _linea("Rata", "Yo era amigo del Pato, ¿te acordai? El Rata. Le prestaba la guitarra.", r)
 	var e := await _elegir(["Pásame la luca igual.", "Quédate. Pero por el portón la próxima.", "Fuera de aquí."])
+	rata_trato = e
 	match e:
 		0:
 			await _linea("Rata", "Ya, ya... toma. Rata la wea, Nico.", r)
@@ -2280,7 +2318,43 @@ func _final() -> void:
 	hud.cartel("\n".join(lineas))
 	await _esperar(3.0)
 	_puede_reiniciar = true
-	hud.prompt("[E] Jugar de nuevo")
+	_seguir = true
+	hud.prompt("[E] Seguir a la Noche 2")
+
+
+## Al terminar la noche, E sigue a la siguiente; al perder, vuelve a empezar esta.
+var _seguir := false
+
+
+func _reiniciar() -> void:
+	var cfg := get_node_or_null("/root/Config")
+	if cfg == null or rapido:
+		get_tree().reload_current_scene()
+		return
+	if _seguir:
+		cfg.pendiente = _datos_siguiente_noche()
+		if not str(_retomar.get("punto", "")).begins_with("atajo") and _retomar.get("punto", "") != "tocata":
+			cfg.guardar_partida(cfg.pendiente)
+	else:
+		# Vuelve al último punto de control de esta noche (o a como empezó).
+		var guardada: Dictionary = cfg.info_partida(cfg.slot)
+		cfg.pendiente = guardada if int(guardada.get("noche", 1)) == noche else _retomar
+	cfg.abrir_juego(get_tree())
+
+
+## La partida con que empieza la noche siguiente: las decisiones de esta y las de antes.
+func _datos_siguiente_noche() -> Dictionary:
+	tomadas = maxi(tomadas, borrachera.tomadas)
+	cata_foto = cata_foto or escenas.cata_foto
+	var d := {}
+	for k in _claves_partida():
+		d[k] = get(k)
+	d["bolsillo"] = []
+	d["recuerdos_casa"] = {}
+	d["noche"] = noche + 1
+	d["punto"] = "n%d_tarde" % (noche + 1)
+	d["lugar"] = "Noche %d · El despertar" % (noche + 1)
+	return d
 
 
 func _perder() -> void:
@@ -2512,8 +2586,8 @@ func _guardar(punto: String, lugar: String) -> void:
 	var cfg := get_node_or_null("/root/Config")
 	if cfg == null or rapido or _retomar.get("punto", "") == "tocata":
 		return  # el atajo de la tocata no pisa las partidas guardadas
-	var d := {"punto": punto, "lugar": lugar}
-	for k in CLAVES_PARTIDA:
+	var d := {"punto": punto, "lugar": lugar, "noche": noche}
+	for k in _claves_partida():
 		d[k] = get(k)
 	d["bolsillo"] = Array(bolsillo)
 	cfg.guardar_partida(d)
@@ -2521,8 +2595,13 @@ func _guardar(punto: String, lugar: String) -> void:
 	hud.aviso("Partida guardada", 2.0)
 
 
+## Lo que se guarda en la partida (cada noche agrega lo suyo).
+func _claves_partida() -> Array:
+	return CLAVES_PARTIDA + ["rata_trato", "cata_foto", "tomadas"]
+
+
 func _cargar_claves() -> void:
-	for k in CLAVES_PARTIDA:
+	for k in _claves_partida():
 		if _retomar.has(k):
 			set(k, _retomar[k])
 	bolsillo.clear()

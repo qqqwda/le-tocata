@@ -242,7 +242,10 @@ func _empezar() -> void:
 	var tw := create_tween()
 	tw.tween_property(_negro, "color:a", 1.0, 1.2)
 	await tw.finished
-	get_tree().change_scene_to_file("res://main.tscn")
+	if _config:
+		_config.abrir_juego(get_tree())
+	else:
+		get_tree().change_scene_to_file("res://main.tscn")
 
 
 func _abrir_config() -> void:

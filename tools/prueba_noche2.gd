@@ -1,0 +1,246 @@
+extends SceneTree
+## Prueba automática de la Noche 2: la juega sola en modo rápido (como tools/prueba.gd con la
+## Noche 1), llamando a las mismas funciones que los interactuables, y saca capturas.
+## Uso: godot --path . --resolution 640x480 -s res://tools/prueba_noche2.gd -- salida=capturas/prueba_n2
+## Termina con "PRUEBA N2 OK" o "PRUEBA N2 FALLÓ: ...".
+
+enum F { INTRO, TARDE, BANDA, PRUEBA, CENA, TOCATA, ENTRETIEMPO, TOCATA2, RECUERDO, FINAL, TERMINADO }
+
+var main: Node
+var juego: Node
+var jugador: CharacterBody3D
+var salida := "capturas/prueba_n2"
+var _n := 0
+var _fallo := false
+
+
+func _initialize() -> void:
+	_correr.call_deferred()
+
+
+func _correr() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("salida="):
+			salida = arg.substr(7)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + salida))
+	main = load("res://main.tscn").instantiate()
+	juego = main.get_node("Juego")
+	juego.set_script(load("res://scripts/demo/noche2.gd"))
+	juego.rapido = true
+	# Lo que dejó la Noche 1 (como si se hubiera jugado entera).
+	juego._retomar = {"alargador_nuevo": true, "cuaderno": true, "vecina_amiga": true, "tomadas": 3,
+		"rata_trato": 1, "cata_foto": false, "plata": 9000}
+	root.add_child(main)
+	current_scene = main
+	jugador = main.get_node("Jugador")
+	juego.hud.auto_avanzar = true
+
+	# ---------------------------------------------------------------- despertar y tarde
+	await _hasta(func(): return juego.fase == F.TARDE, 60.0, "no terminó el despertar")
+	await _foto("despertar_pieza_pato")
+	await juego._on_abuela()
+	_mirar(Vector3(0.2, 2.0, -9.3), Vector3(-1.8, 0.8, -6.0))
+	await _foto("living_en_mudanza")
+	for i in juego.BASURA.size():
+		juego._on_basura(i)
+	await _cuadros(2)
+	_tomar("basura")
+	juego._on_tarro()
+	_revisar(juego.basura_botada, "no botó la basura")
+	var dest: Vector3 = juego.mudanza.DESTINO_CAJAS
+	for i in juego.mudanza.CAJAS_LIVING.size():
+		_tomar("caja")
+		await _cuadros(2)
+		_mirar(dest + Vector3(0.9, 1.6, 0.0), dest)
+		await _cuadros(3)
+		juego._on_accion_libre()
+	_revisar(juego.cajas_movidas == juego.mudanza.CAJAS_LIVING.size(), "cajas: %d" % juego.cajas_movidas)
+	_mirar(Vector3(0.2, 2.0, -9.3), Vector3(-1.8, 0.6, -5.8))
+	await _foto("escenario_de_cajas")
+	await _hasta(func(): return juego._telefono_suena, 10.0, "no sonó el teléfono")
+	await juego._on_cosa_casa("telefono")
+	await juego._on_cosa_casa("compu_nico")
+	_revisar(juego.vio_fotolog, "no vio el fotolog")
+	await juego._on_don_lucho()
+	await _cuadros(2)
+	if juego._kevin:
+		await juego._on_kevin()
+	for tipo in ["pack", "hielo"]:
+		_tomar(tipo)
+		juego._on_cooler()
+	_revisar(juego.fase == F.BANDA, "no llegaron los Picaflores (fase %d)" % juego.fase)
+
+	# ---------------------------------------------------------------- banda y prueba
+	await _seg(1.0)
+	_mirar(Vector3(12.0, 1.6, -11.0), Vector3(21.0, 1.2, -11.5))
+	await _foto("llegan_picaflores_lluvia")
+	var esc: Vector3 = juego._centro_escenario()
+	for tipo in ["bombo", "ampli", "estuche"]:
+		_tomar(tipo)
+		_mirar(esc + Vector3(0.3, 1.6, 1.6), esc + Vector3(0, 0.3, 0))
+		await _cuadros(2)
+		juego._on_accion_libre()
+	_revisar(juego.fase == F.PRUEBA, "no pasó a la prueba (equipos %d)" % juego.equipos)
+	juego._on_tablero()
+	await juego._on_zapatilla()
+	_revisar(juego.enchufado, "no enchufó")
+	_mirar(Vector3(-0.2, 2.0, -0.8), Vector3(-0.6, 0.4, -4.5))
+	await _foto("alargador_pasillo")
+	await _hasta(func(): return not juego.charcos.is_empty(), 10.0, "no apareció el primer charco")
+	_mirar(Vector3(0.5, 1.9, -8.6), juego.charcos[0]["nodo"].global_position)
+	await _foto("primer_charco")
+	await _secar_todo()
+	await _hasta(func(): return juego.fase == F.CENA, 40.0, "no llegó la cena")
+	await _seg(1.0)
+	await juego._on_abuela()
+	_revisar(juego.porton != null and juego.porton.activo, "no se activó la puerta de la tocata")
+
+	# ---------------------------------------------------------------- tocata
+	juego._on_porton()
+	_revisar(juego.fase == F.TOCATA, "no empezó la tocata")
+	var fotos := {}
+	var t := 0.0
+	while t < 500.0 and not juego.apagon:
+		await _seg(0.5)
+		t += 0.5
+		if not juego.fila.is_empty() and not juego.fila[0].caminando():
+			juego._usar_persona(juego.fila[0])
+		if not juego.charcos.is_empty() and juego._en_dialogo == 0:
+			await _secar_todo()
+		if not juego.luz and juego.tablero.activo and not juego.apagon:
+			if not fotos.has("corte"):
+				fotos["corte"] = true
+				await _foto("corte_por_agua")
+			juego._on_tablero()
+		if juego.ruido > 75.0 and juego.volumen_alto:
+			juego._on_ampli()
+		elif juego.ruido < 25.0 and not juego.volumen_alto:
+			juego._on_ampli()
+		if not juego.pedidos.is_empty() and juego.chelas > 0 and juego._en_dialogo == 0:
+			if not jugador.cargado:
+				juego._on_cooler()
+			if jugador.cargado and juego._carga_tipo == "lata":
+				juego._entregar_chela(juego.pedidos[0])
+		for a in juego.jauria + [juego._cata, juego._vale2]:
+			if a and is_instance_valid(a) and a in juego.adentro + juego.jauria and juego._en_dialogo == 0 and not a.caminando() and not a.has_meta("probado"):
+				a.set_meta("probado", true)
+				await juego._usar_persona(a)
+		if juego.fase == F.TOCATA and juego.adentro.size() >= 6 and not fotos.has("living"):
+			fotos["living"] = true
+			_mirar(Vector3(0.3, 2.0, -9.4), juego._centro_escenario() + Vector3(0, 0.8, 0))
+			await _foto("tocata_living")
+			_mirar(Vector3(2.2, 2.0, -0.6), Vector3(0.6, 1.0, -3.0))
+			await _foto("tocata_cocina")
+		if juego.fase == F.TOCATA2 and not fotos.has("fiesta"):
+			fotos["fiesta"] = true
+			await _seg(2.0)
+			_mirar(Vector3(0.3, 2.0, -9.4), juego._centro_escenario() + Vector3(0, 0.8, 0))
+			await _foto("fiesta")
+	_revisar(juego.recaudado_entradas > 0, "no se cobró ninguna entrada")
+	_revisar(juego.fena_demo, "no habló con el Feña del demo")
+	_revisar(juego.apagon, "no llegó el apagón (fase %d)" % juego.fase)
+	if _fallo:
+		_terminar()
+		return
+
+	# ---------------------------------------------------------------- apagón, recuerdo y final
+	await _seg(1.0)
+	_mirar(Vector3(0.3, 1.8, -7.0), Vector3(0.0, 1.0, -9.8))
+	await _foto("apagon_velas")
+	await _mirar_calle()
+	await _hasta(func(): return juego._lucho_n2 != null and juego._lucho_n2.interactuable.activo, 30.0, "no llegó Don Lucho con velas")
+	await juego._on_lucho_velas()
+	_revisar(juego.tablero.activo, "el tablero no quedó para revisar")
+	juego.hud.escala_tiempo = 1.0  # el recuerdo a velocidad normal, para alcanzar a fotografiarlo
+	juego._on_tablero()
+	await _hasta(func(): return juego.fase == F.RECUERDO, 30.0, "no empezó el recuerdo")
+	await _hasta(func(): return float(juego.post.get_shader_parameter("saturacion")) == 0.0, 30.0, "el recuerdo no se puso en blanco y negro")
+	for k in 4:
+		await _seg(0.9)
+		await _foto("recuerdo_botilleria_%d" % k)
+	juego.hud.escala_tiempo = 0.04
+	await _hasta(func(): return juego._pizarra.activo, 120.0, "no se activó la pizarra")
+	_mirar(Vector3(-1.4, 4.82, -7.0), juego.PIZARRA)
+	await _foto("pizarra")
+	await juego._on_pizarra()
+	await _hasta(func(): return juego._puede_reiniciar, 60.0, "no terminó el final")
+	_revisar(juego.pizarra_2 >= 0, "no escribió en la pizarra")
+	await _foto("cartel_final")
+	_terminar()
+
+
+func _mirar_calle() -> void:
+	_mirar(Vector3(2.0, 1.6, -13.0), Vector3(-10.0, 1.5, -16.0))
+	await _foto("apagon_calle")
+
+
+## Toma el trapero (si no lo tiene) y seca todos los charcos; después lo deja en el suelo.
+func _secar_todo() -> void:
+	if jugador.cargado and juego._carga_tipo != "trapero":
+		return
+	if not jugador.cargado:
+		_tomar("trapero")
+	for c in juego.charcos.duplicate():
+		juego._secar(c)
+	await _cuadros(2)
+	if jugador.cargado and juego._carga_tipo == "trapero":
+		jugador.global_position = Vector3(2.2, 0.45, -2.6)
+		juego._on_accion_libre()
+
+
+func _terminar() -> void:
+	print("PRUEBA N2 OK" if not _fallo else "PRUEBA N2 FALLÓ (ver arriba)")
+	quit(0 if not _fallo else 1)
+
+
+# ---------------------------------------------------------------- utilidades
+
+## Toma el primer cargable del tipo dado (meta "tipo").
+func _tomar(tipo: String) -> void:
+	for n in juego.get_tree().get_nodes_in_group("cargables"):
+		if is_instance_valid(n) and not n.is_queued_for_deletion() and str(n.get_meta("tipo", "")) == tipo:
+			juego._tomar(n, tipo)
+			return
+	_revisar(false, "no encontré el cargable " + tipo)
+
+
+func _revisar(cond: bool, msg: String) -> void:
+	if not cond:
+		_fallo = true
+		print("PRUEBA N2 FALLÓ: ", msg)
+
+
+func _hasta(cond: Callable, max_seg: float, msg: String) -> void:
+	var t := 0.0
+	while not cond.call() and t < max_seg:
+		await _seg(0.25)
+		t += 0.25
+	if not cond.call():
+		print("  estado: fase=%d en_dialogo=%d texto='%s'" % [juego.fase, juego._en_dialogo, juego.hud._caja_texto.text])
+	_revisar(cond.call(), msg)
+
+
+func _seg(s: float) -> void:
+	await create_timer(s).timeout
+
+
+func _cuadros(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _mirar(desde: Vector3, hacia: Vector3) -> void:
+	jugador.global_position = desde - Vector3(0, 1.6, 0)
+	var d := hacia - desde
+	jugador.rotation.y = atan2(-d.x, -d.z)
+	var cab := jugador.get_node_or_null("Cabeza") as Node3D
+	if cab:
+		cab.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+
+
+func _foto(nombre: String) -> void:
+	await _cuadros(10)
+	_n += 1
+	var ruta := ProjectSettings.globalize_path("res://%s/%02d_%s.png" % [salida, _n, nombre])
+	root.get_texture().get_image().save_png(ruta)
+	print("foto: ", ruta)

@@ -84,6 +84,9 @@ func _process(delta: float) -> void:
 ## [posición, rótulo] de cada cosa a marcar ahora.
 func _objetivos() -> Array:
 	var g: Node = juego
+	# Las otras noches tienen sus propias tareas (noche2.gd: objetivos_noche()).
+	if g.has_method("objetivos_noche"):
+		return g.objetivos_noche()
 	var F = g.Fase
 	var lleva: String = g._carga_tipo if g.jugador.cargado else ""
 	var r: Array = []
