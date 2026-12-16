@@ -33,6 +33,8 @@ var skel: Skeleton3D
 var anim: AnimationPlayer
 var cabeza: MeshInstance3D
 var cuerpo: MeshInstance3D
+## La capucha del polerón (hecha en Blender, sigue al pecho). Se borra si la receta no la lleva.
+var capucha: MeshInstance3D
 ## [indice, pivote, base_padre_inversa, base_propia, es_cabeza]
 var _huesos: Array = []
 var _peso := 0.0
@@ -70,6 +72,8 @@ func _armar(a, r: Dictionary) -> void:
 	for mi in skel.find_children("*", "MeshInstance3D", true, false):
 		if mi.name.ends_with("cabeza"):
 			cabeza = mi
+		elif mi.name.ends_with("capucha"):
+			capucha = mi
 		else:
 			cuerpo = mi
 	_pivotes(a)
@@ -206,9 +210,13 @@ func _materiales(a, r: Dictionary) -> void:
 		if r.chaqueta != null:
 			q.scale = Vector3(0.65, 0.65, 1)
 	if r.capucha:
-		a._mi(torso, a._malla("capucha", [[0.6, 0.06, 0.04, -0.12], [0.55, 0.13, 0.07, -0.1], [0.48, 0.15, 0.08, -0.08]], 8), a._mat(chaq_color, chaq_tex))
+		if capucha:
+			capucha.material_override = a._mat(chaq_color, chaq_tex)
 		for lado in [-1.0, 1.0]:
 			a._caja(torso, Vector3(0.045 * lado, 0.36, z_pecho + 0.004), Vector3(0.01, 0.12, 0.01), a._mat(Color(0.85, 0.85, 0.82)))
+	if capucha and not r.capucha:
+		capucha.queue_free()
+		capucha = null
 	if r.mochila:
 		a._caja(torso, Vector3(0, 0.28, -0.165), Vector3(0.26, 0.32, 0.12), a._mat(r.color_mochila, "tela_algodon"))
 	if r.reloj:

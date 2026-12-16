@@ -28,6 +28,7 @@ import sys
 import bmesh
 import bpy
 from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 if "__file__" in globals() and __file__.endswith(".py"):
     REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -833,6 +834,108 @@ def guardar(im, archivo):
     print("horneado:", ruta)
 
 
+# ================================================================== capucha
+
+
+def capucha(nombre, cuerpo, nodos, esq):
+    """Capucha de polerón caída: un cuello holgado alrededor de la nuca (más bajo adelante) y la
+    bolsa de la capucha sobre la espalda, un escudo redondeado que termina en punta suave. Se
+    ajusta a este cuerpo con rayos (el cuello desde el eje del cuello; la bolsa desde dentro del
+    cuerpo hacia la espalda) y sigue al hueso pecho; el cuello, algo al hueso cuello. modelo.gd la
+    muestra solo si la receta lleva capucha y le pone la tela del polerón."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    bvh = BVHTree.FromObject(cuerpo, dg)
+    nb = nodos["base_cuello"][0]
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+
+    def pegar(origen, d, holgura):
+        hit = bvh.ray_cast(origen, d, 0.6)[0]
+        return bm.verts.new((hit if hit is not None else origen + d * 0.1) + d * holgura)
+
+    def unir(filas, escala_u):
+        caras = []
+        for i in range(len(filas) - 1):
+            for j in range(len(filas[i]) - 1):
+                f = bm.faces.new((filas[i][j], filas[i + 1][j], filas[i + 1][j + 1], filas[i][j + 1]))
+                for lp, (ii, jj) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                    lp[uv].uv = (escala_u * jj / (len(filas[i]) - 1), ii / (len(filas) - 1))
+                caras.append(f)
+        return caras
+
+    # Cuello: 4 anillos (borde enrollado, alto, bajo y metido contra el cuerpo).
+    lados = 24
+    cuello = []
+    for alza, holgura in ((0.012, 0.012), (0.0, 0.026), (-0.03, 0.024), (-0.04, 0.004)):
+        fila = []
+        for j in range(lados + 1):  # la costura queda adelante
+            phi = 2 * math.pi * j / lados
+            atras = (1 - math.cos(phi)) / 2
+            z = nb.z + 0.012 + 0.03 * atras - 0.022 * (1 - atras) + alza
+            d = Vector((math.sin(phi), -math.cos(phi), 0.0))
+            # El trapecio es casi plano: un poco más abajo el rayo ya pega en el hombro. El
+            # cuello sube hasta quedar pegado a la base del cuello (a 11 cm del eje, como mucho).
+            for _ in range(20):
+                hit = bvh.ray_cast(Vector((0.0, nb.y, z)), d, 0.6)[0]
+                if hit is None or (hit - Vector((0.0, nb.y, z))).length < 0.11:
+                    break
+                z += 0.004
+            fila.append(pegar(Vector((0.0, nb.y, z)), d, holgura))
+        cuello.append(fila)
+    caras_cuello = unir(cuello, 3.0)
+
+    # Bolsa: filas de arriba (bajo el cuello) hacia la punta; columnas de un lado al otro.
+    atras_y = Vector((0.0, 1.0, 0.0))
+    columnas = 10
+    bolsa = []
+    pasos = [0.0, 0.12, 0.28, 0.45, 0.62, 0.78, 0.9, 1.0]
+    for t in pasos:
+        z = nb.z + 0.005 - t * 0.24
+        ancho = 0.12 + 0.03 * math.sin(math.pi * min(t / 0.6, 1.0)) - 0.13 * max(0.0, (t - 0.55) / 0.45) ** 1.6
+        ancho = max(ancho, 0.012)
+        fila = []
+        for j in range(columnas + 1):
+            u = 2.0 * j / columnas - 1.0
+            borde = abs(u) ** 3
+            lleno = (1 - u * u) * math.sin(math.pi * (0.15 + 0.85 * t)) ** 0.7
+            holgura = 0.006 + 0.045 * lleno * (1 - borde)
+            if t >= 1.0:
+                holgura = 0.004
+            fila.append(pegar(Vector((u * ancho, nb.y - 0.04, z)), atras_y, holgura))
+        bolsa.append(fila)
+    caras_bolsa = unir(bolsa, 1.5)
+
+    # Normales hacia afuera (el cuello hacia el eje; la bolsa hacia la espalda, +Y).
+    bm.normal_update()
+    for caras, afuera in ((caras_cuello, None), (caras_bolsa, atras_y)):
+        for f in caras:
+            c = f.calc_center_median()
+            if f.normal.dot(afuera or Vector((c.x, c.y - nb.y, 0.0))) < 0:
+                f.normal_flip()
+    n_borde = 2 * (lados + 1)  # los dos primeros anillos del cuello siguen algo al cuello
+    me = bpy.data.meshes.new(nombre + "_capucha")
+    bm.to_mesh(me)
+    bm.free()
+    for pol in me.polygons:
+        pol.use_smooth = True
+    ob = bpy.data.objects.new(nombre + "_capucha", me)
+    bpy.context.collection.objects.link(ob)
+    mat = bpy.data.materials.get("capucha") or bpy.data.materials.new("capucha")
+    me.materials.append(mat)
+    ob.parent = esq
+    g_pecho = ob.vertex_groups.new(name="pecho")
+    g_cuello = ob.vertex_groups.new(name="cuello")
+    for v in me.vertices:
+        if v.index < n_borde:
+            g_pecho.add([v.index], 0.65, "REPLACE")
+            g_cuello.add([v.index], 0.35, "REPLACE")
+        else:
+            g_pecho.add([v.index], 1.0, "REPLACE")
+    mod = ob.modifiers.new("esqueleto", "ARMATURE")
+    mod.object = esq
+    return ob
+
+
 # ================================================================== armado
 
 
@@ -848,6 +951,7 @@ def persona(nombre, mujer, x=0.0):
     esq = armar_esqueleto(nombre, nodos)
     pesar(cuerpo, cabeza, esq)
     cuerpo.parent = esq
+    capucha(nombre, cuerpo, nodos, esq)
     return esq, cuerpo, cabeza
 
 

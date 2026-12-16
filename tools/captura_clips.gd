@@ -1,12 +1,13 @@
 extends SceneTree
 ## Tira de cuadros de cada clip de modelos/personas/*.glb: 6 momentos del ciclo. Filas: hombre de
 ## lado, hombre de frente, mujer de lado, mujer de frente. Escribe <salida>/<clip>.png. Uso:
-## godot --path . --resolution 960x480 --disable-vsync --always-on-top -s res://tools/captura_clips.gd -- salida=capturas/clips [clips=caminar,hablar]
+## godot --path . --resolution 960x480 --disable-vsync --always-on-top -s res://tools/captura_clips.gd -- salida=capturas/clips [clips=caminar,hablar] [espalda]
 
 const CUADROS := 6
 
 var salida := "capturas/clips"
 var solo: PackedStringArray = []
+var espalda := false  # la fila "de frente" muestra la espalda
 
 
 func _initialize() -> void:
@@ -14,6 +15,8 @@ func _initialize() -> void:
 		var kv := arg.split("=", true, 1)
 		if kv.size() == 2 and kv[0] == "salida":
 			salida = kv[1]
+		elif arg == "espalda":
+			espalda = true
 		elif kv.size() == 2 and kv[0] == "clips":
 			solo = kv[1].split(",")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://").path_join(salida))
@@ -49,7 +52,7 @@ func _correr() -> void:
 				mundo.add_child(m)
 				var fila: int = vista + (0 if archivo == "hombre" else 2)
 				m.position = Vector3(i * 0.95, (3 - fila) * 2.0, 0)
-				m.rotation.y = PI * 0.5 if vista == 0 else 0.0
+				m.rotation.y = PI * 0.5 if vista == 0 else (PI if espalda else 0.0)
 				m.scale = Vector3.ONE * 0.9
 				filas.append([m, i])
 	cam.position = Vector3((CUADROS - 1) * 0.95 * 0.5, 3.9, 8.0)
