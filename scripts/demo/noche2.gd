@@ -594,14 +594,14 @@ func _once() -> void:
 	await _linea("Abuela", "Siéntate. Entre las cajas, pero siéntate. Te hice sopaipillas, que con lluvia se comen.", abuela)
 	await _linea("Abuela", "La última vez que llovió así con gente en la casa...", abuela)
 	await _linea("Nico", "Ya sé, abuela.")
-	await _linea("Abuela", "No. No sabes. Esa noche yo no estaba durmiendo, Nico. Estaba aquí, en esta cocina.", abuela)
-	await _linea("Abuela", "Miraba por la ventana. Llovía y ustedes tocaban. Y yo pensé... que tu Tata habría salido a desenchufar.", abuela)
-	await _linea("Abuela", "Pero tu Tata ya no estaba.", abuela)
-	var e := await _elegir(["¿Por qué no salió usted?", "No fue culpa suya, abuela."])
+	# Lo que la abuela vio esa noche desde la cocina queda para la Noche 4 (historia/arco.md): aquí lo esquiva.
+	await _linea("Abuela", "...Se me enfrían las sopaipillas. Come, mijo.", abuela)
+	var e := await _elegir(["¿Qué me iba a decir, abuela?", "Ya, abuela. Mejor no."])
 	if e == 0:
-		await _linea("Abuela", "Porque estaban contentos. Y la casa llevaba tres años callada.", abuela)
+		await _linea("Abuela", "Nada. Cosas de vieja. Pásame el azúcar.", abuela)
+		await _linea("", "Le pasa el azúcar. Ella se queda un rato mirando la ventana de la cocina, la que da al patio.")
 	else:
-		await _linea("Abuela", "Eso me lo dice usted. A mí no me lo cree nadie, ni yo.", abuela)
+		await _linea("Abuela", "Mejor no. Con la lluvia una se pone a pensar leseras.", abuela)
 	await _linea("Abuela", "Ya. Basta de eso. Hoy se toca adentro, y adentro mando yo.", abuela)
 	await _linea("Abuela", "Me voy a acostar. Si se moja el piso, se seca. El trapero está al lado del refri.", abuela)
 	abuela.position = Vector3(2.3, 0.47, -6.45)
