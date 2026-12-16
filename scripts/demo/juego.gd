@@ -1663,7 +1663,10 @@ func _proceso_tocata(delta: float) -> void:
 			a.interactuable.activo = false
 			a.ir_a([LLEGADA])
 			a.llego.connect(a.queue_free, CONNECT_ONE_SHOT)
-			hud.decir("", "Alguien se aburrió de esperar en el portón y se fue.")
+			if noche == 1:
+				hud.decir("", "Alguien se aburrió de esperar en el portón y se fue.")
+			else:
+				hud.decir("", "Alguien se aburrió de esperar bajo la lluvia y se fue.")
 			_reordenar_fila()
 
 	# Cortes de luz.
@@ -1746,7 +1749,10 @@ func _proceso_ruido(delta: float) -> void:
 		ruido -= 7.0 * delta / _k
 		_t_bajo += delta
 		if _t_bajo >= SEG_BAJO_MAX * _k and _volumen_forzado <= 0.0:
-			hud.decir("Toño", "¡Nico, súbele, weón! ¡No se escucha ni una wea!")
+			if noche == 1:
+				hud.decir("Toño", "¡Nico, súbele, weón! ¡No se escucha ni una wea!")
+			else:
+				hud.decir("Tomi", "¡Nico, súbele, weón! ¡Con la lluvia no se escucha ni una wea!")
 			_set_volumen(true)
 	else:
 		ruido -= 5.0 * delta / _k

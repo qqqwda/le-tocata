@@ -13,6 +13,12 @@ const COMENTARIOS := [
 	["Cuidador", "Mijo, la calle no es pa acostarse, po."],
 	["Curao", "¡Ese cabro culiao vuela más que yo!"],
 ]
+## Noche 2: la calle ya vio volar al Kevin anoche.
+const COMENTARIOS_N2 := [
+	["Cuidador", "¡¿Usted también, joven?! ¡Igualito que el cabro del gorro!"],
+	["Curao", "¡Volaste más alto que el Kevin, Nicolasito! ¡Diez puntos!"],
+	["Señora", "Ay, mijo. Mire pa los lados. Ya tuvimos ambulancia anoche."],
+]
 const CAIDAS := [
 	# [pitch de la cabeza, giro de la cámara (roll), alto de los ojos, frase]
 	[1.35, 0.0, 0.22, "...Qué lindas las estrellas. ...Auch."],
@@ -111,7 +117,8 @@ func _atropellar(v: Array) -> void:
 	if veces >= 3:
 		juego.hud.decir("Señora Carmen", "¡Ya es la %s vez, Nico, por la cresta! ¡Le voy a contar a tu abuela!" % _ordinal(veces))
 	else:
-		var c: Array = COMENTARIOS[randi() % COMENTARIOS.size()]
+		var lista: Array = COMENTARIOS_N2 if int(juego.get("noche")) >= 2 else COMENTARIOS
+		var c: Array = lista[randi() % lista.size()]
 		if c[0] == "Señora Carmen":
 			c = COMENTARIOS[0]
 		juego.hud.decir(c[0], c[1])

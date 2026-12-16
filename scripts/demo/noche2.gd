@@ -55,13 +55,20 @@ const CONVERSAS_N2: Array[String] = [
 	"¿Viste el flog de la Cata? Hay uno atrás tuyo. Pura weá, seguro es el flash.",
 	"Los Picaflores tocan en 7/8. No sé qué significa, pero se me enreda el pie.",
 	"Tu abuela tiene la loza envuelta en diario. Igual que mi abuela cuando se cambió.",
-	"Me dijeron que la semana pasada se cortó la luz como tres veces. Aquí adentro no, ojalá.",
+	"Me dijeron que anoche se cortó la luz como tres veces. Aquí adentro ojalá que no.",
 	"Llueve igual que esa vez, dicen. Yo no estaba, era chico.",
 	"¿Dónde está el baño? ...¿Detrás de esas cajas?",
 	"Hay una caja que dice PATO en la pieza del fondo. Nadie la ha tocado.",
 	"Mañana hay paro de micros. O eso dijo mi vieja. Me da lo mismo, vivo a dos cuadras.",
 	"Esto se llena más que el patio, weón. Estamos como sardinas.",
 	"Me pisaron como diez veces. Igual la raja.",
+	# Lo de anoche.
+	"Anoche vi volar al Kevin. Hoy me cobró quinientos pesos por contarme cómo fue.",
+	"¿Cachaste que anoche llegaron los pacos? Hoy con esta lluvia ni los pacos salen.",
+	"¿Y el perro de anoche? El Canelo. Bailaba mejor que yo, weón.",
+	"Dicen que la vecina de al lado ahora es fan tuya. O enemiga. No me quedó claro.",
+	"Mi vieja dice que este barrio se queda sin luz cada vez que llueve. Desde siempre, dice.",
+	"Estoy esperando que se me sequen las zapatillas. Llevo una hora. Ya son parte de mí.",
 ]
 
 # ---------------------------------------------------------------- estado
@@ -104,6 +111,9 @@ var _prueba_hecha := false
 var _rotulo_caja := ""
 var _modo_trapero := "apoyado"
 var _equipos_sueltos: Array[Node3D] = []
+var _bolsas := {}                   # frases al azar sin repetir (ver _sin_repetir)
+var _visitas_tito := {}
+var _tito_apagon := false
 
 
 func _ready() -> void:
@@ -575,7 +585,7 @@ func _on_abuela() -> void:
 	_empezar_dialogo(abuela)
 	var frases := ["Las cajas de la loza, con cuidado, ¿ya?", "Ponte algo, que va a llover.",
 		"La caja que dice PATO no la toques. Esa me la llevo yo.", "¿Ya hablaste con la Carmen? Te anda buscando."]
-	await _linea("Abuela", frases[randi() % frases.size()], abuela)
+	await _linea("Abuela", frases[_sin_repetir(frases[0], frases.size())], abuela)
 	_terminar_dialogo()
 
 
@@ -749,7 +759,7 @@ func _on_carmen() -> void:
 	_empezar_dialogo(carmen)
 	if hablo_con_carmen:
 		var frases := ["Adentro igual se escucha, Nicolás.", "Saluda a tu abuela.", "Con esta lluvia, ojo con los cables."]
-		await _linea("Señora Carmen", frases[randi() % frases.size()], carmen)
+		await _linea("Señora Carmen", frases[_sin_repetir(frases[0], frases.size())], carmen)
 		_terminar_dialogo()
 		return
 	hablo_con_carmen = true
@@ -829,7 +839,70 @@ func _on_don_lucho() -> void:
 			"¿Y la Jauría? ¿Tocan hoy?", "Saludos a la Elena."]
 		if fase >= Fase.TOCATA:
 			frases = ["Ya cerré, Nico."]
-		await _linea("Don Lucho", frases[randi() % frases.size()], don_lucho)
+		await _linea("Don Lucho", frases[_sin_repetir(frases[0], frases.size())], don_lucho)
+	_terminar_dialogo()
+
+
+## Un índice al azar de una lista de n frases, sin repetir hasta que salgan todas (después se
+## vuelve a barajar). Así la gente no dice dos veces lo mismo en la noche.
+func _sin_repetir(bolsa: String, n: int) -> int:
+	var b: Array = _bolsas.get(bolsa, [])
+	if b.is_empty():
+		b = range(n)
+		b.shuffle()
+		_bolsas[bolsa] = b
+	return b.pop_back()
+
+
+# ---------------------------------------------------------------- almacén (Don Tito)
+
+## La abuela compró el pan temprano: Don Tito ya no vende, conversa. De anoche, de la venta y, de
+## a poco, de Don Lucho. Cada visita usa la siguiente conversación; la última se repite.
+func _on_don_tito() -> void:
+	_empezar_dialogo(don_tito)
+	if apagon and not _tito_apagon:
+		_tito_apagon = true
+		await _linea("Don Tito", "Se fue en toda la cuadra, mijo. Igual que esa vez. Y yo justo cerrando, igual que esa vez.", don_tito)
+		await _linea("Don Tito", "Lleve velas. No me las pague: hoy las velas no se cobran.", don_tito)
+		_terminar_dialogo()
+		return
+	var lluvia: bool = fase >= Fase.BANDA
+	var k := "lluvia" if lluvia else "tarde"
+	var vez: int = _visitas_tito.get(k, 0)
+	_visitas_tito[k] = vez + 1
+	if lluvia:
+		match mini(vez, 2):
+			0:
+				await _linea("Don Tito", "Con lluvia vendo puras velas. Hoy van como veinte. No sé por qué la gente compra velas cuando llueve.", don_tito)
+				await _linea("Don Tito", "Costumbre, será. En este barrio la lluvia y la luz nunca se han llevado bien.", don_tito)
+			1:
+				await _linea("Don Tito", "Esa noche, la del 2001, yo cerré temprano. El Lucho también. Fuimos los únicos de la cuadra.", don_tito)
+				await _linea("Don Tito", "Él dijo que le dolía la cabeza. Yo cerré porque cerró él. Uno se acostumbra a cerrar cuando cierra el Lucho.", don_tito)
+			_:
+				await _linea("Don Tito", "Cierre bien la puerta, mijo. Con lluvia esta cuadra se pone mañosa.", don_tito)
+	else:
+		match mini(vez, 4):
+			0:
+				await _linea("Don Tito", "¡Nicolás! ¿El pan? No, si la señora Elena vino ella misma, temprano. Compró poquito.", don_tito)
+				await _linea("Don Tito", "Dice que la loza ya está embalada y que va a comer en plato de cartón hasta el treinta.", don_tito)
+				await _linea("Nico", "Y a mí me tiene cargando cajas.")
+				await _linea("Don Tito", "Pa eso están los nietos, mijo. Pa cargar cajas y pa heredar deudas.", don_tito)
+			1:
+				await _linea("Don Tito", "¿Y? ¿Funcionó lo del kuchen con la Carmen?", don_tito)
+				if vecina_amiga:
+					await _linea("Nico", "Me devolvió la fuente.")
+					await _linea("Don Tito", "Entonces funcionó. La Carmen no devuelve fuentes. Yo tengo tres esperando desde el noventa y cuatro.", don_tito)
+				else:
+					await _linea("Nico", "...No le llevé nada.")
+					await _linea("Don Tito", "Ah. Por eso vino a comprar sobres. Pa una carta de la junta de vecinos, dijo. Yo no pregunté pa quién. Mentira, pregunté.", don_tito)
+			2:
+				await _linea("Don Tito", "El Lucho vino en la mañana a comprar cinta aislante. Tres rollos. Y una linterna.", don_tito)
+				await _linea("Don Tito", "¿Pa qué quiere tres rollos de cinta aislante un botillero, digo yo? Ni me miró pa pagar.", don_tito)
+			3:
+				await _linea("Don Tito", "Me llegó un papel del Transantiago. Que el paradero lo corren a la otra cuadra.", don_tito)
+				await _linea("Don Tito", "Cuarenta años vendiendo pan al lado del paradero. Ahora voy a vender pan al lado de un poste.", don_tito)
+			_:
+				await _linea("Don Tito", "Llévese algo, mijo, aunque sea un chicle. La inmobiliaria no compra chicles.", don_tito)
 	_terminar_dialogo()
 
 
@@ -900,7 +973,7 @@ func _on_picaflor(b: Node3D) -> void:
 			"Si se moja el piso, avísame, que yo toco a pata pelada."]
 	if fase == Fase.BANDA:
 		frases = ["Al living, Nico. Con cuidado que el bombo es prestado."] if not fabi else ["El ampli, porfa. La guitarra la llevo yo."]
-	await _linea(b.nombre, frases[randi() % frases.size()], b)
+	await _linea(b.nombre, frases[_sin_repetir(frases[0], frases.size())], b)
 	_terminar_dialogo()
 
 
@@ -1227,7 +1300,7 @@ func _cobrar(a: Node3D) -> void:
 		"Vale":
 			hud.decir("Vale", "Hola, Nico. Vine igual. Después hablamos, ¿ya?")
 		_:
-			hud.decir("Asistente", FRASES_COBRO_N2[randi() % FRASES_COBRO_N2.size()], -1.0, a.mujer)
+			hud.decir("Asistente", FRASES_COBRO_N2[_sin_repetir("cobro", FRASES_COBRO_N2.size())], -1.0, a.mujer)
 	# Entró mojado: a veces deja un charco.
 	if randf() < 0.55:
 		_nuevo_charco(randf() < 0.3)
@@ -1249,7 +1322,7 @@ func _usar_persona(a: Node3D) -> void:
 		_terminar_dialogo()
 	else:
 		_empezar_dialogo(a)
-		await _linea("Público", CONVERSAS_N2[randi() % CONVERSAS_N2.size()], a)
+		await _linea("Público", CONVERSAS_N2[_sin_repetir("conversas", CONVERSAS_N2.size())], a)
 		_terminar_dialogo()
 
 

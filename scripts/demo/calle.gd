@@ -106,6 +106,12 @@ var _gente := {}
 var _veces := {}
 var _noche := false
 var _props := {}
+## Noche 2: "tarde", "lluvia" (desde que llegan los Picaflores), "noche" (desde la once) o
+## "recuerdo" (2001, desde la botillería).
+var _estado := ""
+var _t := 0.0
+var _yendo := {}          # los que se están yendo por la lluvia (clave -> true)
+var _apagon_dicho := {}   # quién ya comentó el apagón de la cuadra
 
 
 func _ready() -> void:
@@ -143,12 +149,24 @@ func _ready() -> void:
 	_actualizar(false)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if juego == null:
+		return
+	_t += delta
+	if _num_noche() >= 2:
+		_proceso_n2()
 		return
 	var noche: bool = juego.fase >= 4  # Fase.CENA en adelante
 	if noche != _noche:
 		_actualizar(noche)
+
+
+## Qué noche se juega (juego.gd vale 1, noche2.gd vale 2).
+func _num_noche() -> int:
+	if juego == null:
+		return 1
+	var n = juego.get("noche")
+	return int(n) if n != null else 1
 
 
 func _actualizar(noche: bool) -> void:
@@ -168,24 +186,309 @@ func _actualizar(noche: bool) -> void:
 func _hablar(clave: String) -> void:
 	if juego == null or juego._en_dialogo > 0:
 		return
-	var tabla: Dictionary = NOCHE if _noche else TARDE
-	if not tabla.has(clave):
-		return
-	var charlas: Array = tabla[clave]
+	var charlas: Array
 	var k: String = clave + ("_n" if _noche else "_t")
+	if _num_noche() >= 2:
+		# El apagón de la cuadra (TOCATA2) se comenta una vez, antes que lo demás.
+		if _noche and juego.get("apagon") and APAGON_N2.has(clave) and not _apagon_dicho.has(clave):
+			_apagon_dicho[clave] = true
+			await _conversar(clave, APAGON_N2[clave])
+			return
+		charlas = charlas_noche2(clave, _noche)
+	else:
+		var tabla: Dictionary = NOCHE if _noche else TARDE
+		if not tabla.has(clave):
+			return
+		charlas = tabla[clave]
+	if charlas.is_empty():
+		return
 	var vez: int = _veces.get(k, 0)
 	_veces[k] = vez + 1
-	var charla: Array = charlas[mini(vez, charlas.size() - 1)]
+	await _conversar(clave, charlas[mini(vez, charlas.size() - 1)])
+
+
+func _conversar(clave: String, charla: Array) -> void:
 	var a: Node3D = _gente[clave]
 	juego._empezar_dialogo(a)
 	for l in charla:
 		var quien: String = l[0]
-		var npc: Node3D = null
-		for c in _gente:
-			if _gente[c].nombre == quien:
-				npc = _gente[c]
-		await juego._linea(quien, l[1], npc)
+		await juego._linea(quien, l[1], _quien(quien))
 	juego._terminar_dialogo()
+
+
+func _quien(nombre: String) -> Node3D:
+	var npc: Node3D = null
+	for c in _gente:
+		if _gente[c].nombre == nombre:
+			npc = _gente[c]
+	return npc
+
+
+# ================================================================ Noche 2
+
+## El día después de la primera tocata. La tarde está seca; cuando llegan los Picaflores
+## (Fase.BANDA) empieza a llover: el sopaipillero, los cabros y la niña se van, y desde la once
+## aparece el hermano con paraguas. [aparece de tarde, aparece con lluvia]
+const GENTE_N2 := {
+	"sopaipillero": [true, false], "cuidador": [true, true], "senora_paradero": [true, true],
+	"cabro_1": [true, false], "cabro_2": [true, false], "curao": [true, true], "nina_pelota": [true, false],
+	"pokemon_1": [true, true], "pokemon_2": [true, true], "pokemon_3": [true, true], "evangelico": [false, true],
+}
+## En el recuerdo (2001, desde la botillería) solo quedan los que esa noche también estaban ahí.
+const EN_EL_RECUERDO := ["senora_paradero", "curao"]
+## Los que se van cuando empieza a llover: hacia dónde caminan y qué gritan al irse.
+const SE_VAN_N2 := {
+	"sopaipillero": [Vector3(-52.0, 0.04, -17.7), ["Sopaipillero", "¡Ya, me fui! ¡Llegó el agua, joven! ¡Suerte con la tocata!"]],
+	"cabro_1": [Vector3(62.0, 0.04, -18.0), ["Cabra", "¡Chucha, llueve! ¡Nos vemos en tu living, Nico!"]],
+	"cabro_2": [Vector3(63.0, 0.04, -17.6), []],
+	"nina_pelota": [Vector3(-30.0, 0.02, -14.6), ["Niña", "¡Mamáaa, está lloviendo!"]],
+}
+## El carro de sopaipillas va delante del sopaipillero cuando se va.
+const CARRO_DELANTE := Vector3(-0.9, 0.0, -0.2)
+
+
+func _proceso_n2() -> void:
+	var estado := "tarde"
+	if juego.fase == 8:        # Fase.RECUERDO
+		estado = "recuerdo"
+	elif juego.fase >= 4:      # Fase.CENA en adelante
+		estado = "noche"
+	elif juego.fase >= 2:      # Fase.BANDA: llegan los Picaflores y empieza a llover
+		estado = "lluvia"
+	if estado != _estado:
+		_estado_n2(estado)
+	if _yendo.has("sopaipillero"):
+		_props["sopaipillas"].position = _gente["sopaipillero"].position + CARRO_DELANTE
+
+
+func _estado_n2(estado: String) -> void:
+	var antes := _estado
+	_estado = estado
+	_noche = estado != "tarde"
+	for clave in GENTE:
+		var aqui: bool
+		match estado:
+			"tarde":
+				aqui = GENTE_N2[clave][0]
+			"recuerdo":
+				aqui = clave in EN_EL_RECUERDO
+			"lluvia":
+				aqui = GENTE_N2[clave][1] and clave != "evangelico"
+			_:
+				aqui = GENTE_N2[clave][1]
+		var a: Node3D = _gente[clave]
+		# Si empieza a llover con la partida andando, se van caminando (no desaparecen).
+		if not aqui and a.visible and antes == "tarde" and SE_VAN_N2.has(clave) and _t > 3.0:
+			_irse(clave)
+			continue
+		if _yendo.has(clave):
+			continue
+		_mostrar(clave, aqui, estado != "recuerdo")
+	if not _yendo.has("sopaipillero"):
+		_props["sopaipillas"].visible = _gente["sopaipillero"].visible
+	_props["pelota"].visible = estado == "tarde"
+	_props["feria"].visible = true
+
+
+func _mostrar(clave: String, si: bool, se_habla := true) -> void:
+	var a: Node3D = _gente[clave]
+	a.visible = si
+	if a.interactuable and GENTE[clave][7] != "":
+		a.interactuable.activo = si and se_habla
+
+
+func _irse(clave: String) -> void:
+	var a: Node3D = _gente[clave]
+	var ida: Array = SE_VAN_N2[clave]
+	_yendo[clave] = true
+	if a.interactuable:
+		a.interactuable.activo = false
+	a.ir_a([ida[0]])
+	a.llego.connect(_se_fue.bind(clave), CONNECT_ONE_SHOT)
+	var adios: Array = ida[1]
+	var pj: Node3D = juego.get("jugador")
+	if not adios.is_empty() and pj and pj.global_position.distance_to(a.global_position) < 28.0:
+		var quien := _quien(adios[0])
+		juego.hud.decir(adios[0], adios[1], -1.0, quien.mujer if quien else null)
+
+
+func _se_fue(clave: String) -> void:
+	_yendo.erase(clave)
+	_mostrar(clave, false)
+	if clave == "sopaipillero":
+		_props["sopaipillas"].visible = false
+
+
+## Un dato de la partida (las decisiones de la Noche 1 viven en el nodo Juego).
+func _dato(nombre: String, defecto = null):
+	if juego == null:
+		return defecto
+	var v = juego.get(nombre)
+	return defecto if v == null else v
+
+
+## Las conversaciones de la Noche 2, en orden de visita (la última se repite). Usa lo que pasó
+## anoche: la Carmen (vecina_amiga), el Rata (rata_trato), la foto de la Cata (cata_foto), las
+## chelas (tomadas), el alargador y el cuaderno.
+func charlas_noche2(clave: String, lluvia: bool) -> Array:
+	var amiga: bool = bool(_dato("vecina_amiga", false))
+	var rata: int = int(_dato("rata_trato", -1))
+	var foto: bool = bool(_dato("cata_foto", false))
+	var curao: bool = int(_dato("tomadas", 0)) >= 3
+	var nuevo: bool = bool(_dato("alargador_nuevo", false))
+	var cuaderno: bool = bool(_dato("cuaderno", false))
+	match clave:
+		"sopaipillero":
+			if lluvia:
+				return []
+			return [
+				[["Sopaipillero", "¡Joven! Anoche pasé a la salida, como le dije. Vendí cuarenta. Récord, oiga."], ["Nico", "¿Cuarenta?"], ["Sopaipillero", "Y una se la vendí al cabro del gorro. A los diez minutos lo atropellaron. No fue la sopaipilla, ¿ah? Que conste."]],
+				[["Sopaipillero", "Hoy anuncian lluvia. Y si llueve me voy, ya se lo dije."], ["Nico", "¿Y si no llueve?"], ["Sopaipillero", "Llueve, joven. Me duele la rodilla. La rodilla no se equivoca; el de la tele, sí."]],
+				[["Sopaipillero", "Esta mañana pasó uno de la inmobiliaria con una huincha. Midió la vereda de su casa. ¿Pa qué mide la vereda, digo yo? La vereda no se vende."]],
+				[["Sopaipillero", "Don Lucho no me compró hoy. Veinte años llevándose dos sopaipillas a las cinco, y hoy no. Pasó de largo, mirando pal suelo."], ["Sopaipillero", "Está raro el caballero desde anoche. Desde que vio que iban a tocar de nuevo."]],
+				[["Sopaipillero", "Las últimas antes del agua, joven. Con pebre o con mostaza."]],
+			]
+		"cuidador":
+			if lluvia:
+				return [
+					[["Cuidador", "Aquí estoy, joven. Bajo la bolsa de basura. Un cuidador no se derrite."], ["Nico", "Váyase pa la casa. Se va a resfriar."], ["Cuidador", "¿Y quién le cuida la vereda? Anoche se le metió un perro al escenario. Hoy no se le mete nada, palabra."]],
+					[["Cuidador", "El cabro de las muletas me quiso cobrar indemnización a mí también. Le pasé cien pesos pa que se fuera."], ["Cuidador", "Volvió con boleta. Escrita a mano, pero boleta."]],
+					[["Cuidador", "El caballero de la botillería cerró temprano. Está parado en la reja, mirando su casa, joven. Con la luz apagada. Como esperando algo."]],
+					[["Cuidador", "Usted entre no más. Yo le aviso si viene alguien. O algo."]],
+				]
+			var flaco: Array
+			match rata:
+				0:
+					flaco = ["Cuidador", "El flaco que le pagó la luca a regañadientes... se quedó en la esquina hasta las cuatro, mirando el poste. Como contando los cables."]
+				1:
+					flaco = ["Cuidador", "El flaco que dejó quedarse, el que le dicen Rata... se fue el último. Se quedó un rato en la esquina, mirando el poste. Como contando los cables."]
+				2:
+					flaco = ["Cuidador", "El flaco que echó anoche no se fue, joven. Se quedó en la esquina, mirando el poste. Rato largo. Como contando los cables."]
+				_:
+					flaco = ["Cuidador", "Anoche, cuando terminaron, había un flaco en la esquina mirando el poste. Rato largo. Como contando los cables."]
+			var naranjo: Array
+			if nuevo:
+				naranjo = [["Cuidador", "Anoche vi un alargador naranjo en su tarro de basura. En la mañana ya no estaba."], ["Cuidador", "Pensé que se lo llevó el camión. Pero el camión pasa los martes, joven."]]
+			else:
+				naranjo = [["Cuidador", "Anoche, cuando se le cortó la luz, salió olor a quemado de su pasillo. Llegaba hasta acá."], ["Cuidador", "Cambie ese alargador naranjo, joven. Esos son de los de antes. De los que no avisan."]]
+			return [
+				[["Cuidador", "¡Joven! Anoche le cuidé el auto al caballero que atropelló al cabro del gorro. Me pagó igual, ah. Temblando, pero me pagó."], ["Nico", "¿Y el Kevin?"], ["Cuidador", "Pasó en la mañana con muletas. Se paraba en cada puerta a contar la historia. Cada vez volaba más alto."]],
+				[flaco],
+				naranjo,
+				[["Cuidador", "Los carabineros de anoche se estacionaron aquí mismo. Les ofrecí cuidarles la patrulla."], ["Cuidador", "No les hizo gracia. Igual se la cuidé."]],
+				[["Cuidador", "Dicen que con las micros nuevas, las del Transantiago, nos vamos a quedar sin pega todos los de la calle."], ["Cuidador", "Yo le cuido lo que sea, joven. Hasta una micro articulada. Por partes."]],
+				[["Cuidador", "Hoy cuido poco. Con lluvia la gente no sale, y el que sale no paga."]],
+			]
+		"senora_paradero":
+			if lluvia:
+				return [
+					[["Señora", "Ya está lloviendo, mijo. Igual que esa noche. Esa noche yo también estaba esperando aquí."], ["Nico", "¿Esperando qué, señora?"], ["Señora", "La de las once y cuarto. Esa no se atrasa nunca."]],
+					[["Señora", "Esa vez usted tenía el pelo más largo. Y el otro niño, el flaquito, me saludó al pasar. Siempre saludaba."], ["Nico", "¿Esa noche?"], ["Señora", "Esa noche. Llevaba la guitarra tapada con una bolsa del supermercado. Pa que no se mojara, me dijo."]],
+					[["Señora", "No me mire así, mijo. Mi hija dice que me confundo de años. Puede ser."], ["Señora", "Pero las micros no se confunden. Pasan a la hora que pasan."]],
+					[["Señora", "Váyase pa adentro, mijo, que se moja. Yo espero."]],
+				]
+			return [
+				[["Señora", "Mijo, ¿anoche era usted el del ruido? No, si no reclamo. Yo no duermo igual."], ["Señora", "Pasó una ambulancia a las once y algo. Me asomé. Igual que la otra vez."], ["Nico", "Atropellaron a un cabro. Está bien, anda con muletas."], ["Señora", "Qué bueno, mijo. La otra vez no anduvo nadie con muletas."]],
+				[["Señora", "Sigo esperando la amarilla. Mi nieto dice que en febrero ya no pasa, que hay que pagar con una tarjeta."], ["Señora", "¿Y si se me pierde la tarjeta? ¿Me quedo a vivir en el paradero?"]],
+				[["Señora", "Vi el letrero de SE VENDE. Dígale a la Elena que me guarde un gajo del parrón."], ["Señora", "Las casas se venden, mijo. Las plantas se llevan."]],
+				[["Señora", "El Lucho me arregló el enchufe de la cocina hace años. Si prendo la tetera y la tele juntas, se me apaga todo."], ["Señora", "\"Así es la instalación, señora\", me dice. Así es. Veinte años que así es."]],
+				[["Señora", "Ya pasará, mijo. Siempre pasa."]],
+			]
+		"cabro_1":
+			if lluvia:
+				return []
+			var chelas: Array
+			if curao:
+				chelas = [["Cabra", "Anoche te vimos en la puerta, weón. Le estabai hablando al tarro de la basura."], ["Nico", "No me acuerdo."], ["Cabro", "El tarro tampoco se acuerda. Tranqui."]]
+			else:
+				chelas = [["Cabro", "¿Y hoy hay tocata? ¿Con lluvia?"], ["Nico", "Adentro. En el living."], ["Cabra", "¿En el living de tu abuela? Igual que en las películas gringas. ¿Hay que sacarse las zapatillas?"]]
+			var flog: Array
+			if foto:
+				flog = [["Cabra", "Saliste en el flog de la Cata, weón. Clarito. Con uno atrás tuyo."], ["Cabro", "Mi hermana dice que es photoshop."], ["Cabra", "Tu hermana dice que todo es photoshop. Hasta la luna."]]
+			else:
+				flog = [["Cabra", "La Cata subió una foto de la tocata. Saliste chiquitito, de lejos."], ["Cabro", "Y hay un weón atrás tuyo que nadie conoce. Le preguntamos a todos."]]
+			return [
+				[["Cabro", "¡Wena, Nico! ¿Cachaste anoche al weón que voló? ¡Dio como tres vueltas!"], ["Cabra", "Yo lo grabé con el celular. Se ve puro negro, pero se escucha el golpe."], ["Cabro", "Lo vamos a subir al flog. Con música de la Jauría."]],
+				chelas,
+				[["Cabra", "El lunes volvemos a la toma del liceo. Si no salimos en la tele, no cuenta."], ["Cabro", "Yo voy por las sopaipillas, no por la LOCE. Pero igual voy."]],
+				flog,
+				[["Cabro", "¿Tení un pucho? ...Ya, seguí sin tener. Filo."]],
+			]
+		"curao":
+			if lluvia:
+				return [
+					[["Don Enrique", "¡Nicolasito! Mira cómo llueve. Igualito, te digo. Igualito."], ["Nico", "Váyase pa adentro, don Enrique. Se va a resfriar."], ["Don Enrique", "Yo me quedo. Si viene, quiero verlo."], ["Nico", "¿Quién?"], ["Don Enrique", "...El agua, po. El agua."]],
+					[["Don Enrique", "El Lucho le hizo la luz a media cuadra, ¿sabíai? A mí me puso un enchufe que echaba chispas."], ["Don Enrique", "\"La corriente es mañosa, Enrique\", me decía. Mañosa. Como si fuera un perro."]],
+					[["Don Enrique", "Esa noche el Lucho cerró temprano. Yo quería una caja de vino y me cerró la reja en la cara."], ["Don Enrique", "Treinta años y nunca me había cerrado en la cara. Nunca. Esa noche sí."]],
+					[["Don Enrique", "...zzz... una más... zzz..."]],
+				]
+			var carmen: Array
+			if amiga:
+				carmen = [["Don Enrique", "La Carmen anda contando que le llevaste kuchen. Un kuchen, Nicolasito. A la Carmen."], ["Don Enrique", "Eso es diplomacia. Tu Tata no lo habría hecho mejor."]]
+			else:
+				carmen = [["Don Enrique", "La Carmen anda juntando firmas pa la junta de vecinos. Contra ti, Nicolasito."], ["Don Enrique", "Yo firmé. ...Pero con otro nombre. Puse \"Elvis\". A ver qué hacen."]]
+			return [
+				[["Don Enrique", "Nicolasito... anoche me quedé dormido aquí mismo. Me despertó la ambulancia. Pensé que venían por mí."], ["Nico", "Venían por el Kevin."], ["Don Enrique", "¿Quién es el Kevin?"], ["Nico", "Nadie, don Enrique."]],
+				carmen,
+				[["Don Enrique", "Oye... si anoche te dije que primero se apagó tu casa... me equivoqué."], ["Don Enrique", "Primero se apagó la cuadra. Toda. Y tu patio seguía prendido. Como un barco, Nicolasito. Un barco en el agua."]],
+				[["Don Enrique", "Tu Tata era eléctrico. Eléctrico de verdad, con cartón. Él no dejaba que nadie le tocara el tablero."], ["Don Enrique", "Nadie. Ni la Elena. ...Después se murió, y lo tocaron todos."]],
+				[["Don Enrique", "...mmh... ¿ya llovió?... zzz..."]],
+			]
+		"nina_pelota":
+			if lluvia:
+				return []
+			var polera: Array = [["Niña", "Hoy en la mañana me vino a buscar el cabro del polerón. Pa jugar a la pelota."], ["Nico", "¿Y jugaste?"], ["Niña", "No. Mi mamá dice que no juegue con desconocidos. Pero él dice que conoce tu patio mejor que tú."]]
+			if cuaderno:
+				polera.append(["Niña", "Ah, y dice que le cuides el cuaderno. Que no lo dejes en el suelo."])
+			else:
+				polera.append(["Niña", "Ah, y anda buscando una caja. Dice que alguien se la llevó de tu bodega."])
+			return [
+				[["Niña", "¡Oye! ¿Es verdad que al Kevin lo atropellaron y voló? Mi mamá no me dejó mirar por la ventana."], ["Nico", "Voló un poquito."], ["Niña", "¡Qué envidia!"]],
+				polera,
+				[["Niña", "Mi papá dice que en tu casa van a hacer un edificio y vamos a tener sombra todo el día."], ["Niña", "A mí me gusta la sombra. Pero el edificio no."]],
+				[["Niña", "Mi prima es pokemona. Tiene la chasquilla morada. Mi abuelita le dice \"la loca de la plaza\"."]],
+				[["Niña", "Va a llover. Cuando llueve, la pelota se pone pesada y no rebota."]],
+			]
+		"evangelico":
+			if not lluvia:
+				return []
+			return [
+				[["Hermano", "¡Hermano! ¡Supe lo de anoche! ¡La ambulancia, los carabineros, el perro en el altar!"], ["Nico", "No era un altar. Era un escenario."], ["Hermano", "¡Todo es un altar, hermano! ¡Hasta un patio con un alargador!"]],
+				[["Hermano", "¡El agua limpia, hermano! Pero el agua y la corriente no se juntan. Eso no sale en la Biblia, pero debería."]],
+				[["Hermano", "Nuestra congregación se juntaba en la sede vecinal. El 2001 se nos quemó el enchufe del órgano. Lo había arreglado un vecino."], ["Hermano", "No digo nombres, hermano. Dios sabe los nombres. Y los vecinos también."]],
+				[["Hermano", "Ve con Dios, hermano. Y con paraguas."]],
+			]
+		"pokemon_1":
+			if lluvia:
+				return [
+					[["Pokemona", "¡Se nos arruinó la chasquilla, weón! ¡Tres horas con la plancha!"], ["Pokemón", "Te dije que trajerai gorro."]],
+					[["Pokemón", "Estamos esperando que pare pa ir a tu tocata. Si no para, no vamos. El gel no es impermeable."]],
+					[["Pokemona", "Recién pasó un cabro flaco con una guitarra tapada con bolsa. Iba pa tu casa."], ["Pokemona", "Le dijimos que se iba a mojar. Se rió. Como si ya estuviera mojado."]],
+					[["Pokemona", "Ya, ándate a tu tocata. Nosotros nos quedamos bajo el resbalín."]],
+				]
+			var flog: Array
+			if foto:
+				flog = [["Pokemona", "¿Viste el flog de la Cata? Tu foto tiene más firmas que la mía con el Ráfaga, weón."], ["Pokemona", "Y el de atrás tuyo igual era rico. Medio pálido, pero rico."]]
+			else:
+				flog = [["Pokemona", "¿Viste el flog de la Cata? Saliste de lejos, chiquitito. Igual tiene más firmas que yo."], ["Pokemona", "Hay uno atrás tuyo. Medio pálido. ¿Es tu primo?"]]
+			return [
+				[["Pokemona", "¿Tú erís el de la tocata? Anoche nos colamos por el callejón y escuchamos desde afuera."], ["Pokemón", "La Jauría es medio emo. Me gustó. No le digai a nadie."]],
+				flog,
+				[["Pokemón", "Hoy en la noche hay fiesta en la sede. Pokemones contra pelolais. Va a correr sangre... y gel."]],
+				[["Pokemona", "Mi mamá dice que no vaya a tu tocata porque una vez se murió un cabro ahí. ¿Es verdad?"], ["Nico", "...Sí."], ["Pokemona", "Ah. ...Igual voy, sí."]],
+				[["Pokemona", "Agrégame al flog, po. Te firmo todos los días. Palabra de pokemona."]],
+			]
+	return []
+
+
+## Lo que dicen la primera vez que Nico les habla durante el apagón de la cuadra.
+const APAGON_N2 := {
+	"cuidador": [["Cuidador", "Se fue en toda la cuadra, joven. Igualito que esa vez. Hasta el farol."], ["Cuidador", "Menos mal que esta vez su casa también se apagó. ...¿No?"]],
+	"senora_paradero": [["Señora", "¿Ve, mijo? Se apagó."], ["Señora", "Ahora ya puede pasar la micro."]],
+	"curao": [["Don Enrique", "¡Se apagó, Nicolasito! ¡Primero la cuadra! ¿Ves? ¡Te dije! ¡Primero la cuadra!"]],
+	"evangelico": [["Hermano", "¡Tinieblas sobre la tierra, hermano! ...Y sobre la botillería también, fíjate."]],
+	"pokemon_1": [["Pokemón", "¡Se cortó la luz en toda la plaza! ¡Perreo a oscuras!"], ["Pokemona", "...Nico. Las velas de la animita no se apagaron."]],
+}
 
 
 # ---------------------------------------------------------------- utilería

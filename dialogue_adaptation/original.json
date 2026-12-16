@@ -2344,5 +2344,995 @@
   "personaje": "Nico",
   "contexto": "juego.gd:2489",
   "texto": "...¿Nadie más vio eso?"
+ },
+ {
+  "id": "94702df570a5",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:865",
+  "texto": "Se fue en toda la cuadra, mijo. Igual que esa vez. Y yo justo cerrando, igual que esa vez."
+ },
+ {
+  "id": "ddc2a8a38978",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:866",
+  "texto": "Lleve velas. No me las pague: hoy las velas no se cobran."
+ },
+ {
+  "id": "901db6781017",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:876",
+  "texto": "Con lluvia vendo puras velas. Hoy van como veinte. No sé por qué la gente compra velas cuando llueve."
+ },
+ {
+  "id": "96deae797536",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:877",
+  "texto": "Costumbre, será. En este barrio la lluvia y la luz nunca se han llevado bien."
+ },
+ {
+  "id": "8d864613eb62",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:879",
+  "texto": "Esa noche, la del 2001, yo cerré temprano. El Lucho también. Fuimos los únicos de la cuadra."
+ },
+ {
+  "id": "ebb762d2b8a3",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:880",
+  "texto": "Él dijo que le dolía la cabeza. Yo cerré porque cerró él. Uno se acostumbra a cerrar cuando cierra el Lucho."
+ },
+ {
+  "id": "4caf070f784c",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:882",
+  "texto": "Cierre bien la puerta, mijo. Con lluvia esta cuadra se pone mañosa."
+ },
+ {
+  "id": "90dd0282dca8",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:886",
+  "texto": "¡Nicolás! ¿El pan? No, si la señora Elena vino ella misma, temprano. Compró poquito."
+ },
+ {
+  "id": "e29dfc742b47",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:887",
+  "texto": "Dice que la loza ya está embalada y que va a comer en plato de cartón hasta el treinta."
+ },
+ {
+  "id": "35b821dce801",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:889",
+  "texto": "Pa eso están los nietos, mijo. Pa cargar cajas y pa heredar deudas."
+ },
+ {
+  "id": "0741cae8d2cc",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:891",
+  "texto": "¿Y? ¿Funcionó lo del kuchen con la Carmen?"
+ },
+ {
+  "id": "a5fffbb1f675",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:894",
+  "texto": "Entonces funcionó. La Carmen no devuelve fuentes. Yo tengo tres esperando desde el noventa y cuatro."
+ },
+ {
+  "id": "e290ea87f888",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:897",
+  "texto": "Ah. Por eso vino a comprar sobres. Pa una carta de la junta de vecinos, dijo. Yo no pregunté pa quién. Mentira, pregunté."
+ },
+ {
+  "id": "3d00b6e6c183",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:899",
+  "texto": "El Lucho vino en la mañana a comprar cinta aislante. Tres rollos. Y una linterna."
+ },
+ {
+  "id": "1eb5df8bac2b",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:900",
+  "texto": "¿Pa qué quiere tres rollos de cinta aislante un botillero, digo yo? Ni me miró pa pagar."
+ },
+ {
+  "id": "d0ad5bb95e26",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:902",
+  "texto": "Me llegó un papel del Transantiago. Que el paradero lo corren a la otra cuadra."
+ },
+ {
+  "id": "b36bda241148",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:903",
+  "texto": "Cuarenta años vendiendo pan al lado del paradero. Ahora voy a vender pan al lado de un poste."
+ },
+ {
+  "id": "d1bc2fa9733e",
+  "personaje": "Don Tito",
+  "contexto": "noche2.gd:905",
+  "texto": "Llévese algo, mijo, aunque sea un chicle. La inmobiliaria no compra chicles."
+ },
+ {
+  "id": "00583e4395de",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1325",
+  "texto": "Me dijeron que anoche se cortó la luz como tres veces. Aquí adentro ojalá que no."
+ },
+ {
+  "id": "e9ff5f11c96e",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1325",
+  "texto": "Anoche vi volar al Kevin. Hoy me cobró quinientos pesos por contarme cómo fue."
+ },
+ {
+  "id": "b523cabbf8f1",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1325",
+  "texto": "¿Cachaste que anoche llegaron los pacos? Hoy con esta lluvia ni los pacos salen."
+ },
+ {
+  "id": "888ec56203b2",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1325",
+  "texto": "¿Y el perro de anoche? El Canelo. Bailaba mejor que yo, weón."
+ },
+ {
+  "id": "70aad490db53",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1325",
+  "texto": "Dicen que la vecina de al lado ahora es fan tuya. O enemiga. No me quedó claro."
+ },
+ {
+  "id": "69670ee0ee9e",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1325",
+  "texto": "Mi vieja dice que este barrio se queda sin luz cada vez que llueve. Desde siempre, dice."
+ },
+ {
+  "id": "f32ff572eada",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1325",
+  "texto": "Estoy esperando que se me sequen las zapatillas. Llevo una hora. Ya son parte de mí."
+ },
+ {
+  "id": "2dac022616fa",
+  "personaje": "Cuidador",
+  "contexto": "atropello.gd:18",
+  "texto": "¡¿Usted también, joven?! ¡Igualito que el cabro del gorro!"
+ },
+ {
+  "id": "c7b0c441b074",
+  "personaje": "Curao",
+  "contexto": "atropello.gd:19",
+  "texto": "¡Volaste más alto que el Kevin, Nicolasito! ¡Diez puntos!"
+ },
+ {
+  "id": "5e96b293c268",
+  "personaje": "Señora",
+  "contexto": "atropello.gd:20",
+  "texto": "Ay, mijo. Mire pa los lados. Ya tuvimos ambulancia anoche."
+ },
+ {
+  "id": "8cfb733c9efc",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:241",
+  "texto": "¡Ya, me fui! ¡Llegó el agua, joven! ¡Suerte con la tocata!"
+ },
+ {
+  "id": "4afe74481e08",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:242",
+  "texto": "¡Chucha, llueve! ¡Nos vemos en tu living, Nico!"
+ },
+ {
+  "id": "1b8be3c62c1a",
+  "personaje": "Niña",
+  "contexto": "calle.gd:244",
+  "texto": "¡Mamáaa, está lloviendo!"
+ },
+ {
+  "id": "042af76e35f4",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:345",
+  "texto": "¡Joven! Anoche pasé a la salida, como le dije. Vendí cuarenta. Récord, oiga."
+ },
+ {
+  "id": "97ac85d7b155",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:345",
+  "texto": "Y una se la vendí al cabro del gorro. A los diez minutos lo atropellaron. No fue la sopaipilla, ¿ah? Que conste."
+ },
+ {
+  "id": "f64fe7f5f1b7",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:346",
+  "texto": "Hoy anuncian lluvia. Y si llueve me voy, ya se lo dije."
+ },
+ {
+  "id": "c6b9fcea56b5",
+  "personaje": "Nico",
+  "contexto": "calle.gd:346",
+  "texto": "¿Y si no llueve?"
+ },
+ {
+  "id": "bc60529aa1d7",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:346",
+  "texto": "Llueve, joven. Me duele la rodilla. La rodilla no se equivoca; el de la tele, sí."
+ },
+ {
+  "id": "5b0c6ac67cb0",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:347",
+  "texto": "Esta mañana pasó uno de la inmobiliaria con una huincha. Midió la vereda de su casa. ¿Pa qué mide la vereda, digo yo? La vereda no se vende."
+ },
+ {
+  "id": "7cd1139af316",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:348",
+  "texto": "Don Lucho no me compró hoy. Veinte años llevándose dos sopaipillas a las cinco, y hoy no. Pasó de largo, mirando pal suelo."
+ },
+ {
+  "id": "444367e38ec4",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:348",
+  "texto": "Está raro el caballero desde anoche. Desde que vio que iban a tocar de nuevo."
+ },
+ {
+  "id": "505a4095ca16",
+  "personaje": "Sopaipillero",
+  "contexto": "calle.gd:349",
+  "texto": "Las últimas antes del agua, joven. Con pebre o con mostaza."
+ },
+ {
+  "id": "12ba5d5c37f5",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:354",
+  "texto": "Aquí estoy, joven. Bajo la bolsa de basura. Un cuidador no se derrite."
+ },
+ {
+  "id": "df1ec8b1c845",
+  "personaje": "Nico",
+  "contexto": "calle.gd:354",
+  "texto": "Váyase pa la casa. Se va a resfriar."
+ },
+ {
+  "id": "2a33a365cda4",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:354",
+  "texto": "¿Y quién le cuida la vereda? Anoche se le metió un perro al escenario. Hoy no se le mete nada, palabra."
+ },
+ {
+  "id": "b6ab00123763",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:355",
+  "texto": "El cabro de las muletas me quiso cobrar indemnización a mí también. Le pasé cien pesos pa que se fuera."
+ },
+ {
+  "id": "0184daedecf6",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:355",
+  "texto": "Volvió con boleta. Escrita a mano, pero boleta."
+ },
+ {
+  "id": "505e1bf138f6",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:356",
+  "texto": "El caballero de la botillería cerró temprano. Está parado en la reja, mirando su casa, joven. Con la luz apagada. Como esperando algo."
+ },
+ {
+  "id": "4bf23dd59d9b",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:357",
+  "texto": "Usted entre no más. Yo le aviso si viene alguien. O algo."
+ },
+ {
+  "id": "aee622ad7892",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:362",
+  "texto": "El flaco que le pagó la luca a regañadientes... se quedó en la esquina hasta las cuatro, mirando el poste. Como contando los cables."
+ },
+ {
+  "id": "9b6bf739fea1",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:364",
+  "texto": "El flaco que dejó quedarse, el que le dicen Rata... se fue el último. Se quedó un rato en la esquina, mirando el poste. Como contando los cables."
+ },
+ {
+  "id": "8ad9b1c32794",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:366",
+  "texto": "El flaco que echó anoche no se fue, joven. Se quedó en la esquina, mirando el poste. Rato largo. Como contando los cables."
+ },
+ {
+  "id": "ead05ca5b3cc",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:368",
+  "texto": "Anoche, cuando terminaron, había un flaco en la esquina mirando el poste. Rato largo. Como contando los cables."
+ },
+ {
+  "id": "01884d1284b6",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:371",
+  "texto": "Anoche vi un alargador naranjo en su tarro de basura. En la mañana ya no estaba."
+ },
+ {
+  "id": "e1e1e79a4afc",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:371",
+  "texto": "Pensé que se lo llevó el camión. Pero el camión pasa los martes, joven."
+ },
+ {
+  "id": "db50852b969b",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:373",
+  "texto": "Anoche, cuando se le cortó la luz, salió olor a quemado de su pasillo. Llegaba hasta acá."
+ },
+ {
+  "id": "5530e3a4755f",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:373",
+  "texto": "Cambie ese alargador naranjo, joven. Esos son de los de antes. De los que no avisan."
+ },
+ {
+  "id": "96dba337e684",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:375",
+  "texto": "¡Joven! Anoche le cuidé el auto al caballero que atropelló al cabro del gorro. Me pagó igual, ah. Temblando, pero me pagó."
+ },
+ {
+  "id": "53eeab4c5817",
+  "personaje": "Nico",
+  "contexto": "calle.gd:375",
+  "texto": "¿Y el Kevin?"
+ },
+ {
+  "id": "ece42980fda3",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:375",
+  "texto": "Pasó en la mañana con muletas. Se paraba en cada puerta a contar la historia. Cada vez volaba más alto."
+ },
+ {
+  "id": "cc6f92d10021",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:378",
+  "texto": "Los carabineros de anoche se estacionaron aquí mismo. Les ofrecí cuidarles la patrulla."
+ },
+ {
+  "id": "41fc05fcc053",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:378",
+  "texto": "No les hizo gracia. Igual se la cuidé."
+ },
+ {
+  "id": "f2480e58eb13",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:379",
+  "texto": "Dicen que con las micros nuevas, las del Transantiago, nos vamos a quedar sin pega todos los de la calle."
+ },
+ {
+  "id": "9dfd7f7947c1",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:379",
+  "texto": "Yo le cuido lo que sea, joven. Hasta una micro articulada. Por partes."
+ },
+ {
+  "id": "244b89d49f50",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:380",
+  "texto": "Hoy cuido poco. Con lluvia la gente no sale, y el que sale no paga."
+ },
+ {
+  "id": "7ec7b3d30355",
+  "personaje": "Señora",
+  "contexto": "calle.gd:385",
+  "texto": "Ya está lloviendo, mijo. Igual que esa noche. Esa noche yo también estaba esperando aquí."
+ },
+ {
+  "id": "cee6cd6cb828",
+  "personaje": "Nico",
+  "contexto": "calle.gd:385",
+  "texto": "¿Esperando qué, señora?"
+ },
+ {
+  "id": "2971ab88e993",
+  "personaje": "Señora",
+  "contexto": "calle.gd:385",
+  "texto": "La de las once y cuarto. Esa no se atrasa nunca."
+ },
+ {
+  "id": "f069531a24ad",
+  "personaje": "Señora",
+  "contexto": "calle.gd:386",
+  "texto": "Esa vez usted tenía el pelo más largo. Y el otro niño, el flaquito, me saludó al pasar. Siempre saludaba."
+ },
+ {
+  "id": "33b835906258",
+  "personaje": "Nico",
+  "contexto": "calle.gd:386",
+  "texto": "¿Esa noche?"
+ },
+ {
+  "id": "741664da3431",
+  "personaje": "Señora",
+  "contexto": "calle.gd:386",
+  "texto": "Esa noche. Llevaba la guitarra tapada con una bolsa del supermercado. Pa que no se mojara, me dijo."
+ },
+ {
+  "id": "d5b134129b16",
+  "personaje": "Señora",
+  "contexto": "calle.gd:387",
+  "texto": "No me mire así, mijo. Mi hija dice que me confundo de años. Puede ser."
+ },
+ {
+  "id": "2490e5a04ab4",
+  "personaje": "Señora",
+  "contexto": "calle.gd:387",
+  "texto": "Pero las micros no se confunden. Pasan a la hora que pasan."
+ },
+ {
+  "id": "2bfe7790f423",
+  "personaje": "Señora",
+  "contexto": "calle.gd:388",
+  "texto": "Váyase pa adentro, mijo, que se moja. Yo espero."
+ },
+ {
+  "id": "6f04974085f3",
+  "personaje": "Señora",
+  "contexto": "calle.gd:391",
+  "texto": "Mijo, ¿anoche era usted el del ruido? No, si no reclamo. Yo no duermo igual."
+ },
+ {
+  "id": "488daeaccb45",
+  "personaje": "Señora",
+  "contexto": "calle.gd:391",
+  "texto": "Pasó una ambulancia a las once y algo. Me asomé. Igual que la otra vez."
+ },
+ {
+  "id": "26b514249565",
+  "personaje": "Nico",
+  "contexto": "calle.gd:391",
+  "texto": "Atropellaron a un cabro. Está bien, anda con muletas."
+ },
+ {
+  "id": "553cfe65b68f",
+  "personaje": "Señora",
+  "contexto": "calle.gd:391",
+  "texto": "Qué bueno, mijo. La otra vez no anduvo nadie con muletas."
+ },
+ {
+  "id": "cccdf4e8baa0",
+  "personaje": "Señora",
+  "contexto": "calle.gd:392",
+  "texto": "Sigo esperando la amarilla. Mi nieto dice que en febrero ya no pasa, que hay que pagar con una tarjeta."
+ },
+ {
+  "id": "b3cc51187ae0",
+  "personaje": "Señora",
+  "contexto": "calle.gd:392",
+  "texto": "¿Y si se me pierde la tarjeta? ¿Me quedo a vivir en el paradero?"
+ },
+ {
+  "id": "5b5eb4741783",
+  "personaje": "Señora",
+  "contexto": "calle.gd:393",
+  "texto": "Vi el letrero de SE VENDE. Dígale a la Elena que me guarde un gajo del parrón."
+ },
+ {
+  "id": "98d49cd61390",
+  "personaje": "Señora",
+  "contexto": "calle.gd:393",
+  "texto": "Las casas se venden, mijo. Las plantas se llevan."
+ },
+ {
+  "id": "02e6763095a4",
+  "personaje": "Señora",
+  "contexto": "calle.gd:394",
+  "texto": "El Lucho me arregló el enchufe de la cocina hace años. Si prendo la tetera y la tele juntas, se me apaga todo."
+ },
+ {
+  "id": "83a303ff9b2b",
+  "personaje": "Señora",
+  "contexto": "calle.gd:394",
+  "texto": "\"Así es la instalación, señora\", me dice. Así es. Veinte años que así es."
+ },
+ {
+  "id": "64f4cb57d8bf",
+  "personaje": "Señora",
+  "contexto": "calle.gd:395",
+  "texto": "Ya pasará, mijo. Siempre pasa."
+ },
+ {
+  "id": "2eade050ddbe",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:402",
+  "texto": "Anoche te vimos en la puerta, weón. Le estabai hablando al tarro de la basura."
+ },
+ {
+  "id": "7420c6d0836a",
+  "personaje": "Nico",
+  "contexto": "calle.gd:402",
+  "texto": "No me acuerdo."
+ },
+ {
+  "id": "a135c4733fdf",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:402",
+  "texto": "El tarro tampoco se acuerda. Tranqui."
+ },
+ {
+  "id": "67fea962f5fe",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:404",
+  "texto": "¿Y hoy hay tocata? ¿Con lluvia?"
+ },
+ {
+  "id": "bb9e7aeaaf32",
+  "personaje": "Nico",
+  "contexto": "calle.gd:404",
+  "texto": "Adentro. En el living."
+ },
+ {
+  "id": "b86cf9825b47",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:404",
+  "texto": "¿En el living de tu abuela? Igual que en las películas gringas. ¿Hay que sacarse las zapatillas?"
+ },
+ {
+  "id": "d56e116ecdf2",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:407",
+  "texto": "Saliste en el flog de la Cata, weón. Clarito. Con uno atrás tuyo."
+ },
+ {
+  "id": "cc1ec1263b1a",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:407",
+  "texto": "Mi hermana dice que es photoshop."
+ },
+ {
+  "id": "5ba39cda7c64",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:407",
+  "texto": "Tu hermana dice que todo es photoshop. Hasta la luna."
+ },
+ {
+  "id": "81230e93ef9b",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:409",
+  "texto": "La Cata subió una foto de la tocata. Saliste chiquitito, de lejos."
+ },
+ {
+  "id": "0d6b87f91dfd",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:409",
+  "texto": "Y hay un weón atrás tuyo que nadie conoce. Le preguntamos a todos."
+ },
+ {
+  "id": "b5bc8b12ef98",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:411",
+  "texto": "¡Wena, Nico! ¿Cachaste anoche al weón que voló? ¡Dio como tres vueltas!"
+ },
+ {
+  "id": "7ec3f266fb13",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:411",
+  "texto": "Yo lo grabé con el celular. Se ve puro negro, pero se escucha el golpe."
+ },
+ {
+  "id": "184746eb6b68",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:411",
+  "texto": "Lo vamos a subir al flog. Con música de la Jauría."
+ },
+ {
+  "id": "8d11e47e0307",
+  "personaje": "Cabra",
+  "contexto": "calle.gd:413",
+  "texto": "El lunes volvemos a la toma del liceo. Si no salimos en la tele, no cuenta."
+ },
+ {
+  "id": "b7bbe46dcf47",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:413",
+  "texto": "Yo voy por las sopaipillas, no por la LOCE. Pero igual voy."
+ },
+ {
+  "id": "8cabdcd9ba96",
+  "personaje": "Cabro",
+  "contexto": "calle.gd:415",
+  "texto": "¿Tení un pucho? ...Ya, seguí sin tener. Filo."
+ },
+ {
+  "id": "8f32a98d14ab",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:420",
+  "texto": "¡Nicolasito! Mira cómo llueve. Igualito, te digo. Igualito."
+ },
+ {
+  "id": "d70053441fdd",
+  "personaje": "Nico",
+  "contexto": "calle.gd:420",
+  "texto": "Váyase pa adentro, don Enrique. Se va a resfriar."
+ },
+ {
+  "id": "80557c71c60e",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:420",
+  "texto": "Yo me quedo. Si viene, quiero verlo."
+ },
+ {
+  "id": "dd61a8708ca6",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:420",
+  "texto": "...El agua, po. El agua."
+ },
+ {
+  "id": "b6ba502e7471",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:421",
+  "texto": "El Lucho le hizo la luz a media cuadra, ¿sabíai? A mí me puso un enchufe que echaba chispas."
+ },
+ {
+  "id": "f9dc170a3d4d",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:421",
+  "texto": "\"La corriente es mañosa, Enrique\", me decía. Mañosa. Como si fuera un perro."
+ },
+ {
+  "id": "b189e4a3a75a",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:422",
+  "texto": "Esa noche el Lucho cerró temprano. Yo quería una caja de vino y me cerró la reja en la cara."
+ },
+ {
+  "id": "fa074069f41d",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:422",
+  "texto": "Treinta años y nunca me había cerrado en la cara. Nunca. Esa noche sí."
+ },
+ {
+  "id": "b9ee341a6d0e",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:423",
+  "texto": "...zzz... una más... zzz..."
+ },
+ {
+  "id": "eebff3ddebb8",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:427",
+  "texto": "La Carmen anda contando que le llevaste kuchen. Un kuchen, Nicolasito. A la Carmen."
+ },
+ {
+  "id": "a516cac60ea5",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:427",
+  "texto": "Eso es diplomacia. Tu Tata no lo habría hecho mejor."
+ },
+ {
+  "id": "beb885de3d93",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:429",
+  "texto": "La Carmen anda juntando firmas pa la junta de vecinos. Contra ti, Nicolasito."
+ },
+ {
+  "id": "87b752a42d32",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:429",
+  "texto": "Yo firmé. ...Pero con otro nombre. Puse \"Elvis\". A ver qué hacen."
+ },
+ {
+  "id": "f3d39999b1e2",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:431",
+  "texto": "Nicolasito... anoche me quedé dormido aquí mismo. Me despertó la ambulancia. Pensé que venían por mí."
+ },
+ {
+  "id": "f8beea9bf165",
+  "personaje": "Nico",
+  "contexto": "calle.gd:431",
+  "texto": "Venían por el Kevin."
+ },
+ {
+  "id": "21602afb5d05",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:431",
+  "texto": "¿Quién es el Kevin?"
+ },
+ {
+  "id": "95d564afc633",
+  "personaje": "Nico",
+  "contexto": "calle.gd:431",
+  "texto": "Nadie, don Enrique."
+ },
+ {
+  "id": "fe02bed0401f",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:433",
+  "texto": "Oye... si anoche te dije que primero se apagó tu casa... me equivoqué."
+ },
+ {
+  "id": "55af3f91caa9",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:433",
+  "texto": "Primero se apagó la cuadra. Toda. Y tu patio seguía prendido. Como un barco, Nicolasito. Un barco en el agua."
+ },
+ {
+  "id": "6d4496b00a17",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:434",
+  "texto": "Tu Tata era eléctrico. Eléctrico de verdad, con cartón. Él no dejaba que nadie le tocara el tablero."
+ },
+ {
+  "id": "bbbfe7100655",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:434",
+  "texto": "Nadie. Ni la Elena. ...Después se murió, y lo tocaron todos."
+ },
+ {
+  "id": "833ae6d487db",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:435",
+  "texto": "...mmh... ¿ya llovió?... zzz..."
+ },
+ {
+  "id": "401f8485c2c2",
+  "personaje": "Niña",
+  "contexto": "calle.gd:440",
+  "texto": "Hoy en la mañana me vino a buscar el cabro del polerón. Pa jugar a la pelota."
+ },
+ {
+  "id": "fbfec5d5291d",
+  "personaje": "Nico",
+  "contexto": "calle.gd:440",
+  "texto": "¿Y jugaste?"
+ },
+ {
+  "id": "f4c8671c12fc",
+  "personaje": "Niña",
+  "contexto": "calle.gd:440",
+  "texto": "No. Mi mamá dice que no juegue con desconocidos. Pero él dice que conoce tu patio mejor que tú."
+ },
+ {
+  "id": "848b333f6b5a",
+  "personaje": "Niña",
+  "contexto": "calle.gd:442",
+  "texto": "Ah, y dice que le cuides el cuaderno. Que no lo dejes en el suelo."
+ },
+ {
+  "id": "2c853581ab2a",
+  "personaje": "Niña",
+  "contexto": "calle.gd:444",
+  "texto": "Ah, y anda buscando una caja. Dice que alguien se la llevó de tu bodega."
+ },
+ {
+  "id": "cbcc437a505a",
+  "personaje": "Niña",
+  "contexto": "calle.gd:446",
+  "texto": "¡Oye! ¿Es verdad que al Kevin lo atropellaron y voló? Mi mamá no me dejó mirar por la ventana."
+ },
+ {
+  "id": "3ca9eb4b3d75",
+  "personaje": "Nico",
+  "contexto": "calle.gd:446",
+  "texto": "Voló un poquito."
+ },
+ {
+  "id": "ead538d3bbbf",
+  "personaje": "Niña",
+  "contexto": "calle.gd:446",
+  "texto": "¡Qué envidia!"
+ },
+ {
+  "id": "de1c8734c525",
+  "personaje": "Niña",
+  "contexto": "calle.gd:448",
+  "texto": "Mi papá dice que en tu casa van a hacer un edificio y vamos a tener sombra todo el día."
+ },
+ {
+  "id": "0f12c2b3672c",
+  "personaje": "Niña",
+  "contexto": "calle.gd:448",
+  "texto": "A mí me gusta la sombra. Pero el edificio no."
+ },
+ {
+  "id": "3cf048758b2d",
+  "personaje": "Niña",
+  "contexto": "calle.gd:449",
+  "texto": "Mi prima es pokemona. Tiene la chasquilla morada. Mi abuelita le dice \"la loca de la plaza\"."
+ },
+ {
+  "id": "864040c695b3",
+  "personaje": "Niña",
+  "contexto": "calle.gd:450",
+  "texto": "Va a llover. Cuando llueve, la pelota se pone pesada y no rebota."
+ },
+ {
+  "id": "14e04efca98c",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:456",
+  "texto": "¡Hermano! ¡Supe lo de anoche! ¡La ambulancia, los carabineros, el perro en el altar!"
+ },
+ {
+  "id": "7c74dc788111",
+  "personaje": "Nico",
+  "contexto": "calle.gd:456",
+  "texto": "No era un altar. Era un escenario."
+ },
+ {
+  "id": "fdcb36827c6f",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:456",
+  "texto": "¡Todo es un altar, hermano! ¡Hasta un patio con un alargador!"
+ },
+ {
+  "id": "22011eb8fd98",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:457",
+  "texto": "¡El agua limpia, hermano! Pero el agua y la corriente no se juntan. Eso no sale en la Biblia, pero debería."
+ },
+ {
+  "id": "0e9b7baac072",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:458",
+  "texto": "Nuestra congregación se juntaba en la sede vecinal. El 2001 se nos quemó el enchufe del órgano. Lo había arreglado un vecino."
+ },
+ {
+  "id": "7d2e913c8dd2",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:458",
+  "texto": "No digo nombres, hermano. Dios sabe los nombres. Y los vecinos también."
+ },
+ {
+  "id": "ec86b60da42e",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:459",
+  "texto": "Ve con Dios, hermano. Y con paraguas."
+ },
+ {
+  "id": "42d6648839d6",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:464",
+  "texto": "¡Se nos arruinó la chasquilla, weón! ¡Tres horas con la plancha!"
+ },
+ {
+  "id": "b3eb1644b93f",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:464",
+  "texto": "Te dije que trajerai gorro."
+ },
+ {
+  "id": "3cb5f97d15d6",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:465",
+  "texto": "Estamos esperando que pare pa ir a tu tocata. Si no para, no vamos. El gel no es impermeable."
+ },
+ {
+  "id": "4d493ffa7c5d",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:466",
+  "texto": "Recién pasó un cabro flaco con una guitarra tapada con bolsa. Iba pa tu casa."
+ },
+ {
+  "id": "e793507180fe",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:466",
+  "texto": "Le dijimos que se iba a mojar. Se rió. Como si ya estuviera mojado."
+ },
+ {
+  "id": "3c1e134b9c0f",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:467",
+  "texto": "Ya, ándate a tu tocata. Nosotros nos quedamos bajo el resbalín."
+ },
+ {
+  "id": "55513029c2c0",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:471",
+  "texto": "¿Viste el flog de la Cata? Tu foto tiene más firmas que la mía con el Ráfaga, weón."
+ },
+ {
+  "id": "1b38604d8c72",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:471",
+  "texto": "Y el de atrás tuyo igual era rico. Medio pálido, pero rico."
+ },
+ {
+  "id": "dc9881cae2bd",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:473",
+  "texto": "¿Viste el flog de la Cata? Saliste de lejos, chiquitito. Igual tiene más firmas que yo."
+ },
+ {
+  "id": "55d6ad1c1cce",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:473",
+  "texto": "Hay uno atrás tuyo. Medio pálido. ¿Es tu primo?"
+ },
+ {
+  "id": "5aad63486577",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:475",
+  "texto": "¿Tú erís el de la tocata? Anoche nos colamos por el callejón y escuchamos desde afuera."
+ },
+ {
+  "id": "4368b1d84fa5",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:475",
+  "texto": "La Jauría es medio emo. Me gustó. No le digai a nadie."
+ },
+ {
+  "id": "4f8e8e7384aa",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:477",
+  "texto": "Hoy en la noche hay fiesta en la sede. Pokemones contra pelolais. Va a correr sangre... y gel."
+ },
+ {
+  "id": "0e284d14d08c",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:478",
+  "texto": "Mi mamá dice que no vaya a tu tocata porque una vez se murió un cabro ahí. ¿Es verdad?"
+ },
+ {
+  "id": "2fd23730f292",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:478",
+  "texto": "Ah. ...Igual voy, sí."
+ },
+ {
+  "id": "b4bca37974b9",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:479",
+  "texto": "Agrégame al flog, po. Te firmo todos los días. Palabra de pokemona."
+ },
+ {
+  "id": "64beb25c36c2",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:486",
+  "texto": "Se fue en toda la cuadra, joven. Igualito que esa vez. Hasta el farol."
+ },
+ {
+  "id": "a69b34b3e1f8",
+  "personaje": "Cuidador",
+  "contexto": "calle.gd:486",
+  "texto": "Menos mal que esta vez su casa también se apagó. ...¿No?"
+ },
+ {
+  "id": "8b483a64251f",
+  "personaje": "Señora",
+  "contexto": "calle.gd:487",
+  "texto": "¿Ve, mijo? Se apagó."
+ },
+ {
+  "id": "6a6f53bc69e9",
+  "personaje": "Señora",
+  "contexto": "calle.gd:487",
+  "texto": "Ahora ya puede pasar la micro."
+ },
+ {
+  "id": "4b7f320ee103",
+  "personaje": "Don Enrique",
+  "contexto": "calle.gd:488",
+  "texto": "¡Se apagó, Nicolasito! ¡Primero la cuadra! ¿Ves? ¡Te dije! ¡Primero la cuadra!"
+ },
+ {
+  "id": "87789fc22ae4",
+  "personaje": "Hermano",
+  "contexto": "calle.gd:489",
+  "texto": "¡Tinieblas sobre la tierra, hermano! ...Y sobre la botillería también, fíjate."
+ },
+ {
+  "id": "eea029d73993",
+  "personaje": "Pokemón",
+  "contexto": "calle.gd:490",
+  "texto": "¡Se cortó la luz en toda la plaza! ¡Perreo a oscuras!"
+ },
+ {
+  "id": "cc2d4dadfd71",
+  "personaje": "Pokemona",
+  "contexto": "calle.gd:490",
+  "texto": "...Nico. Las velas de la animita no se apagaron."
  }
 ]
