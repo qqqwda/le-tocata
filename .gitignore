@@ -3,3 +3,4 @@ capturas/
 audio/fuentes_crudas/
 build/
 __pycache__/
+.claude/worktrees/
