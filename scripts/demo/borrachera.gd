@@ -13,6 +13,14 @@ const FRASES := [
 	"Te quiero harto, patio. Harto.",
 	"Pato, weón... ¿erís tú el que mueve el suelo?",
 ]
+## Las mismas en la Noche 2, que se toca en el living (no en el patio).
+const FRASES_LIVING := [
+	"Ahhh. Baltazar heladita, la raja. La del pueblo.",
+	"...Una más no le hace mal a nadie, po.",
+	"¿El living siempre estuvo chueco, weón?",
+	"Te quiero harto, casa. Harto.",
+	"Pato, weón... ¿erís tú el que mueve el suelo?",
+]
 
 var juego: Node
 ## Chelas en el cuerpo: sube 1 por chela y baja sola (una cada ~2,5 minutos).
@@ -78,14 +86,22 @@ func _tomar() -> void:
 		juego._carga_tipo = ""
 	tomadas += 1
 	nivel += 1.0
-	juego.hud.decir("Nico", FRASES[mini(tomadas, FRASES.size()) - 1])
+	var en_patio: bool = juego.noche == 1
+	if en_patio:
+		juego.hud.decir("Nico", FRASES[mini(tomadas, FRASES.size()) - 1])
+	else:
+		juego.hud.decir("Nico", FRASES_LIVING[mini(tomadas, FRASES_LIVING.size()) - 1])
 	match tomadas:
 		2:
 			juego.hud.decir("Público", "¡Eso, Nico conchetumare! ¡Salud con Baltazar!")
 		3:
-			juego.hud.decir("Feña", "Nico, weón, ¿no estabai trabajando vo?")
+			if en_patio:
+				juego.hud.decir("Feña", "Nico, weón, ¿no estabai trabajando vo?")
+			else:
+				juego.hud.decir("Público", "Nico, weón, ¿no estabai trabajando vo?")
 		4:
-			juego.hud.decir("", "El patio se inclina un poco hacia la izquierda.")
+			juego.hud.decir("", "El patio se inclina un poco hacia la izquierda." if en_patio
+				else "El living se inclina un poco hacia la izquierda.")
 	_tomando = false
 
 

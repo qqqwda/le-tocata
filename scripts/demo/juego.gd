@@ -1182,10 +1182,17 @@ func _on_poste(i: int) -> void:
 
 # ---------------------------------------------------------------- cooler y chelas
 
+## Dónde se guardan las chelas: el cooler del patio o, en la Noche 2 (llueve), el refri de la cocina.
+func _nombre_cooler() -> String:
+	return "cooler" if noche == 1 else "refri"
+
+
 func _on_cooler() -> void:
+	# El interactuable está donde se guardan (la Noche 2 lo lleva al refri).
+	var boca: Vector3 = inter["cooler"].global_position + Vector3(0, 0.15, 0)
 	if jugador.cargado and _carga_tipo in ["pack", "hielo"]:
-		sonido.efecto("latas_chocan" if _carga_tipo == "pack" else "bolsa_basura", COOLER + Vector3(0, 0.5, 0), -3.0)
-		var v: Node3D = jugador.soltar(main, COOLER + Vector3(0, 0.5, 0))
+		sonido.efecto("latas_chocan" if _carga_tipo == "pack" else "bolsa_basura", boca, -3.0)
+		var v: Node3D = jugador.soltar(main, boca)
 		v.queue_free()
 		if _carga_tipo == "pack":
 			chelas += 24 if cooler_listo < 2 or not repuso_chelas else 12
@@ -1196,19 +1203,19 @@ func _on_cooler() -> void:
 		_carga_tipo = ""
 		if fase == Fase.TARDE:
 			cooler_listo += 1
-			hud.aviso("Al cooler (%d/2)" % cooler_listo)
+			hud.aviso("Al %s (%d/2)" % [_nombre_cooler(), cooler_listo])
 			_revisar_tarde()
 		else:
-			hud.aviso("Cooler repuesto: %d chelas" % chelas)
+			hud.aviso("%s repuesto: %d chelas" % [_nombre_cooler().capitalize(), chelas])
 		return
 	if jugador.cargado and _carga_tipo == "lata":
-		var v: Node3D = jugador.soltar(main, COOLER + Vector3(0, 0.5, 0))
+		var v: Node3D = jugador.soltar(main, boca)
 		v.queue_free()
 		_carga_tipo = ""
 		chelas += 1
 		return
 	if fase in [Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2] and chelas > 0 and not jugador.cargado:
-		sonido.efecto("latas_chocan", COOLER + Vector3(0, 0.5, 0), -9.0, 1.1)
+		sonido.efecto("latas_chocan", boca, -9.0, 1.1)
 		chelas -= 1
 		var lata := _visual_carga("lata")
 		main.add_child(lata)
@@ -1216,7 +1223,7 @@ func _on_cooler() -> void:
 		_carga_tipo = "lata"
 		return
 	if chelas <= 0 and fase >= Fase.TOCATA:
-		hud.aviso("El cooler está vacío.")
+		hud.aviso("El %s está vacío." % _nombre_cooler())
 	elif fase == Fase.TARDE and chelas_compradas and cooler_listo < 2:
 		hud.aviso("Está vacío. Las chelas y el hielo quedaron en la vereda de la botillería: tráelos de a uno.", 5.0)
 	elif fase == Fase.TARDE and not chelas_compradas:
@@ -1272,11 +1279,11 @@ func _on_accion_libre() -> void:
 			_entregar_equipo(_carga_tipo)
 			_carga_tipo = ""
 		"pack", "hielo":
-			hud.aviso("Échalo al cooler (junto a la mesa del patio).")
+			hud.aviso("Échalo al cooler (junto a la mesa del patio)." if noche == 1 else "Guárdalo en el refri de la cocina.")
 		"basura":
 			hud.aviso("Bótala en el tarro de la calle.")
 		"lata":
-			hud.aviso("Pásasela a quien te la pidió, devuélvela al cooler o tómatela tú (clic izquierdo).", 4.0)
+			hud.aviso("Pásasela a quien te la pidió, devuélvela al %s o tómatela tú (clic izquierdo)." % _nombre_cooler(), 4.0)
 
 
 # ================================================================ llega la banda
@@ -1782,7 +1789,10 @@ func _pedido_vencido(a) -> void:
 		pedidos.erase(a)
 		a.marca(false)
 		a.interactuable.texto = "Conversar"
-		hud.decir("Público", "Ya, filo, voy a comprar a la botillería.", -1.0, a.mujer)
+		if noche == 1:
+			hud.decir("Público", "Ya, filo, voy a comprar a la botillería.", -1.0, a.mujer)
+		else:
+			hud.decir("Público", "Ya, filo. Y la botillería cerrada con esta lluvia...", -1.0, a.mujer)
 
 
 func _proceso_entretiempo(delta: float) -> void:
@@ -1869,7 +1879,7 @@ func _cobrar(a: Node3D) -> void:
 
 func _entregar_chela(a: Node3D) -> void:
 	if not (jugador.cargado and _carga_tipo == "lata"):
-		hud.aviso("Primero saca una chela del cooler.")
+		hud.aviso("Primero saca una chela del %s." % _nombre_cooler())
 		return
 	var v: Node3D = jugador.soltar(main, a.global_position)
 	v.queue_free()

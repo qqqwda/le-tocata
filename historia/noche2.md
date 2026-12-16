@@ -37,7 +37,10 @@ Por eso la abuela le dice "el Lucho" al calefón (él lo instaló). Ver `histori
 4. **PRUEBA**: subir el automático (cocina) y tirar el alargador desde la cocina hasta el
    escenario del living. Al entrar, los Picaflores dejan el primer charco junto al cable:
    tutorial del trapero (está en el lavadero de la cocina). Prueba de sonido.
-5. **CENA**: once con la abuela entre cajas. Se va a dormir a su pieza (al lado del living:
+5. **CENA**: once con la abuela entre cajas. Empieza "La última vez que llovió así con gente en la casa..." y no
+   termina: cambia de tema (las sopaipillas, el azúcar) y se queda mirando la ventana de la cocina. No
+   miente, pero no cuenta nada: que esa noche de 2001 no dormía y miraba desde la cocina queda para la
+   Noche 4 (`arco.md`). Se va a dormir a su pieza (al lado del living:
    "ya, a mí no me despierta ni un terremoto").
 6. **TOCATA** (Los Picaflores): la gente entra por el portón, cruza el patio bajo la lluvia y
    entra a la casa por la cocina. Llenan el living, después la cocina y el pasillo.

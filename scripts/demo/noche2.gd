@@ -32,10 +32,14 @@ const POSTE_CABLE := Vector3(0.3, 6.2, -18.52)        # el poste de enfrente (re
 const TECHO_CABLE := Vector3(-0.8, 5.1, -10.0)
 const LUCHO_PUERTA := Vector3(0.15, 0.42, -9.1)
 
-const DURACION_ENTRETIEMPO_N2 := 150.0
-const T_APAGON := 200.0  # después del momento en que todos miran a Nico (150 s)
+# Tiempos revisados con tools/duracion_n2.gd (plan de mejora, C1): la noche entera duraba unos
+# 29 min. El entretiempo era la mitad del de la Noche 1 (300 s) y el apagón llegaba 50 s después
+# de que todos miran a Nico (150 s), con toda la gente de la fiesta llegando en el primer minuto y
+# medio. Ahora la fiesta respira y la gente sigue llegando hasta poco antes de que se corte la cuadra.
+const DURACION_ENTRETIEMPO_N2 := 210.0
+const T_APAGON := 300.0  # después del momento en que todos miran a Nico (150 s)
 const LLEGADAS_N2_1: Array[float] = [5.0, 18.0, 32.0, 46.0, 62.0, 80.0, 100.0, 122.0, 146.0, 172.0, 200.0, 232.0, 265.0]
-const LLEGADAS_N2_2: Array[float] = [8.0, 24.0, 42.0, 62.0, 84.0, 108.0]
+const LLEGADAS_N2_2: Array[float] = [10.0, 35.0, 65.0, 100.0, 175.0, 230.0]
 ## Cada cuánto crece un charco (fracción por segundo) y desde qué tamaño moja el alargador.
 const CRECE_CHARCO := 0.045
 const CHARCO_PELIGRO := 0.75
@@ -595,14 +599,14 @@ func _once() -> void:
 	await _linea("Abuela", "Siéntate. Entre las cajas, pero siéntate. Te hice sopaipillas, que con lluvia se comen.", abuela)
 	await _linea("Abuela", "La última vez que llovió así con gente en la casa...", abuela)
 	await _linea("Nico", "Ya sé, abuela.")
-	await _linea("Abuela", "No. No sabes. Esa noche yo no estaba durmiendo, Nico. Estaba aquí, en esta cocina.", abuela)
-	await _linea("Abuela", "Miraba por la ventana. Llovía y ustedes tocaban. Y yo pensé... que tu Tata habría salido a desenchufar.", abuela)
-	await _linea("Abuela", "Pero tu Tata ya no estaba.", abuela)
-	var e := await _elegir(["¿Por qué no salió usted?", "No fue culpa suya, abuela."])
+	# Lo que la abuela vio esa noche desde la cocina queda para la Noche 4 (historia/arco.md): aquí lo esquiva.
+	await _linea("Abuela", "...Se me enfrían las sopaipillas. Come, mijo.", abuela)
+	var e := await _elegir(["¿Qué me iba a decir, abuela?", "Ya, abuela. Mejor no."])
 	if e == 0:
-		await _linea("Abuela", "Porque estaban contentos. Y la casa llevaba tres años callada.", abuela)
+		await _linea("Abuela", "Nada. Cosas de vieja. Pásame el azúcar.", abuela)
+		await _linea("", "Le pasa el azúcar. Ella se queda un rato mirando la ventana de la cocina, la que da al patio.")
 	else:
-		await _linea("Abuela", "Eso me lo dice usted. A mí no me lo cree nadie, ni yo.", abuela)
+		await _linea("Abuela", "Mejor no. Con la lluvia una se pone a pensar leseras.", abuela)
 	await _linea("Abuela", "Ya. Basta de eso. Hoy se toca adentro, y adentro mando yo.", abuela)
 	await _linea("Abuela", "Me voy a acostar. Si se moja el piso, se seca. El trapero está al lado del refri.", abuela)
 	abuela.position = Vector3(2.3, 0.47, -6.45)

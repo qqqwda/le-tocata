@@ -3334,5 +3334,47 @@
   "personaje": "Pokemona",
   "contexto": "calle.gd:490",
   "texto": "...Nico. Las velas de la animita no se apagaron."
+ },
+ {
+  "id": "bc6be6a6b364",
+  "personaje": "Público",
+  "contexto": "borrachera.gd:101",
+  "texto": "Nico, weón, ¿no estabai trabajando vo?"
+ },
+ {
+  "id": "c06a635265ae",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:20",
+  "texto": "¿El living siempre estuvo chueco, weón?"
+ },
+ {
+  "id": "aacb160a2894",
+  "personaje": "Nico",
+  "contexto": "borrachera.gd:21",
+  "texto": "Te quiero harto, casa. Harto."
+ },
+ {
+  "id": "161ff929ce55",
+  "personaje": "Público",
+  "contexto": "juego.gd:1795",
+  "texto": "Ya, filo. Y la botillería cerrada con esta lluvia..."
+ },
+ {
+  "id": "5ec2fdeabb68",
+  "personaje": "Abuela",
+  "contexto": "noche2.gd:598",
+  "texto": "...Se me enfrían las sopaipillas. Come, mijo."
+ },
+ {
+  "id": "75af88f457f9",
+  "personaje": "Abuela",
+  "contexto": "noche2.gd:601",
+  "texto": "Nada. Cosas de vieja. Pásame el azúcar."
+ },
+ {
+  "id": "c0591a5f63e6",
+  "personaje": "Abuela",
+  "contexto": "noche2.gd:604",
+  "texto": "Mejor no. Con la lluvia una se pone a pensar leseras."
  }
 ]
