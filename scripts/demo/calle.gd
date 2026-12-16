@@ -29,7 +29,7 @@ const _POKE_TARDE := [
 	[["Pokemona", "Ayer fuimos al Portal. Nos echaron los guardias culiaos. Igual fue bacán."]],
 ]
 const _POKE_NOCHE := [
-	[["Pokemona", "Se escucha tu tocata hasta acá. Igual es como fome sin reggaetón, po."], ["Pokemón", "El de la batería es mino, eso sí."]],
+	[["Pokemona", "Se escucha tu tocata hasta acá. Igual es como fome sin reggaetón, po."], ["Pokemón", "La de la batería está rica, eso sí."]],
 	[["Pokemona", "Oye... hace rato pasó un cabro chico pa tu casa. Solo. Con un polerón como de los noventa."], ["Pokemón", "Le hablamos y ni se dio vuelta. Medio flaite el cabro."]],
 	[["Pokemón", "La animita de la esquina tiene las velas prendidas. Y nunca nadie las prende."]],
 ]

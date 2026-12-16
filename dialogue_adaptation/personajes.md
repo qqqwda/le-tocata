@@ -14,8 +14,9 @@ Solo voces de la lista chilena. Formato: Nombre — edad aprox. — personalidad
 - **Coca** (4) — 20 — bajista nueva, rara, emo — pausada, irónica — Esperanza (`NxmJt7aR0FMgBqiYrcc0`)
 
 ## Los Cables Pelaos y la tocata
-- **Jota** (2) — 20 — baterista, grita al micrófono — "¡patio culiao!" — Catalina CL (`6Gr4AVmTax1pMJO0lHRK`)
-- **Guitarrista** (1) — Carlos (`noaVHWy2woNTVUCZEZEI`)
+- **Jota** (2) — 20 — la baterista (mujer), grita al micrófono — "¡patio culiao!" — Catalina CL (`6Gr4AVmTax1pMJO0lHRK`)
+- **Toño** (1) — guitarrista, el del "¡súbele!" — Carlos (`noaVHWy2woNTVUCZEZEI`)
+- **Seba** (0) — bajista emo
 - **Kevin** (21) — 19 — el colado, frescolín, cara dura — rápido, "weón", "conchetumare" — Antonio (`Co5G1Vwjn9QUqUS8guAc`)
 - **Rata** (6) — 25 — flaite, amigo del Pato, se salta la pandereta — "weón", chamullero — Cristian Cornejo (`ClNifCEVq1smkl4M3aTk`)
 - **Cata** (11) — 17 — la del fotolog, pura energía — "po", "la raja" — Claudia (`fXWh1uWJcqhsBnk5RY7Q`)

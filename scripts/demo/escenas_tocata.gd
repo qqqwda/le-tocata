@@ -158,7 +158,7 @@ func _hablar_cata() -> void:
 	if cata_foto:
 		var frases := ["La subí. Ya tiene 12 comentarios. Todos preguntan por el de atrás tuyo.",
 			"¿Me firmai el flog? Pon \"pasa x el mío\" con carita.",
-			"Le saqué 80 fotos al baterista. Salió como el pico en todas. Igual las subo."]
+			"Le saqué 80 fotos a la baterista. Salió como el pico en todas. Igual las subo."]
 		await juego._linea("Cata", frases[randi() % frases.size()], cata)
 		juego._terminar_dialogo()
 		return

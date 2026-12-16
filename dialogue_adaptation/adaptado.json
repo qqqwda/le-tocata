@@ -876,12 +876,12 @@
   "voice_id": "r9d3KR9dTkQ1T819wsmJ",
   "contexto": "calle.gd:32",
   "texto_original": "El de la batería es mino, eso sí.",
-  "texto_chileno": "El de la batería es mino, eso sí.",
-  "texto_tts": "[giggles] El de la batería es mino, eso sí.",
+  "texto_chileno": "La de la batería está rica, eso sí.",
+  "texto_tts": "[giggles] La de la batería está rica, eso sí.",
   "texto_tts_grito": "",
   "ambiente": "noche, plaza",
-  "notas": "",
-  "cambia": false
+  "notas": "la Jota ahora es mujer",
+  "cambia": true
  },
  {
   "id": "342f9aea28a0",
@@ -1760,9 +1760,9 @@
   "voice_id": "fXWh1uWJcqhsBnk5RY7Q",
   "contexto": "escenas_tocata.gd:161",
   "texto_original": "Le saqué 80 fotos al baterista. Salió borroso en todas. Igual las subo.",
-  "texto_chileno": "Le saqué 80 fotos al baterista. Salió como el pico en todas. Igual las subo.",
-  "texto_tts": "[laughs] Le saqué 80 fotos al baterista. Salió como el pico en todas. Igual las subo.",
-  "texto_tts_grito": "[shouting] [laughs] Le saqué 80 fotos al baterista. Salió como el pico en todas. Igual las subo.",
+  "texto_chileno": "Le saqué 80 fotos a la baterista. Salió como el pico en todas. Igual las subo.",
+  "texto_tts": "[laughs] Le saqué 80 fotos a la baterista. Salió como el pico en todas. Igual las subo.",
+  "texto_tts_grito": "[shouting] [laughs] Le saqué 80 fotos a la baterista. Salió como el pico en todas. Igual las subo.",
   "ambiente": "tocata",
   "notas": "",
   "cambia": true
@@ -3576,7 +3576,7 @@
  },
  {
   "id": "529142af4828",
-  "personaje": "Guitarrista",
+  "personaje": "Toño",
   "voice_id": "noaVHWy2woNTVUCZEZEI",
   "contexto": "juego.gd:1693",
   "texto_original": "¡Nico, súbele, hueón! ¡No se escucha nada!",
