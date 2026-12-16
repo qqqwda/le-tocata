@@ -3,13 +3,29 @@ extends SceneTree
 ## Noche 1), llamando a las mismas funciones que los interactuables, y saca capturas.
 ## Uso: godot --path . --resolution 640x480 -s res://tools/prueba_noche2.gd -- salida=capturas/prueba_n2
 ## Termina con "PRUEBA N2 OK" o "PRUEBA N2 FALLÓ: ...".
+##
+## Ramas: `rama=N` (0..3, ver RAMAS) juega otra combinación de lo heredado de la Noche 1 y de lo
+## que elige Nico. Cada clave se puede pisar suelta: cuaderno=0 alargador=0 vecina=0 rata=2
+## tomadas=4 foto=1 confesion=2 pizarra=1 plata=3000. Todas juntas: sh tools/ramas_n2.sh
 
 enum F { INTRO, TARDE, BANDA, PRUEBA, CENA, TOCATA, ENTRETIEMPO, TOCATA2, RECUERDO, FINAL, TERMINADO }
+
+## Entre las cuatro pasan todos los valores: sin cuaderno, alargador viejo, rata_trato 0/1/2,
+## tomadas 0/3/4, cata_foto sí/no, las 3 respuestas de la confesión y de la pizarra, y poca plata
+## (no alcanza pa las chelas de Don Lucho).
+const RAMAS := [
+	{"cuaderno": 1, "alargador": 1, "vecina": 1, "rata": 1, "tomadas": 3, "foto": 0, "confesion": 0, "pizarra": 0, "plata": 9000},
+	{"cuaderno": 0, "alargador": 0, "vecina": 0, "rata": 0, "tomadas": 0, "foto": 1, "confesion": 1, "pizarra": 1, "plata": 3000},
+	{"cuaderno": 1, "alargador": 0, "vecina": 1, "rata": 2, "tomadas": 4, "foto": 0, "confesion": 2, "pizarra": 2, "plata": 9000},
+	{"cuaderno": 0, "alargador": 1, "vecina": 0, "rata": 2, "tomadas": 0, "foto": 1, "confesion": 0, "pizarra": 1, "plata": 9000},
+]
+const ESCRITO_PIZARRA := ["fue mi culpa", "fue Don Lucho", "no fue una sola cosa"]
 
 var main: Node
 var juego: Node
 var jugador: CharacterBody3D
 var salida := "capturas/prueba_n2"
+var rama: Dictionary = RAMAS[0].duplicate()
 var _n := 0
 var _fallo := false
 
@@ -22,14 +38,22 @@ func _correr() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("salida="):
 			salida = arg.substr(7)
+		elif arg.begins_with("rama="):
+			rama = RAMAS[clampi(int(arg.substr(5)), 0, RAMAS.size() - 1)].duplicate()
+	for arg in OS.get_cmdline_user_args():
+		var kv := arg.split("=")
+		if kv.size() == 2 and rama.has(kv[0]):
+			rama[kv[0]] = int(kv[1])
+	print("RAMA: ", rama)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + salida))
 	main = load("res://main.tscn").instantiate()
 	juego = main.get_node("Juego")
 	juego.set_script(load("res://scripts/demo/noche2.gd"))
 	juego.rapido = true
-	# Lo que dejó la Noche 1 (como si se hubiera jugado entera).
-	juego._retomar = {"alargador_nuevo": true, "cuaderno": true, "vecina_amiga": true, "tomadas": 3,
-		"rata_trato": 1, "cata_foto": false, "plata": 9000}
+	# Lo que dejó la Noche 1 (como si se hubiera jugado entera), según la rama.
+	juego._retomar = {"alargador_nuevo": rama["alargador"] == 1, "cuaderno": rama["cuaderno"] == 1,
+		"vecina_amiga": rama["vecina"] == 1, "tomadas": rama["tomadas"], "rata_trato": rama["rata"],
+		"cata_foto": rama["foto"] == 1, "plata": rama["plata"]}
 	root.add_child(main)
 	current_scene = main
 	jugador = main.get_node("Jugador")
@@ -37,8 +61,15 @@ func _correr() -> void:
 
 	# ---------------------------------------------------------------- despertar y tarde
 	await _hasta(func(): return juego.fase == F.TARDE, 60.0, "no terminó el despertar")
+	_revisar(juego.cuaderno == (rama["cuaderno"] == 1) and juego.alargador_nuevo == (rama["alargador"] == 1)
+		and juego.tomadas == rama["tomadas"] and juego.rata_trato == rama["rata"] and juego.cata_foto == (rama["foto"] == 1),
+		"no se cargó lo heredado de la Noche 1")
+	_revisar((juego.borrachera.nivel > 0.0) == (rama["tomadas"] >= 3), "la resaca no corresponde a %d chelas" % rama["tomadas"])
+	var caja_pato := main.get_node_or_null("Mudanza/Living/Caja_Pato") as Node3D
+	_revisar(caja_pato != null and caja_pato.visible == (rama["cuaderno"] == 1), "la caja del Pato no corresponde al cuaderno")
 	await _foto("despertar_pieza_pato")
 	await juego._on_abuela()
+	await juego._on_caja_pato()
 	_mirar(Vector3(0.2, 2.0, -9.3), Vector3(-1.8, 0.8, -6.0))
 	await _foto("living_en_mudanza")
 	for i in juego.BASURA.size():
@@ -62,6 +93,7 @@ func _correr() -> void:
 	await juego._on_cosa_casa("compu_nico")
 	_revisar(juego.vio_fotolog, "no vio el fotolog")
 	await juego._on_don_lucho()
+	_revisar(juego.chelas_compradas and juego.plata >= 0, "las chelas de Don Lucho (plata %d)" % juego.plata)
 	await _cuadros(2)
 	if juego._kevin:
 		await juego._on_kevin()
@@ -82,6 +114,13 @@ func _correr() -> void:
 		juego._on_accion_libre()
 	_revisar(juego.fase == F.PRUEBA, "no pasó a la prueba (equipos %d)" % juego.equipos)
 	juego._on_tablero()
+	if not juego.alargador_nuevo:
+		# Con el naranjo de la Noche 1: primero va a buscar otro a la bodega y no hay.
+		juego.hud.auto_elegir = 1
+		await juego._on_zapatilla()
+		_revisar(not juego.enchufado and juego.zapatilla.activo, "buscar otro alargador no debía enchufar")
+		await juego._on_caja_cables()
+		juego.hud.auto_elegir = 0
 	await juego._on_zapatilla()
 	_revisar(juego.enchufado, "no enchufó")
 	_mirar(Vector3(-0.2, 2.0, -0.8), Vector3(-0.6, 0.4, -4.5))
@@ -152,6 +191,7 @@ func _correr() -> void:
 	await juego._on_lucho_velas()
 	_revisar(juego.tablero.activo, "el tablero no quedó para revisar")
 	juego.hud.escala_tiempo = 1.0  # el recuerdo a velocidad normal, para alcanzar a fotografiarlo
+	juego.hud.auto_elegir = rama["confesion"]  # la única elección entre el tablero y la pizarra
 	juego._on_tablero()
 	await _hasta(func(): return juego.fase == F.RECUERDO, 30.0, "no empezó el recuerdo")
 	await _hasta(func(): return float(juego.post.get_shader_parameter("saturacion")) == 0.0, 30.0, "el recuerdo no se puso en blanco y negro")
@@ -162,9 +202,16 @@ func _correr() -> void:
 	await _hasta(func(): return juego._pizarra.activo, 120.0, "no se activó la pizarra")
 	_mirar(Vector3(-1.4, 4.82, -7.0), juego.PIZARRA)
 	await _foto("pizarra")
+	_revisar(juego.lucho_encarado == (rama["confesion"] == 0) and juego.lucho_cable == (rama["confesion"] == 2), "la confesión no quedó como se eligió (%d)" % rama["confesion"])
+	juego.hud.auto_elegir = rama["pizarra"]
 	await juego._on_pizarra()
 	await _hasta(func(): return juego._puede_reiniciar, 60.0, "no terminó el final")
-	_revisar(juego.pizarra_2 >= 0, "no escribió en la pizarra")
+	_revisar(juego.pizarra_2 == rama["pizarra"], "en la pizarra quedó %d y no %d" % [juego.pizarra_2, rama["pizarra"]])
+	var cartel: String = juego.hud._cartel.text
+	_revisar("Noche 2 de 5" in cartel, "no salió el cartel final")
+	_revisar(ESCRITO_PIZARRA[rama["pizarra"]] in cartel, "el cartel no dice lo de la pizarra")
+	_revisar(["encarado", "perdonado", "el cable"][rama["confesion"]] in cartel, "el cartel no dice cómo quedó Don Lucho")
+	print("CARTEL: ", cartel.replace("\n", " | "))
 	await _foto("cartel_final")
 	_terminar()
 
