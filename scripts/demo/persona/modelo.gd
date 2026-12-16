@@ -19,7 +19,10 @@ const PIVOTES := {
 }
 ## Cuánto manda el clip en cada hueso (el resto lo pone el código): al caminar y esperar, la
 ## cabeza mira al jugador y a su alrededor.
-const CABEZA_LIBRE := ["caminar", "esperar"]
+## Clips donde la cabeza y el cuello los mueve asistente.gd (mirar a Nico, la mirada, asentir).
+const CABEZA_LIBRE := ["caminar", "esperar", "esperar_bolsillos", "esperar_brazos", "esperar_chela", "hablar"]
+## Segundos de mezcla al pasar de un clip a otro.
+const MEZCLA := 0.3
 const BAILES := ["bailar_cabecear", "bailar_pogo", "bailar_balanceo"]
 
 static var _escenas := {}
@@ -126,7 +129,9 @@ func sincronizar(clip: String, velocidad_clip: float, delta: float) -> void:
 		if clip != "" and clip != _clip and anim.has_animation(clip):
 			var seguia := _clip != "" and _peso > 0.0
 			_clip = clip
-			anim.play(clip)
+			# Si venía de otro clip, se mezclan (sin salto). Los bailes y lo que parte de cero
+			# empiezan en un punto al azar, para que la gente no se mueva toda igual.
+			anim.play(clip, MEZCLA if seguia else 0.0)
 			if not seguia or clip in BAILES:
 				anim.seek(randf() * anim.current_animation_length, true)
 		var activo := clip != "" and clip == _clip

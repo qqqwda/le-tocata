@@ -474,56 +474,179 @@ def asignar(esq, accion):
         esq.animation_data.action_slot = accion.slots[0]
 
 
-def clips(esq):
+def clips(esq, mujer=False):
     base = esq.pose.bones["cadera"].bone.head_local.z
     fps = 30
     out = []
 
     # --- caminar: un ciclo (dos pasos) en 1 s. asistente.gd ajusta la velocidad del clip.
+    # Pierna izquierda adelante con s = 1 (apoya el talón); la izquierda va en el aire con cos > 0.
+    # La cadera gira con la pierna que avanza y los hombros al revés; la pelvis cae del lado de la
+    # pierna en el aire y el peso se carga sobre la que apoya. Ella: más vaivén de cadera, pasos
+    # que cruzan hacia la línea del medio y brazos más pegados.
     c = Clip(esq, "caminar", 30)
     asignar(esq, c.accion)
+    k_cad = 1.6 if mujer else 1.0
     for f in range(0, 31, 2):
         p = 2 * math.pi * f / 30.0
         s, co = math.sin(p), math.cos(p)
+        aire_i, aire_d = max(0.0, co), max(0.0, -co)
+        carga_i = max(0.0, s) * max(0.0, -co)  # recién apoyó la izquierda: amortigua
+        carga_d = max(0.0, -s) * max(0.0, co)
+        cruza = 0.035 if mujer else 0.0
+        abre = 0.05 if mujer else 0.08
         poses = {
-            "muslo_i": (-s * 0.45, 0, 0), "muslo_d": (s * 0.45, 0, 0),
-            "rodilla_i": (max(0.0, co) * 0.85 + 0.08 + max(0.0, s) * 0.1, 0, 0),
-            "rodilla_d": (max(0.0, -co) * 0.85 + 0.08 + max(0.0, -s) * 0.1, 0, 0),
+            "muslo_i": (-s * 0.45, 0, -cruza), "muslo_d": (s * 0.45, 0, cruza),
+            "rodilla_i": (aire_i * 0.9 + 0.06 + carga_i * 0.22, 0, 0),
+            "rodilla_d": (aire_d * 0.9 + 0.06 + carga_d * 0.22, 0, 0),
             # El pie despega con la punta y apoya con el talón.
-            "pie_i": (-0.25 * max(0.0, co) + 0.2 * max(0.0, -s) * max(0.0, -co), 0, 0),
-            "pie_d": (-0.25 * max(0.0, -co) + 0.2 * max(0.0, s) * max(0.0, co), 0, 0),
-            "brazo_i": (s * 0.35, 0, 0.07), "brazo_d": (-s * 0.35, 0, -0.07),
-            "codo_i": (-0.25 - max(0.0, -s) * 0.4, 0, 0), "codo_d": (-0.25 - max(0.0, s) * 0.4, 0, 0),
-            "mano_i": (-0.1, 0, 0), "mano_d": (-0.1, 0, 0),
-            "cadera": (0, s * 0.09, -co * 0.03),
-            "torso": (0.05, -s * 0.06, co * 0.02),
-            "pecho": (0.0, -s * 0.07, 0),
-            "cuello": (-0.03, s * 0.05, 0), "cabeza": (0.02, s * 0.06, -co * 0.02),
+            "pie_i": (-0.3 * aire_i * max(0.0, -s) + 0.25 * max(0.0, s) * (1 - aire_i) - 0.15 * aire_i, 0, 0),
+            "pie_d": (-0.3 * aire_d * max(0.0, s) + 0.25 * max(0.0, -s) * (1 - aire_d) - 0.15 * aire_d, 0, 0),
+            "brazo_i": (s * 0.36 * (0.8 if mujer else 1.0) + 0.04, -s * 0.06, abre),
+            "brazo_d": (-s * 0.36 * (0.8 if mujer else 1.0) + 0.04, -s * 0.06, -abre),
+            "codo_i": (-0.22 - max(0.0, -s) * 0.45, 0, 0), "codo_d": (-0.22 - max(0.0, s) * 0.45, 0, 0),
+            "mano_i": (-0.12, 0, 0.05 * s), "mano_d": (-0.12, 0, 0.05 * s),
+            "cadera": (0.03, -s * 0.10 * k_cad, -co * 0.05 * k_cad),
+            "torso": (0.05, s * 0.07, co * 0.035 * k_cad),
+            "pecho": (0.02 + abs(s) * 0.01, s * 0.1, co * 0.015),
+            "cuello": (-0.03, -s * 0.03, -co * 0.01), "cabeza": (0.0, -s * 0.03, -co * 0.02),
         }
-        alto = base - 0.025 + abs(math.cos(2 * p)) * 0.0 + (1 - abs(s)) * 0.0 - abs(s) * 0.02
-        c.clave(f, poses, alto=alto, lado=co * 0.012)
+        alto = base - 0.012 - abs(s) * 0.028
+        c.clave(f, poses, alto=alto, lado=-co * (0.024 if mujer else 0.015))
     out.append(c)
 
-    # --- esperar: respira y cambia el peso de pierna (4 s).
-    c = Clip(esq, "esperar", 120)
-    asignar(esq, c.accion)
-    for f in range(0, 121, 6):
-        t = 2 * math.pi * f / 120.0
-        peso = math.sin(t)
-        resp = math.sin(t * 3)
-        fa, fb = 0.14 * max(0.0, peso), 0.14 * max(0.0, -peso)
-        poses = {
-            "cadera": (0, 0, -peso * 0.04),
-            "torso": (resp * 0.012, 0, peso * 0.03),
-            "pecho": (resp * 0.015, 0, 0),
-            "muslo_i": (-fa * 0.5, 0, 0.02), "rodilla_i": (fa, 0, 0), "pie_i": (-fa * 0.5, 0, 0),
-            "muslo_d": (-fb * 0.5, 0, -0.02), "rodilla_d": (fb, 0, 0), "pie_d": (-fb * 0.5, 0, 0),
-            "brazo_i": (0.02, 0, 0.09 + resp * 0.012), "brazo_d": (0.02, 0, -0.09 - resp * 0.012),
-            "codo_i": (-0.15, 0, 0), "codo_d": (-0.15, 0, 0),
-            "mano_i": (-0.15, 0, 0), "mano_d": (-0.15, 0, 0),
-            "cabeza": (0.04 - resp * 0.01, 0, -peso * 0.02),
+    # --- esperar: respira, cambia el peso de pierna (y lo deja ahí un rato), se mece un poco (6 s).
+    def peso_en(t):
+        """-1..1 con mesetas: el peso queda en una pierna y cambia de golpe, como la gente."""
+        return math.tanh(3.0 * math.sin(t)) / math.tanh(3.0)
+
+    def piernas_quieto(peso, resp):
+        fa, fb = 0.16 * max(0.0, peso), 0.16 * max(0.0, -peso)
+        return {
+            "cadera": (0, peso * 0.04, -peso * 0.05),
+            "torso": (resp * 0.012, -peso * 0.03, peso * 0.04),
+            "pecho": (resp * 0.02, 0, peso * 0.01),
+            "muslo_i": (-fa * 0.5, 0, 0.02 + fa * 0.25), "rodilla_i": (fa, 0, 0), "pie_i": (-fa * 0.4, 0, 0),
+            "muslo_d": (-fb * 0.5, 0, -0.02 - fb * 0.25), "rodilla_d": (fb, 0, 0), "pie_d": (-fb * 0.4, 0, 0),
         }
-        c.clave(f, poses, alto=base - 0.004 - abs(peso) * 0.006, lado=peso * 0.02)
+
+    def quieto(nombre, brazos, segundos=6):
+        n = 30 * segundos
+        c = Clip(esq, nombre, n)
+        asignar(esq, c.accion)
+        for f in range(0, n + 1, 5):
+            t = 2 * math.pi * f / n
+            peso = peso_en(t)
+            resp = math.sin(t * segundos * 0.25 * 2)  # una respiración cada 4 s... más o menos
+            poses = piernas_quieto(peso, resp)
+            poses.update(brazos(t, peso, resp))
+            c.clave(f, poses, alto=base - 0.004 - abs(peso) * 0.008, lado=peso * 0.025)
+        out.append(c)
+
+    def brazos_sueltos(t, peso, resp):
+        # Los dedos y muñecas nunca están quietos del todo.
+        return {
+            "brazo_i": (0.02 + math.sin(t * 2) * 0.02, 0.05, 0.09 + resp * 0.012 + max(0.0, peso) * 0.03),
+            "brazo_d": (0.02 - math.sin(t * 2) * 0.02, -0.05, -0.09 - resp * 0.012 - max(0.0, -peso) * 0.03),
+            "codo_i": (-0.16 - 0.04 * math.sin(t * 3), 0, 0), "codo_d": (-0.16 - 0.04 * math.cos(t * 3), 0, 0),
+            "mano_i": (-0.15, 0.1, 0.05 * math.sin(t * 5)), "mano_d": (-0.15, -0.1, -0.05 * math.sin(t * 4)),
+        }
+
+    def brazos_bolsillos(t, peso, resp):
+        return {
+            "brazo_i": (0.12, 0.1, 0.15 + resp * 0.01), "brazo_d": (0.12, -0.1, -0.15 - resp * 0.01),
+            "codo_i": (-0.5, 0, 0), "codo_d": (-0.5, 0, 0),
+            "mano_i": (0.1, 0, 0.2), "mano_d": (0.1, 0, -0.2),
+            "pecho": (resp * 0.02 - 0.03, 0, peso * 0.01),  # algo encorvado
+        }
+
+    def brazos_cruzados(t, peso, resp):
+        golpe = max(0.0, math.sin(t * 6)) ** 8  # tamborilea con los dedos
+        return {
+            "brazo_i": (-0.3, -0.95, 0.12 + resp * 0.01), "brazo_d": (-0.38, 0.95, -0.12 - resp * 0.01),
+            "codo_i": (-1.95, 0, 0), "codo_d": (-1.85, 0, 0),
+            "mano_i": (0.1, 0, 0), "mano_d": (0.1 + golpe * 0.25, 0, 0),
+            "pecho": (resp * 0.02 - 0.02, 0, 0),
+        }
+
+    def brazos_chela(t, peso, resp):
+        b = brazos_sueltos(t, peso, resp)
+        b.update({
+            "brazo_d": (-0.2 + math.sin(t * 2) * 0.03, 0.3, -0.1),
+            "codo_d": (-1.3 + math.sin(t * 3) * 0.05, 0, 0),
+            "mano_d": (0.0, 0, 0),
+        })
+        return b
+
+    quieto("esperar", brazos_sueltos)
+    quieto("esperar_bolsillos", brazos_bolsillos)
+    quieto("esperar_brazos", brazos_cruzados)
+    quieto("esperar_chela", brazos_chela)
+
+    # --- hablar: gesticula con las manos al ritmo de lo que dice (4 s). La cabeza la mueve
+    # asistente.gd (mira a Nico y asiente).
+    c = Clip(esq, "hablar", 120)
+    asignar(esq, c.accion)
+    for f in range(0, 121, 4):
+        t = 2 * math.pi * f / 120.0
+        peso = peso_en(t + 0.5)
+        resp = math.sin(t * 2)
+        poses = piernas_quieto(peso, resp)
+        # Golpes de énfasis (manos que bajan) y una apertura de palmas a la mitad.
+        enfasis = max(0.0, math.sin(t * 4)) ** 3
+        abre = math.exp(-((f - 66) / 14.0) ** 2)
+        derecha = 0.6 + 0.4 * math.sin(t * 2 + 0.6)
+        poses.update({
+            "brazo_d": (-0.35 * derecha - 0.1 * enfasis + 0.15 * abre, 0.35 - 0.3 * abre, -0.12 - 0.35 * abre),
+            "codo_d": (-1.15 * derecha + 0.25 * enfasis + 0.2 * abre, 0, 0),
+            "mano_d": (0.25 * enfasis - 0.1, -0.2, -0.4 * abre),
+            "brazo_i": (-0.15 * (1 - derecha) - 0.05 + 0.15 * abre, -0.2 * abre, 0.1 + 0.35 * abre),
+            "codo_i": (-0.4 - 0.5 * (1 - derecha) + 0.2 * abre, 0, 0),
+            "mano_i": (-0.1, 0.2, 0.4 * abre),
+            "pecho": (0.03 * enfasis + resp * 0.015, math.sin(t) * 0.05, 0),
+            "torso": (0.03 * enfasis, -peso * 0.03, peso * 0.04),
+        })
+        c.clave(f, poses, alto=base - 0.004 - abs(peso) * 0.008 - 0.004 * abre, lado=peso * 0.025)
+    out.append(c)
+
+    # --- enojo: agita el puño, se inclina y patea el suelo (1 s). La cabeza también es del clip.
+    c = Clip(esq, "enojo", 30)
+    asignar(esq, c.accion)
+    for f in range(0, 31, 2):
+        t = 2 * math.pi * f / 30.0
+        sacude = math.sin(t * 3)
+        pisa = max(0.0, math.sin(t)) ** 2
+        poses = {
+            "cadera": (0.05, 0, 0), "torso": (0.18, 0, 0), "pecho": (0.06, sacude * 0.04, 0),
+            "cuello": (0.05, 0, 0), "cabeza": (0.08 + sacude * 0.06, math.sin(t) * 0.18, 0),
+            "brazo_d": (-2.3 + sacude * 0.22, 0, -0.2), "codo_d": (-1.0 + sacude * 0.3, 0, 0),
+            "mano_d": (-0.3, 0, 0),
+            "brazo_i": (0.1, 0, 0.55), "codo_i": (-1.4, 0.5, 0), "mano_i": (0.2, 0, -0.3),
+            "muslo_i": (-0.05, 0, 0.04), "rodilla_i": (0.1, 0, 0),
+            "muslo_d": (-0.3 * pisa, 0, -0.04), "rodilla_d": (0.5 * pisa + 0.05, 0, 0), "pie_d": (0.2 * pisa, 0, 0),
+        }
+        c.clave(f, poses, alto=base - 0.02)
+    out.append(c)
+
+    # --- tocar_guitarra (sirve para el bajo): mismos brazos que _pose_tocar() de asistente.gd,
+    # que es donde calza el instrumento, con el cuerpo marcando el golpe (24 cuadros = 2 golpes
+    # a velocidad 0,5, como los bailes).
+    c = Clip(esq, "tocar_guitarra", 24)
+    asignar(esq, c.accion)
+    for f in range(0, 25, 1):
+        t = 2 * math.pi * f / 24.0
+        golpe = abs(math.sin(t))
+        rasgueo = math.sin(t * 4)
+        poses = {
+            "brazo_i": (-0.75, 0.2, 0.55), "codo_i": (-1.1 + golpe * 0.06, 0, 0), "mano_i": (-0.2, 0, 0.3),
+            "brazo_d": (-0.3, 0.55, -0.05), "codo_d": (-1.25 + rasgueo * 0.25, 0, 0), "mano_d": (rasgueo * 0.2, 0, 0),
+            "cadera": (0.04, 0, 0.03), "torso": (0.06 + golpe * 0.08, 0, -0.03), "pecho": (golpe * 0.04, 0, 0),
+            "cuello": (golpe * 0.15, 0, 0), "cabeza": (golpe * 0.3 - 0.05, 0, 0),
+            "muslo_i": (-0.05, 0, 0.1), "rodilla_i": (0.1 + golpe * 0.06, 0, 0),
+            "muslo_d": (-0.05 - golpe * 0.1, 0, -0.1), "rodilla_d": (0.1 + golpe * 0.2, 0, 0),
+            "pie_d": (-golpe * 0.12, 0, 0),
+        }
+        c.clave(f, poses, alto=base - 0.02 - golpe * 0.03, lado=0.0)
     out.append(c)
 
     # --- bailar_cabecear: a 150 bpm (golpe cada 0.4 s; clip de 2 golpes = 0.8 s = 24 cuadros).
@@ -752,7 +875,7 @@ def main():
         if SOLO and SOLO != nombre:
             continue
         esq, cuerpo, cabeza = persona(nombre, mujer)
-        clips(esq)
+        clips(esq, mujer)
         if HORNEAR:
             hornear_cuerpo(cuerpo, nombre, cabeza)
         if EXPORTAR:

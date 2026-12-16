@@ -455,26 +455,40 @@ func _process(delta: float) -> void:
 
 ## Clip de Blender que corresponde ahora ("" = solo las poses procedurales).
 func _clip_modelo() -> String:
-	if sentado or enojada or hablando or en_conversa or (tocando and instrumento != Instrumento.NINGUNO):
+	if sentado:
 		return ""
 	if caminando():
 		return "caminar"
+	if enojada:
+		return "enojo"
+	if tocando and instrumento != Instrumento.NINGUNO:
+		return "tocar_guitarra" if instrumento != Instrumento.BATERIA else ""
+	if hablando or en_conversa:
+		return "hablar"
 	if bailando:
 		if _gesto == 2 and _t_gesto > 0.0:
 			return ""
 		return Modelo.BAILES[_baile]
-	if pose == 0 and not con_chela and _t_gesto <= 0.0:
-		return "esperar"
+	if _t_gesto > 0.0 and _gesto != 0:
+		return ""  # mira la hora o toma un trago: lo hace la pose procedural
+	if con_chela or pose == 3:
+		return "esperar_chela"
+	match pose:
+		0:
+			return "esperar"
+		1:
+			return "esperar_bolsillos"
+		2:
+			return "esperar_brazos"
 	return ""
 
 
 func _velocidad_clip(clip: String) -> float:
-	match clip:
-		"caminar":
-			return velocidad * 4.6 / TAU  # misma cadencia que _pose_caminar()
-		"esperar":
-			return 1.0
-	return 0.5  # bailes: un golpe cada 0,8 s, como _pose_bailar()
+	if clip == "caminar":
+		return velocidad * 4.6 / TAU  # misma cadencia que _pose_caminar()
+	if clip in Modelo.BAILES or clip == "tocar_guitarra":
+		return 0.5  # un golpe cada 0,8 s, como _pose_bailar() y _pose_tocar()
+	return 1.0
 
 
 func _girar_hacia_objetivo(delta: float) -> void:
