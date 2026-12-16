@@ -76,7 +76,14 @@ del set: abren con "Siete cuadras" y cierran con "Velas" (18 min en total).
   estrofa 2 1:23 · precoro 1:44 · coro 1:54 · instrumental 5/4 2:15 · puente 2:39 ·
   coro final (Do#m) 3:00 · outro 3:42.
 
-## Cómo entran a la Noche 2 (idea, sin conectar todavía)
+## Cómo entran a la Noche 2 (conectado en `noche2.gd`; ver `historia/noche2.md`)
+
+Lo que quedó: llegan en el entretiempo (auto pegado en el charco, Nico y el Kevin empujan, Nico
+entra el ampli y el bombo), tocan "Siete cuadras", "Paraguas dado vuelta" y "Velas" (repertorio
+`canaleta_living`) y el apagón cae en el coro final de "Velas", que el living termina a capela. La
+Vale sigue llegando en el entretiempo (no durante "Canaleta").
+
+La idea original:
 
 - Tocan **después de los Picaflores**, en la parte de noche (TOCATA2), en vez del cassette en la
   radio del Tata o justo después: los Picaflores son el set "para mirar" y Canaleta Rota es el set

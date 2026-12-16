@@ -24,6 +24,9 @@ const REPERTORIOS := {
 	"jauria": ["jauria_5", "jauria_1", "jauria_4", "jauria_2", "jauria_3", "jauria_6"],  # abren con "Fotolog"
 	"picaflores": ["picaflores_1", "picaflores_4", "picaflores_2", "picaflores_5", "picaflores_3", "picaflores_6"],
 	"canaleta_rota": ["canaleta_2", "canaleta_1", "canaleta_3", "canaleta_4", "canaleta_5"],  # abren con "Siete cuadras", cierran con "Velas"
+	# El set corto del living en la Noche 2: "Siete cuadras", "Paraguas dado vuelta" y "Velas" (el
+	# apagón de la cuadra cae en su coro final, ver noche2.gd).
+	"canaleta_living": ["canaleta_2", "canaleta_4", "canaleta_5"],
 	"patio_de_luz": ["patio_de_luz"],
 	"patio_de_luz_final": ["patio_de_luz_final"],
 	"radio": ["radio_cocina"],
@@ -179,6 +182,17 @@ func _empezar_tema() -> void:
 	_reproductor.stream_paused = false
 	_reproductor.stream = s
 	_reproductor.play()
+
+
+## Nombre del tema que está sonando o en pausa ("" si ninguno) y en qué segundo va.
+func tema_actual() -> String:
+	return _tema
+
+
+func posicion() -> float:
+	if _reproductor == null or _tema == "":
+		return 0.0
+	return _reproductor.get_playback_position()
 
 
 func _al_terminar() -> void:

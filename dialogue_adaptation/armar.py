@@ -47,6 +47,13 @@ VOCES = {
     "Pokemona": "6Gr4AVmTax1pMJO0lHRK",      # Catalina (Chilean Spanish)
     "Señora": "5yNXxdAaHAkq8N8bGqwQ",        # Catalina (cálida)
     "Paramédica": "PFIHlfMr2oOjR5RKVg2N",    # Silvana
+    # Noche 2: los Picaflores y Canaleta Rota (voces de la lista chilena que no se cruzan en escena).
+    "Fabi": "uQKt669VHGzAA4LAJAaT",          # Javiera
+    "Tomi": "noaVHWy2woNTVUCZEZEI",          # Carlos
+    "Ro": "NxmJt7aR0FMgBqiYrcc0",            # Esperanza
+    "Coni": "6Gr4AVmTax1pMJO0lHRK",          # Catalina (Chilean Spanish)
+    "Joaco": "vsZteLIJLQO7A9Tx7enX",         # Matías
+    "Pelusa": "0cheeVA5B3Cv6DGq65cT",        # Alejandro
 }
 
 # Líneas que no saca original.json: las con %s/%d (sin voz, siguen con blips) y la del ampli,

@@ -6,9 +6,11 @@ extends "res://scripts/demo/juego.gd"
 ## el fotolog de la Cata → chelas) → BANDA (llegan los Picaflores, empieza a llover) → PRUEBA
 ## (automático, alargador hasta el living, primer charco y el trapero) → CENA (once entre cajas)
 ## → TOCATA (los Picaflores en el living; la gente entra por la puerta de la calle, mojada) →
-## ENTRETIEMPO (cassette en la radio) → TOCATA2 (la fiesta: se corta la luz en toda la cuadra,
-## Don Lucho trae velas, el fusible con alambre) → RECUERDO (2001 desde la botillería) → FINAL
-## (Don Lucho confiesa, la gente se va, la pizarra de Nico).
+## ENTRETIEMPO (cassette de la Jauría en la radio; llega Canaleta Rota y su auto se queda pegado en
+## un charco del pasaje) → TOCATA2 (Canaleta Rota en el living; en el coro final de "Velas" se corta
+## la luz en toda la cuadra y el living termina el tema a capela con velas; Don Lucho trae más
+## velas, el fusible con alambre) → RECUERDO (2001 desde la botillería) → FINAL (Don Lucho
+## confiesa, la gente se va, la pizarra de Nico).
 ##
 ## Lo nuevo: los charcos (la gente entra mojada; si un charco alcanza el alargador y no se seca
 ## con el trapero, salta el automático) y la pizarra (qué cree Nico que pasó en 2001).
@@ -43,6 +45,38 @@ const LLEGADAS_N2_2: Array[float] = [10.0, 35.0, 65.0, 100.0, 175.0, 230.0]
 ## Cada cuánto crece un charco (fracción por segundo) y desde qué tamaño moja el alargador.
 const CRECE_CHARCO := 0.045
 const CHARCO_PELIGRO := 0.75
+
+## Canaleta Rota (segundo set, ver historia/banda_nueva.md). Llegan en el entretiempo: el auto del
+## papá del Pelusa se queda pegado en un charco del pasaje, frente a la botillería. Nico (y el
+## Kevin) lo empujan y entran el ampli de la Ro y el bombo del Pelusa. Si nadie ayuda, a los
+## DURACION_ENTRETIEMPO_N2 empujan solos y al rato entran ellos mismos sus cosas.
+const T_LLEGA_CANALETA := 30.0
+const T_ENTRAN_SOLOS := 75.0      # desde que bajan los equipos a la vereda
+const T_ARMAR_CANALETA := 35.0    # lo que tardan en armar después de entrar los equipos
+const T_MIN_SET_CANALETA := 150.0 # el set no empieza antes (el entretiempo respira)
+const AUTO_CANALETA := Vector3(9.0, 0, -15.85)   # pista de la botillería (las micros van por -13,4)
+const EMPUJE := 3.4                              # metros que lo sacan del charco (hacia -x)
+## El coro final de "Velas" (canaleta_5) empieza a los 3:00: ahí se corta la cuadra.
+const CORO_FINAL_VELAS := 180.0
+## Lo mismo en tiempo de juego con música: "Siete cuadras" (3:19,5) + "Paraguas dado vuelta"
+## (3:02,8) + 3:00 de "Velas". Cuenta solo mientras suena la banda (los cortes lo pausan, como al
+## tema); sirve cuando el motor va acelerado (tools/duracion_n2.gd: Engine.time_scale no acelera
+## el audio).
+const SET_HASTA_CORO_VELAS := 199.5 + 182.8 + CORO_FINAL_VELAS
+## Red de seguridad: si el tema no carga o la luz estuvo cortada demasiado rato, igual se corta.
+const T_APAGON_MAXIMO := 900.0
+const FRASES_PELUSA: Array[String] = ["Las baquetas las traigo en una bolsa de pan. Así no se mojan. Y huelen rico.",
+		"El tarro de pintura es la percusión de la lluvia, weón. En el garage gotea justo encima del bombo.",
+		"Mi papá no sabe que traje el auto. Bueno, ahora sabe. El charco le va a contar."]
+const FRASES_JOACO: Array[String] = ["Una melodía sirve si se puede silbar en la micro. Si no, es puro ruido bonito.",
+		"El pedal de delay es prestado. Hace dos años. Ya es mío por usucapión.",
+		"¿La Fabi dijo algo de mí? ...No, por nada. Pregunto no más."]
+const FRASES_RO: Array[String] = ["Perdón por el agua. Y por el ruido. Y por el auto. ...Perdón.",
+		"Escribo las letras en servilletas de la U. Esta noche se me mojaron todas. Me las sé igual.",
+		"Tu living suena bonito, Nico. Como si la casa también cantara."]
+const FRASES_CONI: Array[String] = ["¿Cuántas cosas hay enchufadas en ese alargador? ...No, nada. Pregunto no más.",
+		"Uno-dos-tres-cuatro, uno-dos-tres. Perdón, cuento en voz alta cuando estoy nerviosa.",
+		"Ese tablero tiene fusibles de loza. Mi abuelo tenía uno igual. \"Nunca salta\", decía. Eso no es bueno, Nico."]
 
 const FRASES_COBRO_N2: Array[String] = [
 	"Toma, Nico. Vengo estilando, perdona.",
@@ -118,6 +152,20 @@ var _equipos_sueltos: Array[Node3D] = []
 var _bolsas := {}                   # frases al azar sin repetir (ver _sin_repetir)
 var _visitas_tito := {}
 var _tito_apagon := false
+
+var canaleta: Array = []            # [Pelusa (batería), Joaco (guitarra), Ro (voz y guitarra), Coni (bajo)]
+var equipos_canaleta := 0
+## 0 todavía no llegan, 1 el auto pegado, 2 empujando, 3 los equipos en la vereda, 4 armando,
+## 5 tocando.
+var _canaleta_estado := 0
+var _t_canaleta := 0.0              # t_fase en que pasó al estado actual
+var _auto_canaleta: Node3D
+var _charco_auto: Node3D
+var _cassette := false
+var _fabi_74 := false
+var _a_capela := false
+var _auto_llegando := false
+var _t_set_sonando := 0.0           # segundos de juego que lleva sonando el set de Canaleta
 
 
 func _ready() -> void:
@@ -393,6 +441,17 @@ func _texto_objetivo() -> String:
 				return "Seca los charcos antes que lleguen al cable"
 			return "Cuida la tocata: cobra, vende chelas, seca los charcos"
 		Fase.ENTRETIEMPO:
+			match _canaleta_estado:
+				1:
+					return "Canaleta Rota se quedó pegada en el pasaje: ayuda a empujar el auto"
+				2:
+					return "¡Empuja!"
+				3:
+					if jugador.cargado and _carga_tipo in ["bombo", "ampli"]:
+						return "Llévalo al escenario del living"
+					return "Entra los equipos de Canaleta Rota al living (%d/2)" % equipos_canaleta
+				4:
+					return "Canaleta Rota está armando. Conversa con la gente"
 			return "Entretiempo: conversa con la gente"
 		Fase.FINAL:
 			if _pizarra and _pizarra.activo:
@@ -433,6 +492,13 @@ func objetivos_noche() -> Array:
 		if lleva in ["bombo", "ampli", "estuche"]:
 			return [[_centro_escenario() + Vector3(0, 0.3, 0), "ESCENARIO (LIVING)"]]
 		_cargables_de(r, ["bombo", "ampli", "estuche"])
+	elif fase == Fase.ENTRETIEMPO:
+		if lleva in ["bombo", "ampli"]:
+			return [[_centro_escenario() + Vector3(0, 0.3, 0), "ESCENARIO (LIVING)"]]
+		if _canaleta_estado == 1 and inter.has("auto_canaleta"):
+			return [[inter["auto_canaleta"].global_position + Vector3(0, 0.6, 0), "EMPUJAR EL AUTO"]]
+		if _canaleta_estado == 3:
+			_cargables_de(r, ["bombo", "ampli"])
 	elif fase in [Fase.PRUEBA, Fase.TOCATA, Fase.TOCATA2]:
 		if apagon:
 			if tablero.activo:
@@ -542,6 +608,10 @@ func _on_accion_libre() -> void:
 			# Queda en la tarima hasta que estén los tres; ahí se arman los equipos.
 			var v: Node3D = jugador.soltar(main, p)
 			_equipos_sueltos.append(v)
+			if fase == Fase.ENTRETIEMPO:
+				_carga_tipo = ""
+				_entregar_equipo_canaleta()
+				return
 			_entregar_equipo(_carga_tipo)
 			_carga_tipo = ""
 		_:
@@ -1229,6 +1299,12 @@ func _process(delta: float) -> void:
 	super(delta)
 	if fase in [Fase.PRUEBA, Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2]:
 		_proceso_charcos(delta)
+	var suena: bool = banda.sonando and fase == Fase.TOCATA2
+	if suena and _canaleta_estado == 5:
+		_t_set_sonando += delta
+	for b in canaleta:
+		if is_instance_valid(b) and b.instrumento != Asistente.Instrumento.NINGUNO:
+			b.tocando = suena
 	# La lluvia se oye menos adentro de la casa, y ahogada (sin agudos), como a través del techo.
 	var p := jugador.global_position
 	var adentro_casa := p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0 and p.y > 0.3
@@ -1375,6 +1451,8 @@ func _cobrar(a: Node3D) -> void:
 func _usar_persona(a: Node3D) -> void:
 	if a in fila or a in pedidos:
 		super(a)
+	elif a in canaleta:
+		await _hablar_canaleta(a)
 	elif a == _vale2:
 		await _hablar_vale_n2()
 	elif a == _cata:
@@ -1403,8 +1481,24 @@ func _eventos_tocata(t: float) -> void:
 		if not _evento_kevin and t >= 200.0 * _k and fila.size() < FILA_N2.size():
 			_evento_kevin = true
 			_llega_kevin_n2()
-	if fase == Fase.TOCATA2 and not apagon and t >= T_APAGON * _k:
-		_empezar_apagon()
+	if fase == Fase.TOCATA2 and not apagon:
+		var tema: String = banda.tema_actual()
+		var seg: float = banda.posicion()
+		# La Fabi escucha la instrumental de "Siete cuadras" (1:47) y cuenta.
+		if not _fabi_74 and tema == "canaleta_2" and seg >= 108.0 and picaflores.size() > 1:
+			_fabi_74 = true
+			hud.decir("Fabi", "Eso es un 7/4.")
+			hud.decir("Joaco", "...¿Se nota mucho?")
+			hud.decir("Fabi", "Se nota bonito.")
+		# El apagón cae en el coro final de "Velas". En la prueba rápida (x12) la música no se
+		# acelera: ahí cae por reloj, como antes.
+		var cae := t >= T_APAGON_MAXIMO * _k
+		if rapido or _canaleta_estado != 5:
+			cae = t >= T_APAGON * _k
+		elif tema == "canaleta_5" and seg >= CORO_FINAL_VELAS or _t_set_sonando >= SET_HASTA_CORO_VELAS:
+			cae = true
+		if cae:
+			_empezar_apagon()
 
 
 ## La Jauría llega a mirar (entra sin pagar, son de la casa).
@@ -1523,14 +1617,275 @@ func _fin_set_1() -> void:
 	await _esperar(6.0)
 	if fase == Fase.ENTRETIEMPO:
 		hud.decir("Feña", "¡Pongan algo, weón! ...¿Esta radio funciona? Tiene un cassette adentro.")
+		_poner_cassette()
+
+
+## El cassette de la Jauría en la radio del Tata: suena solo en el entretiempo.
+func _poner_cassette() -> void:
+	_cassette = true
+	banda.position = RADIO_TATA
+	banda.repertorio = "jauria"
+	_actualizar_musica()
+	hud.decir("Feña", "¡Es un cassette de la Jauría! ¡El demo del 2000, weón! ¡Con el Pato cantando!")
+
+
+func _actualizar_musica() -> void:
+	if fase == Fase.ENTRETIEMPO:
+		banda.sonando = _cassette and luz and not _musica_bloqueada
+		return
+	super()
 
 
 func _proceso_entretiempo(delta: float) -> void:
 	_proceso_pedidos(delta)
 	ruido = maxf(0.0, ruido - 6.0 * delta / _k)
 	_senal_ruido()
-	if t_fase >= DURACION_ENTRETIEMPO_N2 * _k:
-		_empezar_fiesta()
+	var t := t_fase
+	match _canaleta_estado:
+		0:
+			# Espera que no venga pasando un auto por el pasaje (le pasaría por encima).
+			if t >= T_LLEGA_CANALETA * _k and sonido._auto == null and not _auto_llegando:
+				_llega_canaleta()
+		1:
+			if t >= DURACION_ENTRETIEMPO_N2 * _k and _en_dialogo == 0:
+				_empujar_auto(false)  # nadie fue: empujan ellos, con el Tomi
+		3:
+			if t - _t_canaleta >= T_ENTRAN_SOLOS * _k and _en_dialogo == 0:
+				_entran_solos()
+		4:
+			if t - _t_canaleta >= T_ARMAR_CANALETA * _k and t >= T_MIN_SET_CANALETA * _k and _en_dialogo == 0:
+				_empezar_fiesta()
+
+
+# ================================================================ Canaleta Rota
+
+## Llega el auto del papá del Pelusa por el pasaje y se queda pegado en el charco de la pista de
+## la botillería. Desde ahí no pasan más autos por el pasaje esta noche (lo tapa).
+func _llega_canaleta() -> void:
+	_auto_llegando = true
+	sonido._t_auto = 1.0e9
+	_auto_canaleta = Node3D.new()
+	_auto_canaleta.name = "Auto_Canaleta"
+	_auto_canaleta.position = AUTO_CANALETA + Vector3(40.0, 0, 0)
+	main.add_child(_auto_canaleta)
+	var barrio := main.get_node_or_null("Barrio")
+	if barrio and barrio.has_method("_auto"):
+		barrio.call("_auto", _auto_canaleta, Vector3.ZERO, -PI * 0.5, false)
+	# Los focos (sin sombra: regla anti-parpadeo). Se apagan con la cuadra en el apagón.
+	var foco := SpotLight3D.new()
+	foco.light_color = Color(1.0, 0.92, 0.75)
+	foco.light_energy = 2.2
+	foco.spot_range = 12.0
+	foco.spot_angle = 30.0
+	foco.shadow_enabled = false
+	foco.position = Vector3(-2.3, 0.7, 0)
+	foco.rotation = Vector3(0, PI * 0.5, 0)
+	foco.rotate_object_local(Vector3.RIGHT, -0.12)
+	_auto_canaleta.add_child(foco)
+	_charco_auto = mudanza.crear_charco(Vector3(AUTO_CANALETA.x + 0.4, 0.02, AUTO_CANALETA.z), 1.7, 1.0)
+	sonido.efecto("auto_pasa", AUTO_CANALETA + Vector3(20, 1, 0), -2.0, 0.9, 14.0)
+	var tw := create_tween()
+	tw.tween_property(_auto_canaleta, "position:x", AUTO_CANALETA.x, 4.0 * maxf(_k, 0.2)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	await tw.finished
+	sonido.efecto("frenazo", AUTO_CANALETA + Vector3(0, 0.5, 0), -4.0, 1.1, 10.0)
+	sonido.efecto("bocina_micro", AUTO_CANALETA + Vector3(-1.5, 1.0, 0), 0.0, 1.35, 14.0)
+	# Bajan los cuatro, a los dos lados del auto (la pista de las micros queda libre).
+	var datos := [
+		[Asistente.Estilo.PUNK, "Pelusa", "pelusa", false, Vector3(-0.6, 0, 1.25)],
+		[Asistente.Estilo.POLERON, "Joaco", "joaco", false, Vector3(0.6, 0, 1.3)],
+		[Asistente.Estilo.EMO, "Ro", "ro", true, Vector3(1.4, 0, 1.2)],
+		[Asistente.Estilo.NORMAL, "Coni", "coni", true, Vector3(-1.6, 0, 1.2)],
+	]
+	for d in datos:
+		var b := _persona(d[0], d[1], AUTO_CANALETA + d[4], 0.0, d[3], d[2])
+		b.sin_interaccion = false
+		b.mirar_a = AUTO_CANALETA + Vector3(0, 0.8, 0)
+		b.interactuable.activo = true
+		b.interactuable.texto = "Hablar con %s" % ("la " + d[1] if d[3] else "el " + d[1])
+		b.interactuable.usado.connect(_usar_persona.bind(b))
+		canaleta.append(b)
+	_inter("auto_canaleta", AUTO_CANALETA + Vector3(2.35, 0.75, 0), Vector3(0.5, 1.1, 1.9), "Empujar el auto", _on_auto_canaleta)
+	_canaleta_estado = 1
+	_t_canaleta = t_fase
+	hud.decir("Pelusa", "(desde el pasaje) ¡NICOOO! ¡Somos Canaleta Rota! ¡Nos quedamos pegados en un charco, weón!")
+	hud.decir("Coni", "Pelusa. Te dije que no te metierai al charco.")
+	if picaflores.size() > 0 and is_instance_valid(picaflores[0]):
+		hud.decir("Tomi", "¿Esos son los de La Florida? Pobres. Vienen más mojados que nosotros.")
+	hud.aviso("Llegó Canaleta Rota: su auto se quedó pegado en el pasaje.", 4.0)
+
+
+## Nico va a empujar: un par de líneas y empujan entre todos (el Kevin incluido, si está adentro).
+func _on_auto_canaleta() -> void:
+	if _canaleta_estado != 1 or _en_dialogo > 0:
+		return
+	var pelusa: Node3D = canaleta[0]
+	var ro: Node3D = canaleta[2]
+	_empezar_dialogo(pelusa)
+	await _linea("Pelusa", "¡Nico! Pelusa, batería. El auto es de mi papá. El charco es de ustedes.", pelusa)
+	await _linea("Ro", "Hola... perdón. Somos Canaleta Rota. ¿Tú eres el Nico? Perdón por el auto.", ro)
+	var kevin := _kevin_para_empujar()
+	if kevin == null and _kevin and is_instance_valid(_kevin) and _kevin in fila:
+		await _linea("Kevin", "(desde la fila) ¡Yo empujaría, Nico, pero no pierdo mi puesto en la fila!", _kevin)
+	elif kevin:
+		await _linea("Kevin", "¡Permiso, permiso! ¡Con muletas, pero empujo igual, weón!", kevin)
+		var e := await _elegir(["A la cuenta de tres. ¡Uno, dos...!", "Kevin, tú no empujes. Sujeta las muletas."])
+		if e == 1:
+			await _linea("Kevin", "Las muletas se sujetan solas, Nico. Son de aluminio.", kevin)
+	_terminar_dialogo()
+	await _empujar_auto(true, kevin)
+
+
+## El Kevin que empuja: el de adentro (sale a la calle) o, si no ha llegado, uno que viene llegando.
+## null si está esperando en la fila (no pierde su puesto).
+func _kevin_para_empujar() -> Node3D:
+	var lugar := AUTO_CANALETA + Vector3(2.5, 0, 1.05)
+	if _kevin and is_instance_valid(_kevin):
+		if _kevin in fila:
+			return null
+		_kevin.set_meta("volver", _kevin.position)
+		_kevin.position = lugar  # sale corriendo (con muletas) mientras Nico habla
+		return _kevin
+	var k := _persona(Asistente.Estilo.POLERON, "Kevin", lugar, -PI * 0.5, false, "kevin")
+	k.set_meta("n2", true)
+	k.set_meta("volver", mudanza.LUGARES_LIVING[mudanza.LUGARES_LIVING.size() - 1])
+	k.interactuable.texto = "Conversar con el Kevin"
+	k.interactuable.activo = true
+	k.interactuable.usado.connect(_usar_persona.bind(k))
+	adentro.append(k)
+	_kevin = k
+	return k
+
+
+## Sacan el auto del charco: 3,4 m hacia la botillería. con_nico: Nico empuja (la cámara va con el
+## auto); si no, empujaron ellos con el Tomi mientras Nico estaba adentro.
+func _empujar_auto(con_nico: bool, kevin: Node3D = null) -> void:
+	if _canaleta_estado != 1:
+		return
+	_canaleta_estado = 2
+	if inter.has("auto_canaleta") and is_instance_valid(inter["auto_canaleta"]):
+		inter["auto_canaleta"].activo = false
+	var dur := 2.6 * maxf(_k, 0.2)
+	for k in canaleta.size():
+		var b: Node3D = canaleta[k]
+		b.position = AUTO_CANALETA + Vector3(2.45, 0, -0.75 + k * 0.5)
+		b.rotation.y = -PI * 0.5
+		b.mirar_a = null
+	if con_nico:
+		jugador.bloqueado = true
+		jugador.global_position = Vector3(AUTO_CANALETA.x + 2.85, jugador.global_position.y, AUTO_CANALETA.z + 0.2)
+		jugador.rotation.y = PI * 0.5
+		var tj := create_tween()
+		tj.tween_property(jugador, "global_position:x", AUTO_CANALETA.x + 2.85 - EMPUJE, dur).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	if kevin and is_instance_valid(kevin):
+		kevin.ir_a([kevin.position - Vector3(EMPUJE, 0, 0)])
+	for b in canaleta:
+		b.velocidad = EMPUJE / dur
+		b.ir_a([b.position - Vector3(EMPUJE, 0, 0)])
+	hud.decir("Pelusa", "¡Uno, dos, tres! ¡EMPUJEN!")
+	sonido.efecto("bolsa_basura", AUTO_CANALETA + Vector3(0, 0.3, 0), 2.0, 0.5, 10.0)
+	var tw := create_tween()
+	tw.tween_property(_auto_canaleta, "position:x", AUTO_CANALETA.x - EMPUJE, dur).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	if con_nico:
+		jugador.bloqueado = false
+		if kevin:
+			hud.decir("Kevin", "¡Salió! ¡Salió, weón! ...Me mojé el yeso.")
+		else:
+			hud.decir("Joaco", "¡Salió! Gracias, Nico. El estuche no se mojó, que es lo importante.")
+	else:
+		hud.decir("", "Afuera, entre gritos, Canaleta Rota sacó el auto del charco. El Tomi volvió estilando.")
+	for b in canaleta:
+		b.velocidad = 1.3
+	if kevin and is_instance_valid(kevin):
+		kevin.ir_a([PUERTA_AFUERA, PUERTA_ADENTRO, kevin.get_meta("volver", PUERTA_ADENTRO)])
+		kevin.mirar_a = mudanza.mirar_desde(kevin.get_meta("volver", PUERTA_ADENTRO))
+	_bajan_equipos()
+
+
+## Bajan los equipos a la pista (el lado de la casa del auto). El Joaco no suelta el estuche.
+func _bajan_equipos() -> void:
+	_canaleta_estado = 3
+	_t_canaleta = t_fase
+	var x := AUTO_CANALETA.x - EMPUJE
+	var a := _cargable("ampli", Vector3(x + 1.2, 0, AUTO_CANALETA.z + 1.4), 0.3)
+	a.texto = "Tomar el ampli de la Ro"
+	var b := _cargable("bombo", Vector3(x - 0.2, 0, AUTO_CANALETA.z + 1.45), -0.2)
+	b.texto = "Tomar el bombo del Pelusa (tiene un tarro adentro)"
+	hud.decir("Joaco", "El estuche lo llevo yo. Nada personal, Nico. No lo suelto ni en la micro.")
+	hud.decir("Ro", "¿Nos ayudai con el ampli? Y el bombo. Va envuelto en bolsa de basura, es a propósito.")
+	# Entran a la casa y esperan junto a la tarima (los de la tarima, en el borde).
+	for k in canaleta.size():
+		var m: Node3D = canaleta[k]
+		var lugar: Vector3 = mudanza.BORDE_BANDA[k][0] if k < 2 else mudanza.CANALETA_LIVING[k][0]
+		m.ir_a([PUERTA_AFUERA + Vector3(k * 0.3, 0, 0), PUERTA_ADENTRO, lugar])
+		m.mirar_a = Vector3(-0.2, 1.4, -8.0)
+	# Entran estilando: un charco en la entrada.
+	_nuevo_charco(false)
+
+
+func _entregar_equipo_canaleta() -> void:
+	equipos_canaleta += 1
+	hud.aviso("Equipo de Canaleta Rota en el living (%d/2)" % equipos_canaleta)
+	if equipos_canaleta >= 2:
+		_armar_canaleta()
+
+
+## Pasó el rato y Nico no entró nada: lo entran ellos.
+func _entran_solos() -> void:
+	if _canaleta_estado != 3:
+		return
+	for n in get_tree().get_nodes_in_group("cargables"):
+		if str(n.get_meta("tipo", "")) in ["bombo", "ampli"]:
+			n.queue_free()
+	if jugador.cargado and _carga_tipo in ["bombo", "ampli"]:
+		jugador.soltar(main, jugador.punto_al_frente()).queue_free()
+		_carga_tipo = ""
+	hud.decir("Pelusa", "¡Ya, nosotros lo entramos, Nico! ¡Si ya estamos mojados!")
+	_armar_canaleta()
+
+
+func _armar_canaleta() -> void:
+	_canaleta_estado = 4
+	_t_canaleta = t_fase
+	for v in _equipos_sueltos:
+		if is_instance_valid(v):
+			v.queue_free()
+	_equipos_sueltos.clear()
+	mudanza.armar_canaleta()
+	hud.decir("Ro", "¿Puedo poner el ampli arriba del sofá? ...¿Hay un sofá ahí adentro?")
+	hud.decir("Coni", "Nico, ¿dónde está el automático? Antes de enchufar nada, quiero verlo.")
+	hud.decir("Nico", "En la cocina. Es viejo.")
+	hud.decir("Coni", "...Ya. Igual voy a contar los enchufes.")
+	if picaflores.size() > 0:
+		hud.decir("Tomi", "Pelusa, usa mi batería. La tuya viene con agua adentro.")
+		hud.decir("Pelusa", "¡Es el tarro de pintura, weón! ¡Es parte del sonido!")
+
+
+func _hablar_canaleta(b: Node3D) -> void:
+	_empezar_dialogo(b)
+	match b.nombre:
+		"Pelusa":
+			if _canaleta_estado == 1:
+				await _linea("Pelusa", "¡Empuja, Nico! ¡Por detrás del auto!", b)
+			else:
+				await _linea("Pelusa", FRASES_PELUSA[_sin_repetir("pelusa", FRASES_PELUSA.size())], b)
+		"Joaco":
+			await _linea("Joaco", FRASES_JOACO[_sin_repetir("joaco", FRASES_JOACO.size())], b)
+		"Ro":
+			await _linea("Ro", FRASES_RO[_sin_repetir("ro", FRASES_RO.size())], b)
+		_:
+			await _linea("Coni", FRASES_CONI[_sin_repetir("coni", FRASES_CONI.size())], b)
+	_terminar_dialogo()
+
+
+func _subir_canaleta(b: Node3D, k: int) -> void:
+	var instr := [Asistente.Instrumento.BATERIA, Asistente.Instrumento.GUITARRA, Asistente.Instrumento.GUITARRA, Asistente.Instrumento.BAJO]
+	b.position = mudanza.CANALETA_LIVING[k][0]
+	b.rotation.y = mudanza.CANALETA_LIVING[k][1]
+	b.instrumento = instr[k]
+	b.mirar_a = null
+	b.sentado = k == 0
+	b.interactuable.activo = false
 
 
 func _hablar_vale_n2() -> void:
@@ -1553,19 +1908,37 @@ func _hablar_vale_n2() -> void:
 	_terminar_dialogo()
 
 
-## La fiesta: un cassette en la radio del Tata y todos bailan en el living y la cocina.
+## El segundo set: Canaleta Rota en el living. Alguien saca el cassette y todos cantan.
 func _empezar_fiesta() -> void:
 	if fase != Fase.ENTRETIEMPO:
 		return
 	fase = Fase.TOCATA2
 	t_fase = 0.0
 	_llegadas_hechas = 0
-	banda.position = RADIO_TATA
-	banda.repertorio = "jauria"
-	_set_volumen(true)
+	_cassette = false
+	if _canaleta_estado < 4:
+		_entran_solos()  # (no pasa en el juego: el set espera a que armen)
+	_canaleta_estado = 5
+	# Suben a su lugar: los de la tarima por el borde si están ahí; si no (venían atrasados), ya.
+	for k in canaleta.size():
+		var b: Node3D = canaleta[k]
+		if not is_instance_valid(b):
+			continue
+		if k < 2 and b.position.distance_to(mudanza.BORDE_BANDA[k][0]) < 1.0:
+			b.ir_a(mudanza.ruta_tarima(k, true))
+			b.llego.connect(_subir_canaleta.bind(b, k), CONNECT_ONE_SHOT)
+		elif k >= 2 and b.position.distance_to(mudanza.CANALETA_LIVING[k][0]) < 1.5:
+			b.ir_a([mudanza.CANALETA_LIVING[k][0]])
+			b.llego.connect(_subir_canaleta.bind(b, k), CONNECT_ONE_SHOT)
+		else:
+			b.ir_a([])
+			_subir_canaleta(b, k)
+	banda.position = _centro_escenario() + Vector3(0, 1.2, 0)
+	banda.repertorio = "canaleta_living"
 	_actualizar_musica()
-	hud.decir("Feña", "¡Es un cassette de la Jauría! ¡El demo del 2000, weón! ¡Con el Pato cantando!")
-	hud.decir("", "Alguien sube el volumen. Ahora es una fiesta.")
+	hud.decir("", "Alguien saca el cassette de la radio. Canaleta Rota está lista.")
+	hud.decir("Ro", "Hola... somos Canaleta Rota. Venimos de La Florida. Esta se llama \"Siete cuadras\".")
+	hud.decir("Pelusa", "¡Uno, dos! ¡Uno, dos, tres, cuatro!")
 
 
 # ================================================================ el apagón
@@ -1582,9 +1955,12 @@ func _empezar_apagon() -> void:
 	lluvia.volumen_db = 2.0
 	hud.limpiar_subtitulos()
 	hud.decir("Público", "¡Uuuuuh! ¡Se cortó en toda la cuadra, weón!")
-	await _esperar(2.0)
-	hud.decir("Feña", "...Igual que esa vez.")
-	_encender_velas()
+	if _canaleta_estado == 5:
+		await _a_capela_velas()
+	else:
+		await _esperar(2.0)
+		hud.decir("Feña", "...Igual que esa vez.")
+		_encender_velas()
 	_dar_linterna(true)
 	await _esperar(4.0)
 	_lucho_n2 = _persona(Asistente.Estilo.VENDEDOR, "Don Lucho", PUERTA_AFUERA, 0.0, false, "don_lucho")
@@ -1593,6 +1969,37 @@ func _empezar_apagon() -> void:
 	_lucho_n2.interactuable.texto = "Hablar con Don Lucho"
 	_lucho_n2.interactuable.usado.connect(_on_lucho_velas)
 	hud.decir("Don Lucho", "¡Nico! Les traje velas. Se cortó en toda la cuadra.")
+
+
+## Se cortó en el coro final de "Velas": la Ro sigue cantando sin micrófono y el living termina
+## el tema a capela, con encendedores y velas.
+func _a_capela_velas() -> void:
+	_a_capela = true
+	await _esperar(1.5)
+	_encender_velas()
+	hud.decir("", "Silencio. Solo la lluvia. Alguien prende un encendedor. Después otro.")
+	var ro: Node3D = canaleta[2] if canaleta.size() > 2 and is_instance_valid(canaleta[2]) else null
+	var cantan: Array = [ro] if ro else []
+	for a in adentro:
+		if is_instance_valid(a) and a.global_position.z < -5.0 and a.global_position.x < 1.0:
+			cantan.append(a)
+	for a in cantan:
+		a.hablando = true
+		a.mirar_a = _centro_escenario() + Vector3(0, 1.0, 0) if a != ro else Vector3(-0.2, 1.4, -8.5)
+	hud.decir("Ro", "♪ Y si se apaga todo... ♪")
+	hud.decir("Público", "♪ ...¡prendemos una vela! ♪")
+	hud.decir("Público", "♪ ¡Aquí nadie se va, aquí nadie se va! ♪")
+	hud.decir("Ro", "♪ Que se apague la cuadra entera... ♪")
+	hud.decir("Público", "♪ ...¡que el living siga cantando! ♪")
+	await _esperar(13.0)
+	for a in cantan:
+		if is_instance_valid(a):
+			a.hablando = false
+	hud.decir("Público", "¡Eeeeeeh! ¡Canaleta, Canaleta, Canaleta!")
+	hud.decir("Ro", "(sin micrófono) ...Gracias. No sabíamos que se la sabían.")
+	await _esperar(4.0)
+	hud.decir("Feña", "...Igual que esa vez.")
+	_a_capela = false
 
 
 func _on_lucho_velas() -> void:
@@ -1716,10 +2123,13 @@ func _recuerdo() -> void:
 
 	# Todo lo de hoy desaparece; queda la cuadra a oscuras y el patio iluminado detrás de la casa.
 	var escondidos: Array = []
-	for a in fila + adentro + pedidos + picaflores + jauria + [_lucho_n2, _cata, _vale2, _kevin]:
+	for a in fila + adentro + pedidos + picaflores + jauria + canaleta + [_lucho_n2, _cata, _vale2, _kevin]:
 		if a and is_instance_valid(a) and a.visible:
 			a.visible = false
 			escondidos.append(a)
+	# El auto de Canaleta Rota (con su charco) no estaba en 2001.
+	_mostrar_con_colision(_auto_canaleta, false)
+	_mostrar_con_colision(_charco_auto, false)
 	for v in _velas:
 		v.visible = false
 	_dar_linterna(false)
@@ -1804,6 +2214,8 @@ func _recuerdo() -> void:
 	# De vuelta: vuelve la luz en la cuadra.
 	ambiente.restaurar_post()
 	_apagar_barrio(false)
+	_mostrar_con_colision(_auto_canaleta, true)
+	_mostrar_con_colision(_charco_auto, true)
 	for a in escondidos:
 		if is_instance_valid(a):
 			a.visible = true
@@ -1895,11 +2307,15 @@ func _confesion() -> void:
 
 func _se_va_la_gente() -> void:
 	banda.sonando = false
-	hud.decir("", "La gente se va de a poco. Alguien se lleva el cassette. Nadie se despide fuerte.")
+	hud.decir("", "La gente se va de a poco. Canaleta Rota carga el auto bajo la lluvia. Nadie se despide fuerte.")
 	await hud.fundido(1.0, 2.0)
-	for a in fila + adentro + pedidos + picaflores + jauria + [_cata, _vale2, _kevin]:
+	for a in fila + adentro + pedidos + picaflores + jauria + canaleta + [_cata, _vale2, _kevin]:
 		if a and is_instance_valid(a):
 			a.queue_free()
+	canaleta.clear()
+	for n in [_auto_canaleta, _charco_auto]:
+		if n and is_instance_valid(n):
+			n.queue_free()
 	fila.clear()
 	adentro.clear()
 	pedidos.clear()

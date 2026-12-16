@@ -21,6 +21,11 @@ const PERFILES := {
 	"Carabinero": [150.0, 0.95, 0.045, 0.02, 2],
 	"Don Enrique": [118.0, 0.5, 0.07, 0.12, 2],  # el curao arrastra las palabras
 	"Hermano": [175.0, 0.75, 0.05, 0.03, 2],
+	# Canaleta Rota (Noche 2): la Ro habla bajito, la Coni cuenta, el Pelusa atropella las palabras.
+	"Ro": [340.0, 0.2, 0.055, 0.04, 3],
+	"Coni": [385.0, 0.5, 0.04, 0.03, 2],
+	"Joaco": [185.0, 0.4, 0.05, 0.05, 2],
+	"Pelusa": [150.0, 0.8, 0.04, 0.1, 1],
 }
 
 ## Nombres que suenan a voz de mujer cuando no están en la tabla.

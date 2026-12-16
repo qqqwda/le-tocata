@@ -170,11 +170,33 @@ func _correr() -> void:
 			await _foto("tocata_living")
 			_mirar(Vector3(2.2, 2.0, -0.6), Vector3(0.6, 1.0, -3.0))
 			await _foto("tocata_cocina")
+		# Entretiempo: llega Canaleta Rota, el auto se queda pegado, Nico empuja y entra los equipos.
+		if juego.fase == F.ENTRETIEMPO and juego._canaleta_estado == 1 and juego._en_dialogo == 0 and not fotos.has("auto"):
+			fotos["auto"] = true
+			await _seg(0.5)
+			_mirar(Vector3(13.5, 1.7, -12.2), juego.AUTO_CANALETA + Vector3(0, 0.6, 0))
+			await _foto("canaleta_auto_pegado")
+			await juego._on_auto_canaleta()
+			_revisar(juego._canaleta_estado == 3, "no se empujó el auto de Canaleta (estado %d)" % juego._canaleta_estado)
+			_mirar(Vector3(6.0, 1.7, -12.0), juego.AUTO_CANALETA + Vector3(-juego.EMPUJE, 0.6, 0))
+			await _foto("canaleta_auto_empujado")
+		if juego.fase == F.ENTRETIEMPO and juego._canaleta_estado == 3 and juego._en_dialogo == 0 and not jugador.cargado:
+			for tipo in ["ampli", "bombo"]:
+				_tomar(tipo)
+				_mirar(esc + Vector3(0.3, 1.6, 1.6) + Vector3(0, 0, -2.6), esc + Vector3(0, 0.3, 0))
+				await _cuadros(2)
+				juego._on_accion_libre()
+			_revisar(juego.equipos_canaleta == 2 and juego._canaleta_estado == 4, "no se entraron los equipos de Canaleta (%d)" % juego.equipos_canaleta)
 		if juego.fase == F.TOCATA2 and not fotos.has("fiesta"):
 			fotos["fiesta"] = true
-			await _seg(2.0)
-			_mirar(Vector3(0.3, 2.0, -9.4), juego._centro_escenario() + Vector3(0, 0.8, 0))
-			await _foto("fiesta")
+			_revisar(juego.banda.repertorio == "canaleta_living", "el segundo set no es de Canaleta Rota (%s)" % juego.banda.repertorio)
+			_revisar(juego.canaleta.size() == 4, "Canaleta Rota no son cuatro")
+			await _seg(1.5)
+			_mirar(Vector3(0.3, 2.0, -9.4), juego._centro_escenario() + Vector3(0, 0.8, -0.8))
+			await _foto("canaleta_tocando")
+			# De lado, desde la puerta del pasillo: la banda sin el público delante.
+			_mirar(Vector3(-0.45, 1.75, -5.5), Vector3(-2.0, 0.95, -6.4))
+			await _foto("canaleta_tocando_lado")
 	_revisar(juego.recaudado_entradas > 0, "no se cobró ninguna entrada")
 	_revisar(juego.fena_demo, "no habló con el Feña del demo")
 	_revisar(juego.apagon, "no llegó el apagón (fase %d)" % juego.fase)
@@ -183,6 +205,13 @@ func _correr() -> void:
 		return
 
 	# ---------------------------------------------------------------- apagón, recuerdo y final
+	_revisar(juego._canaleta_estado == 5, "el apagón no cayó con Canaleta tocando (estado %d)" % juego._canaleta_estado)
+	await _hasta(func(): return not juego._velas.is_empty(), 5.0, "no se prendieron las velas")
+	if juego._a_capela:
+		_mirar(Vector3(-0.45, 1.75, -5.5), Vector3(-1.9, 1.0, -7.0))
+		await _foto("apagon_a_capela")
+	else:
+		_revisar(false, "el living no terminó \"Velas\" a capela")
 	await _seg(1.0)
 	_mirar(Vector3(0.3, 1.8, -7.0), Vector3(0.0, 1.0, -9.8))
 	await _foto("apagon_velas")

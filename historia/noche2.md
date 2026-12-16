@@ -50,11 +50,23 @@ Por eso la abuela le dice "el Lucho" al calefón (él lo instaló). Ver `histori
    - Cobro, chelas y ruido como en la Noche 1 (el ruido sube más lento: muros y lluvia).
    - La Cata llega a contar lo del fotolog. La Jauría mira: el Feña le habla a Nico de grabar un
      demo en el patio antes que se venda (semilla de la Noche 4).
-7. **ENTRETIEMPO**: los Picaflores terminan. Alguien pone un cassette en la radio del Tata.
-8. **TOCATA2 (la fiesta)**: todos bailan en el living y la cocina, más gente, más charcos. Llega la
-   Vale (la carta del Pato: semilla de la Noche 4).
-   - A los minutos se corta la luz **en toda la cuadra**, como en 2001: faroles, ventanas, todo.
-     Velas y encendedores. Don Lucho llega a la puerta con velas de la botillería.
+7. **ENTRETIEMPO**: los Picaflores terminan. El Feña pone un cassette de la Jauría en la radio del
+   Tata (suena solo en el entretiempo). Llega la Vale (la carta del Pato: semilla de la Noche 4).
+   - **Llega Canaleta Rota** (`historia/banda_nueva.md`): el auto del papá del Pelusa se queda pegado
+     en un charco del pasaje, frente a la botillería (desde ahí no pasan más autos esa noche). Nico
+     sale a empujar ("Empujar el auto") y el Kevin sale del living a ayudar con sus muletas ("pero
+     empujo igual"); si está esperando en la fila, no pierde su puesto. Sacan el auto del charco y
+     Nico entra el ampli de la Ro (queda arriba del sofá envuelto, bajo la escalera) y el bombo del
+     Pelusa con el tarro de pintura; el Joaco no suelta el estuche. Si Nico no va, empujan ellos y
+     al rato entran sus cosas solos.
+   - Arman: la Coni pregunta dónde está el automático antes de enchufar; el Tomi le presta la
+     batería al Pelusa.
+8. **TOCATA2 (Canaleta Rota)**: el set para cantar, en el living (`canaleta_living`: "Siete
+   cuadras", "Paraguas dado vuelta" y "Velas"). El Pelusa en la batería y el Joaco arriba de la
+   tarima; la Ro y la Coni en el suelo, frente al público. La Fabi le cuenta el 7/4 al Joaco.
+   - En el **coro final de "Velas"** (3:00) se corta la luz **en toda la cuadra**, como en 2001:
+     faroles, ventanas, todo. La música se corta y el living termina el tema **a capela**: la Ro sin
+     micrófono, el público cantando, encendedores y velas. Don Lucho llega a la puerta con más velas.
    - Nico abre el tablero con una linterna: el fusible está **puenteado con un alambre**.
      Don Lucho lo ve y se pone pálido.
 9. **RECUERDO 2** (2001, blanco y negro, lluvia): desde la reja de la botillería. Don Lucho
@@ -72,6 +84,9 @@ Por eso la abuela le dice "el Lucho" al calefón (él lo instaló). Ver `histori
 
 - **Fabi** (Picaflores, guitarra, 21): seria, habla poco y en compases ("eso es un 7/8, Nico").
 - **Tomi** (Picaflores, batería, 20): risueño, empapado, maneja el carro de feria.
+- **Canaleta Rota** (segundo set): la Ro (voz y guitarra), el Joaco (guitarra solista), la Coni
+  (bajo) y el Pelusa (batería). Fichas en `historia/banda_nueva.md` y en `persona/fichas.gd`
+  (`ro`, `joaco`, `coni`, `pelusa`, con caras genéricas).
 
 ## Flags nuevos (se guardan para la Noche 3)
 

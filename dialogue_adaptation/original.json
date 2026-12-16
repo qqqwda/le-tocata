@@ -3376,5 +3376,275 @@
   "personaje": "Abuela",
   "contexto": "noche2.gd:604",
   "texto": "Mejor no. Con la lluvia una se pone a pensar leseras."
+ },
+ {
+  "id": "08181e184b5b",
+  "personaje": "Fabi",
+  "contexto": "noche2.gd:1482",
+  "texto": "Eso es un 7/4."
+ },
+ {
+  "id": "dccec02f793b",
+  "personaje": "Joaco",
+  "contexto": "noche2.gd:1483",
+  "texto": "...¿Se nota mucho?"
+ },
+ {
+  "id": "036b7ae0a3e2",
+  "personaje": "Fabi",
+  "contexto": "noche2.gd:1484",
+  "texto": "Se nota bonito."
+ },
+ {
+  "id": "deb4d6af537f",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1702",
+  "texto": "(desde el pasaje) ¡NICOOO! ¡Somos Canaleta Rota! ¡Nos quedamos pegados en un charco, weón!"
+ },
+ {
+  "id": "95cc81080666",
+  "personaje": "Coni",
+  "contexto": "noche2.gd:1703",
+  "texto": "Pelusa. Te dije que no te metierai al charco."
+ },
+ {
+  "id": "1d473cf2f43b",
+  "personaje": "Tomi",
+  "contexto": "noche2.gd:1705",
+  "texto": "¿Esos son los de La Florida? Pobres. Vienen más mojados que nosotros."
+ },
+ {
+  "id": "698103a98040",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1716",
+  "texto": "¡Nico! Pelusa, batería. El auto es de mi papá. El charco es de ustedes."
+ },
+ {
+  "id": "4411ffcc50a7",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1717",
+  "texto": "Hola... perdón. Somos Canaleta Rota. ¿Tú eres el Nico? Perdón por el auto."
+ },
+ {
+  "id": "03c69da0b675",
+  "personaje": "Kevin",
+  "contexto": "noche2.gd:1720",
+  "texto": "(desde la fila) ¡Yo empujaría, Nico, pero no pierdo mi puesto en la fila!"
+ },
+ {
+  "id": "a361c4a395b3",
+  "personaje": "Kevin",
+  "contexto": "noche2.gd:1722",
+  "texto": "¡Permiso, permiso! ¡Con muletas, pero empujo igual, weón!"
+ },
+ {
+  "id": "a99f7a8c0407",
+  "personaje": "Kevin",
+  "contexto": "noche2.gd:1725",
+  "texto": "Las muletas se sujetan solas, Nico. Son de aluminio."
+ },
+ {
+  "id": "d3679c0b0662",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1776",
+  "texto": "¡Uno, dos, tres! ¡EMPUJEN!"
+ },
+ {
+  "id": "fe13d70f3ed8",
+  "personaje": "Kevin",
+  "contexto": "noche2.gd:1784",
+  "texto": "¡Salió! ¡Salió, weón! ...Me mojé el yeso."
+ },
+ {
+  "id": "5082ecfedf1b",
+  "personaje": "Joaco",
+  "contexto": "noche2.gd:1786",
+  "texto": "¡Salió! Gracias, Nico. El estuche no se mojó, que es lo importante."
+ },
+ {
+  "id": "5e98f08c44c0",
+  "personaje": "Joaco",
+  "contexto": "noche2.gd:1806",
+  "texto": "El estuche lo llevo yo. Nada personal, Nico. No lo suelto ni en la micro."
+ },
+ {
+  "id": "58e0cb83acf8",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1807",
+  "texto": "¿Nos ayudai con el ampli? Y el bombo. Va envuelto en bolsa de basura, es a propósito."
+ },
+ {
+  "id": "2867cb2b0c6d",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1835",
+  "texto": "¡Ya, nosotros lo entramos, Nico! ¡Si ya estamos mojados!"
+ },
+ {
+  "id": "973dbf44425b",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1847",
+  "texto": "¿Puedo poner el ampli arriba del sofá? ...¿Hay un sofá ahí adentro?"
+ },
+ {
+  "id": "b3de0912ddba",
+  "personaje": "Coni",
+  "contexto": "noche2.gd:1848",
+  "texto": "Nico, ¿dónde está el automático? Antes de enchufar nada, quiero verlo."
+ },
+ {
+  "id": "c7db3a4a7ccf",
+  "personaje": "Nico",
+  "contexto": "noche2.gd:1849",
+  "texto": "En la cocina. Es viejo."
+ },
+ {
+  "id": "7a0d102eb2d3",
+  "personaje": "Coni",
+  "contexto": "noche2.gd:1850",
+  "texto": "...Ya. Igual voy a contar los enchufes."
+ },
+ {
+  "id": "39785d8d4a65",
+  "personaje": "Tomi",
+  "contexto": "noche2.gd:1852",
+  "texto": "Pelusa, usa mi batería. La tuya viene con agua adentro."
+ },
+ {
+  "id": "74c161cdf8c1",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1853",
+  "texto": "¡Es el tarro de pintura, weón! ¡Es parte del sonido!"
+ },
+ {
+  "id": "ca7c43a4c7ff",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1861",
+  "texto": "¡Empuja, Nico! ¡Por detrás del auto!"
+ },
+ {
+  "id": "4f9091f4c5d0",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1932",
+  "texto": "Hola... somos Canaleta Rota. Venimos de La Florida. Esta se llama \"Siete cuadras\"."
+ },
+ {
+  "id": "e6c4d66f27e0",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1933",
+  "texto": "¡Uno, dos! ¡Uno, dos, tres, cuatro!"
+ },
+ {
+  "id": "b0d52be3d305",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1981",
+  "texto": "♪ Y si se apaga todo... ♪"
+ },
+ {
+  "id": "25ae2af47c27",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1982",
+  "texto": "♪ ...¡prendemos una vela! ♪"
+ },
+ {
+  "id": "74f224ca3948",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1983",
+  "texto": "♪ ¡Aquí nadie se va, aquí nadie se va! ♪"
+ },
+ {
+  "id": "492f8b42f28b",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1984",
+  "texto": "♪ Que se apague la cuadra entera... ♪"
+ },
+ {
+  "id": "48a2a082ba50",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1985",
+  "texto": "♪ ...¡que el living siga cantando! ♪"
+ },
+ {
+  "id": "d2a5840d8b02",
+  "personaje": "Público",
+  "contexto": "noche2.gd:1990",
+  "texto": "¡Eeeeeeh! ¡Canaleta, Canaleta, Canaleta!"
+ },
+ {
+  "id": "743c12535e06",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1991",
+  "texto": "(sin micrófono) ...Gracias. No sabíamos que se la sabían."
+ },
+ {
+  "id": "082a4b778805",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1863",
+  "texto": "Las baquetas las traigo en una bolsa de pan. Así no se mojan. Y huelen rico."
+ },
+ {
+  "id": "d06b4dc52912",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1863",
+  "texto": "El tarro de pintura es la percusión de la lluvia, weón. En el garage gotea justo encima del bombo."
+ },
+ {
+  "id": "814be6bf6bf0",
+  "personaje": "Pelusa",
+  "contexto": "noche2.gd:1863",
+  "texto": "Mi papá no sabe que traje el auto. Bueno, ahora sabe. El charco le va a contar."
+ },
+ {
+  "id": "bb8382e48efe",
+  "personaje": "Joaco",
+  "contexto": "noche2.gd:1865",
+  "texto": "Una melodía sirve si se puede silbar en la micro. Si no, es puro ruido bonito."
+ },
+ {
+  "id": "581d2863ce79",
+  "personaje": "Joaco",
+  "contexto": "noche2.gd:1865",
+  "texto": "El pedal de delay es prestado. Hace dos años. Ya es mío por usucapión."
+ },
+ {
+  "id": "dc4f3535b3d5",
+  "personaje": "Joaco",
+  "contexto": "noche2.gd:1865",
+  "texto": "¿La Fabi dijo algo de mí? ...No, por nada. Pregunto no más."
+ },
+ {
+  "id": "ac9c184d7d45",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1867",
+  "texto": "Perdón por el agua. Y por el ruido. Y por el auto. ...Perdón."
+ },
+ {
+  "id": "6554c122b905",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1867",
+  "texto": "Escribo las letras en servilletas de la U. Esta noche se me mojaron todas. Me las sé igual."
+ },
+ {
+  "id": "33fdefbf471d",
+  "personaje": "Ro",
+  "contexto": "noche2.gd:1867",
+  "texto": "Tu living suena bonito, Nico. Como si la casa también cantara."
+ },
+ {
+  "id": "efbb16a12b44",
+  "personaje": "Coni",
+  "contexto": "noche2.gd:1869",
+  "texto": "¿Cuántas cosas hay enchufadas en ese alargador? ...No, nada. Pregunto no más."
+ },
+ {
+  "id": "86d46e8c4312",
+  "personaje": "Coni",
+  "contexto": "noche2.gd:1869",
+  "texto": "Uno-dos-tres-cuatro, uno-dos-tres. Perdón, cuento en voz alta cuando estoy nerviosa."
+ },
+ {
+  "id": "a028e9086b53",
+  "personaje": "Coni",
+  "contexto": "noche2.gd:1869",
+  "texto": "Ese tablero tiene fusibles de loza. Mi abuelo tenía uno igual. \"Nunca salta\", decía. Eso no es bueno, Nico."
  }
 ]

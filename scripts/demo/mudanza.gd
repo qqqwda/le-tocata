@@ -60,6 +60,15 @@ const BORDE_BANDA := [
 	[Vector3(-2.62, PB, -6.62), Vector3(-2.62, PB + ALTO_TARIMA, -6.48)],
 	[Vector3(-1.45, PB, -6.62), Vector3(-1.45, PB + ALTO_TARIMA, -6.48)],
 ]
+## Canaleta Rota (segundo set): [posición, rot_y] del Pelusa (batería, la del Tomi), el Joaco
+## (guitarra, arriba de la tarima), la Ro (voz y guitarra) y la Coni (bajo), las dos en el suelo
+## frente a la tarima (el Pelusa y el Joaco suben por BORDE_BANDA, como los Picaflores).
+const CANALETA_LIVING := [
+	[Vector3(-2.45, PB + ALTO_TARIMA, -5.55), 2.8],
+	[Vector3(-1.6, PB + ALTO_TARIMA, -5.98), 2.8],
+	[Vector3(-2.15, PB, -6.8), PI],
+	[Vector3(-0.85, PB, -6.74), PI - 0.35],
+]
 ## Donde se dejan los equipos al entrarlos (bombo, ampli, estuche): al borde de la tarima.
 const DESTINO_EQUIPOS := Vector3(-1.9, PB, -6.85)
 
@@ -511,6 +520,43 @@ func armar_equipos() -> void:
 	var c := [ZAPATILLA_LIVING + Vector3(-0.1, ALTO_CABLE, 0.0), Vector3(-1.27, PB + ALTO_CABLE, -5.4),
 		Vector3(-1.3, sup + ALTO_CABLE, -5.42), Vector3(-1.44, sup + ALTO_CABLE, -5.44)]
 	_cable(_equipos, c, Color(0.06, 0.06, 0.07), false)
+
+
+## Lo que trae Canaleta Rota: el ampli de la Ro arriba del sofá envuelto (bajo la escalera,
+## "¿hay un sofá ahí adentro?") y el bombo del Pelusa con el tarro de pintura, acostado debajo de
+## la escalera. Sin colisión: bajo la escalera el jugador no cabe. Llamarlo otra vez no hace nada.
+func armar_canaleta() -> void:
+	_preparar()
+	if _raiz.get_node_or_null("Canaleta") != null:
+		return
+	var c := Node3D.new()
+	c.name = "Canaleta"
+	_raiz.add_child(c)
+	# El ampli: 1 cm sobre lo más alto del sofá envuelto (las cuerdas, a 0,89 m), mirando al living.
+	var a := Node3D.new()
+	a.name = "Ampli_Ro"
+	a.position = Vector3(-3.3, PB + 0.9, -6.0)
+	a.rotation.y = PI * 0.5 - 0.15
+	c.add_child(a)
+	casa._caja(a, Vector3(0, 0.21, 0), Vector3(0.5, 0.42, 0.26), casa._m_tri("tela_cuero", Color(0.35, 0.2, 0.12), Vector2(3, 3)))
+	casa._caja(a, Vector3(0, 0.17, 0.135), Vector3(0.42, 0.25, 0.012), casa._m_tri("tela_jeans", Color(0.6, 0.55, 0.45), Vector2(4, 4)))
+	casa._caja(a, Vector3(0, 0.375, 0.135), Vector3(0.42, 0.05, 0.012), casa._m_color(Color(0.85, 0.8, 0.65)))
+	for i in 3:
+		casa._cilindro(a, Vector3(-0.12 + i * 0.08, 0.375, 0.15), 0.012, 0.012, 0.02, casa._m_color(Color(0.1, 0.1, 0.1)), 6, false, Vector3(PI * 0.5, 0, 0))
+	# Una bolsa de basura todavía amarrada encima (así lo entraron, por la lluvia).
+	casa._esfera(a, Vector3(0.1, 0.45, -0.02), 0.09, casa._m_color(Color(0.06, 0.06, 0.07)), Vector3(1.4, 0.4, 1.0))
+	var r := _rotulo(a, "CANALETA ROTA", Vector3(0, 0.3, 0.145), 0.0012, 0.03)
+	r.modulate = Color(0.9, 0.85, 0.7)
+	# El bombo del Pelusa, acostado bajo la escalera, con el tarro de pintura adentro.
+	var b := Node3D.new()
+	b.name = "Bombo_Pelusa"
+	b.position = Vector3(-3.4, PB, -7.3)
+	b.rotation.y = 0.25
+	c.add_child(b)
+	casa._cilindro(b, Vector3(0, 0.27, 0), 0.26, 0.26, 0.38, casa._m_color(Color(0.15, 0.25, 0.5)), 12, false, Vector3(PI * 0.5, 0, 0))
+	casa._cilindro(b, Vector3(0, 0.27, 0.2), 0.245, 0.245, 0.012, casa._m_color(Color(0.92, 0.9, 0.85)), 12, false, Vector3(PI * 0.5, 0, 0))
+	casa._cilindro(b, Vector3(0.0, 0.13, 0.33), 0.09, 0.09, 0.17, casa._m_color(Color(0.75, 0.75, 0.7)), 10, false, Vector3(PI * 0.5, 0, 0))
+	casa._cilindro(b, Vector3(0.0, 0.13, 0.42), 0.092, 0.092, 0.012, casa._m_color(Color(0.3, 0.55, 0.75)), 10, false, Vector3(PI * 0.5, 0, 0))
 
 
 # ================================================================ alargador

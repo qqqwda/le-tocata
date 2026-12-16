@@ -186,6 +186,20 @@ func _correr() -> void:
 		if juego.fase == F.TOCATA and juego.adentro.size() >= 6 and not hechos.has("llena"):
 			hechos["llena"] = true
 			await _momento("tocata_llena")
+		if juego.fase == F.ENTRETIEMPO and juego._canaleta_estado == 1 and juego._en_dialogo == 0 and not hechos.has("auto"):
+			hechos["auto"] = true
+			await _momento("entretiempo_auto_canaleta")
+			await juego._on_auto_canaleta()
+		if juego.fase == F.ENTRETIEMPO and juego._canaleta_estado == 3 and juego._en_dialogo == 0 and not jugador.cargado:
+			if not hechos.has("equipos_canaleta"):
+				hechos["equipos_canaleta"] = true
+				await _momento("entretiempo_equipos_canaleta", [["escenario (equipos de Canaleta)", juego._centro_escenario(), 2.6]])
+			var esc2: Vector3 = juego._centro_escenario()
+			for tipo in ["ampli", "bombo"]:
+				_tomar(tipo)
+				_mirar(esc2 + Vector3(0.3, 1.6, -1.0), esc2 + Vector3(0, 0.3, 0))
+				await _cuadros(2)
+				juego._on_accion_libre()
 		if juego.fase == F.TOCATA2 and not hechos.has("fiesta"):
 			hechos["fiesta"] = true
 			await _seg(2.0)

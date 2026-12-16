@@ -113,6 +113,36 @@ const FICHAS := {
 		"tipo_zapato": "lona", "pelo": "chasquilla_lado", "color_pelo": NEGRO,
 		"color_piel": Color(0.86, 0.68, 0.55), "accesorios": ["munequeras"], "cinturon": true, "mochila": false},
 
+	# ------------------------------------------------------------ Canaleta Rota (Noche 2)
+	# La Ro, 22: voz y guitarra. Habla bajito y canta enorme. Chaleco de lana, bufanda.
+	"ro": {"estilo": E.EMO, "mujer": true, "cara": 6, "contextura": "flaco",
+		"color_ropa": Color(0.55, 0.62, 0.5), "estampado": "", "manga_corta": false,
+		"chaqueta": Color(0.62, 0.45, 0.3), "prenda": "cardigan", "tex_chaq": "tela_lana",
+		"falda": null, "pantalon": Color(0.2, 0.22, 0.3), "tex_pant": "tela_jeans", "zapato": Color(0.5, 0.12, 0.12),
+		"tipo_zapato": "lona", "pelo": "largo", "color_pelo": Color(0.3, 0.16, 0.08),
+		"color_piel": Color(0.86, 0.7, 0.58), "accesorios": ["bufanda"], "mochila": false, "andar": "normal"},
+	# El Joaco, 23: guitarra solista. Parka mojada, no suelta el estuche.
+	"joaco": {"estilo": E.POLERON, "mujer": false, "cara": 2, "contextura": "flaco", "altura": 1.04,
+		"color_ropa": Color(0.18, 0.2, 0.24), "tex_ropa": "tela_lana", "capucha": false, "estampado": "estampado_1",
+		"chaqueta": Color(0.15, 0.3, 0.32), "prenda": "parka", "tex_chaq": "tela_algodon",
+		"pantalon": Color(0.12, 0.12, 0.14), "tex_pant": "tela_jeans", "zapato": Color(0.35, 0.3, 0.25),
+		"tipo_zapato": "bototo", "pelo": "melena", "color_pelo": Color(0.12, 0.08, 0.05), "gorra": null,
+		"color_piel": Color(0.78, 0.6, 0.47), "accesorios": [], "mochila": false, "andar": "normal"},
+	# La Coni, 21: bajo. Estudia ingeniería; pregunta dónde está el automático antes de enchufar.
+	"coni": {"estilo": E.NORMAL, "mujer": true, "cara": 14, "contextura": "normal",
+		"color_ropa": Color(0.7, 0.25, 0.2), "tex_ropa": "tela_lana", "estampado": "", "manga_corta": false,
+		"chaqueta": Color(0.18, 0.2, 0.3), "prenda": "mezclilla", "tex_chaq": "tela_jeans", "falda": null,
+		"pantalon": Color(0.15, 0.15, 0.17), "tex_pant": "tela_algodon", "zapato": Color(0.9, 0.9, 0.88),
+		"tipo_zapato": "zapatilla", "pelo": "tomate", "color_pelo": Color(0.1, 0.07, 0.05), "color_tomate": Color(0.2, 0.4, 0.6),
+		"color_piel": Color(0.8, 0.62, 0.5), "accesorios": [], "mochila": true,
+		"color_mochila": Color(0.25, 0.3, 0.2), "andar": "normal"},
+	# El Pelusa, 24: batería. Siempre empapado y contento; las baquetas en una bolsa de pan.
+	"pelusa": {"estilo": E.PUNK, "mujer": false, "cara": 0, "contextura": "ancho",
+		"color_ropa": Color(0.85, 0.6, 0.15), "estampado": "estampado_2", "manga_corta": true, "chaqueta": null,
+		"pantalon": Color(0.3, 0.32, 0.25), "tex_pant": "tela_buzo", "zapato": Color(0.1, 0.08, 0.06),
+		"tipo_zapato": "bototo", "pelo": "gorro", "color_lana": Color(0.55, 0.12, 0.15), "color_pelo": Color(0.15, 0.1, 0.06),
+		"color_piel": Color(0.72, 0.52, 0.4), "accesorios": [], "mochila": false, "andar": "normal"},
+
 	# ------------------------------------------------------------ la tocata
 	# El Kevin, 19: el colado. Polerón blanco y jockey.
 	"kevin": {"estilo": E.POLERON, "mujer": false, "cara": "kevin", "contextura": "flaco", "altura": 0.98,
