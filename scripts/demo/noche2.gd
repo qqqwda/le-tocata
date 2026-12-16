@@ -185,7 +185,7 @@ func _recolectar_luces_n2() -> void:
 		l.light_energy = 1.4
 		l.omni_range = 4.5
 		l.shadow_enabled = false
-		l.position = centro + Vector3(-0.7 + k * 1.4, 2.1, 1.0)
+		l.position = centro + Vector3(-0.7 + k * 1.4, 2.1, -0.9)  # sobre la tarima, del lado del living
 		l.visible = false
 		main.add_child(l)
 		_luces_living.append(l)
@@ -867,10 +867,9 @@ func _entregar_equipo(tipo: String) -> void:
 	equipos += 1
 	hud.aviso("Equipo en el escenario (%d/3)" % equipos)
 	if equipos == 1:
-		var esc: Array = mudanza.BANDA_LIVING
 		for k in picaflores.size():
 			var b: Node3D = picaflores[k]
-			b.ir_a([PUERTA_AFUERA + Vector3(k * 0.4, 0, 0), PUERTA_ADENTRO, esc[k][0] + Vector3(0.6, 0, 1.0)])
+			b.ir_a([PUERTA_AFUERA + Vector3(k * 0.4, 0, 0), PUERTA_ADENTRO, ESPERA_PICAFLORES[k]])
 			b.mirar_a = _centro_escenario()
 	if equipos >= 3:
 		for v in _equipos_sueltos:
@@ -1361,12 +1360,13 @@ func _fin_set_1() -> void:
 	banda.sonando = false
 	hud.decir("Tomi", "¡Gracias, living! ¡Nos vamos a secar las patas!")
 	hud.decir("", "Entretiempo.")
-	for b in picaflores:
+	for k in picaflores.size():
+		var b: Node3D = picaflores[k]
 		b.instrumento = Asistente.Instrumento.NINGUNO
 		b.sentado = false
 		b.tocando = false
 		b.pose = 3
-		b.ir_a([b.position + Vector3(0.8, 0, 1.2)])
+		b.ir_a([ESPERA_PICAFLORES[k]])
 	# Llega la Vale.
 	_vale2 = Asistente.new()
 	_vale2.estilo = Asistente.Estilo.EMO
@@ -1674,6 +1674,9 @@ func _recuerdo() -> void:
 
 
 const TABLERO_N2 := Vector3(3.66, 1.7, -1.2)
+## Donde esperan los Picaflores mientras no tocan: frente a la tarima, del lado del living
+## (detrás de la tarima, en +z, está el muro de la pieza del fondo).
+const ESPERA_PICAFLORES := [Vector3(-2.3, 0.42, -7.3), Vector3(-1.3, 0.42, -7.1)]
 
 
 ## Un relámpago cada pocos segundos mientras dure el recuerdo (la luz se borra con `brillo`).
@@ -1912,7 +1915,7 @@ func _tarde_hecha() -> void:
 	for tipo in ["bombo", "ampli", "estuche"]:
 		_entregar_equipo(tipo)
 	for k in picaflores.size():
-		picaflores[k].position = mudanza.BANDA_LIVING[k][0] + Vector3(0.6, 0, 1.0)
+		picaflores[k].position = ESPERA_PICAFLORES[k]
 		picaflores[k].ir_a([])
 	luz = true
 	tablero.activo = false

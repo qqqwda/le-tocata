@@ -2414,7 +2414,9 @@ func _crear_casa() -> void:
 
 
 func _on_puerta_calle() -> void:
-	var puerta := main.find_child("Puerta_Calle", true, false) as Node3D
+	# Ojo: en casa.tscn el hueco del muro (CSG) también se llama Puerta_Calle; la hoja que gira
+	# es la de casa_chilena.gd.
+	var puerta := main.get_node_or_null("Detalles_Casa/_gen_casa/Fachada/Puerta_Calle") as Node3D
 	if puerta == null:
 		return
 	_puerta_abierta = not _puerta_abierta
