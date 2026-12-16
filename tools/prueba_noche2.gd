@@ -13,12 +13,13 @@ enum F { INTRO, TARDE, BANDA, PRUEBA, CENA, TOCATA, ENTRETIEMPO, TOCATA2, RECUER
 ## Entre las cuatro pasan todos los valores: sin cuaderno, alargador viejo, rata_trato 0/1/2,
 ## tomadas 0/3/4, cata_foto sí/no, las 3 respuestas de la confesión y de la pizarra, y poca plata
 ## (no alcanza pa las chelas de Don Lucho). "pareja": cómo terminó la Fran y el Bastián en la
-## Noche 1 (-1 sin dato) y "pareja_op": qué les responde Nico (escenas_n2.gd).
+## Noche 1 (-1 sin dato) y "pareja_op": qué les responde Nico (escenas_n2.gd). "dive": 0 hace que
+## nadie ataje el stage dive desde la escalera (cae en las cajas); sin la clave, decide la gente.
 const RAMAS := [
 	{"cuaderno": 1, "alargador": 1, "vecina": 1, "rata": 1, "tomadas": 3, "foto": 0, "confesion": 0, "pizarra": 0, "plata": 9000, "pareja": 0, "pareja_op": 0},
-	{"cuaderno": 0, "alargador": 0, "vecina": 0, "rata": 0, "tomadas": 0, "foto": 1, "confesion": 1, "pizarra": 1, "plata": 3000, "pareja": 1, "pareja_op": 1},
+	{"cuaderno": 0, "alargador": 0, "vecina": 0, "rata": 0, "tomadas": 0, "foto": 1, "confesion": 1, "pizarra": 1, "plata": 3000, "pareja": 1, "pareja_op": 1, "dive": 0},
 	{"cuaderno": 1, "alargador": 0, "vecina": 1, "rata": 2, "tomadas": 4, "foto": 0, "confesion": 2, "pizarra": 2, "plata": 9000, "pareja": 2, "pareja_op": 1},
-	{"cuaderno": 0, "alargador": 1, "vecina": 0, "rata": 2, "tomadas": 0, "foto": 1, "confesion": 0, "pizarra": 1, "plata": 9000, "pareja": -1, "pareja_op": 2},
+	{"cuaderno": 0, "alargador": 1, "vecina": 0, "rata": 2, "tomadas": 0, "foto": 1, "confesion": 0, "pizarra": 1, "plata": 9000, "pareja": -1, "pareja_op": 2, "dive": 0},
 ]
 const ESCRITO_PIZARRA := ["fue mi culpa", "fue Don Lucho", "no fue una sola cosa"]
 
@@ -138,6 +139,7 @@ func _correr() -> void:
 	# ---------------------------------------------------------------- tocata
 	juego._on_porton()
 	_revisar(juego.fase == F.TOCATA, "no empezó la tocata")
+	juego.escenas_n2.atajan_forzado = rama.get("dive", -1)
 	var fotos := {}
 	var t := 0.0
 	while t < 500.0 and not juego.apagon:
@@ -214,12 +216,24 @@ func _correr() -> void:
 			# De lado, desde la puerta del pasillo: la banda sin el público delante.
 			_mirar(Vector3(-0.45, 1.75, -5.5), Vector3(-2.0, 0.95, -6.4))
 			await _foto("canaleta_tocando_lado")
+		# El stage dive desde la escalera (escenas_n2.gd): en el aire y al caer, desde la esquina
+		# de la puerta, por encima de las cabezas.
+		if juego.escenas_n2.en_el_aire and not fotos.has("dive"):
+			fotos["dive"] = true
+			var bz: Node3D = juego.escenas_n2.buceador
+			print("BUCEADOR: ", bz.nombre, " ", bz.global_position)
+			await _foto_fija(Vector3(-1.3, 2.7, -9.7), bz.global_position + Vector3(0.9, 0.3, -0.1), "stage_dive_aire", 2)
+		if juego.escenas_n2.stage_dive != "" and not fotos.has("dive_fin"):
+			fotos["dive_fin"] = true
+			await _foto_fija(Vector3(-1.3, 2.7, -9.7), Vector3(-2.2, 1.2, -7.8), "stage_dive_" + juego.escenas_n2.stage_dive)
 	_revisar(juego.recaudado_entradas > 0, "no se cobró ninguna entrada")
 	var esperados := {0: ["fran", "bastian"], 1: ["fran", "cristobal", "bastian"], 2: ["bastian"], -1: ["fran", "cristobal", "bastian"]}
 	for quien in esperados[rama["pareja"]]:
 		_revisar(juego.escenas_n2.get(quien) != null, "no llegó %s (pareja %d)" % [quien, rama["pareja"]])
 	_revisar(juego.pareja_n2 >= 0, "no se habló con la pareja (pareja_n2 %d)" % juego.pareja_n2)
 	_revisar(juego.fena_demo, "no habló con el Feña del demo")
+	_revisar(juego.escenas_n2.stage_dive != "", "no hubo stage dive desde la escalera")
+	print("STAGE DIVE: ", juego.escenas_n2.stage_dive)
 	_revisar(juego.apagon, "no llegó el apagón (fase %d)" % juego.fase)
 	if _fallo:
 		_terminar()
@@ -335,8 +349,22 @@ func _mirar(desde: Vector3, hacia: Vector3) -> void:
 		cab.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
 
 
-func _foto(nombre: String) -> void:
-	await _cuadros(10)
+## Foto con una cámara propia (la del jugador la mueven el cuerpo y quien lo hace mirar).
+func _foto_fija(desde: Vector3, hacia: Vector3, nombre: String, cuadros := 10) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 70.0
+	root.add_child(cam)
+	cam.look_at_from_position(desde, hacia)
+	var antes := root.get_viewport().get_camera_3d()
+	cam.current = true
+	await _foto(nombre, cuadros)
+	cam.queue_free()
+	if antes and is_instance_valid(antes):
+		antes.current = true
+
+
+func _foto(nombre: String, cuadros := 10) -> void:
+	await _cuadros(cuadros)
 	_n += 1
 	var ruta := ProjectSettings.globalize_path("res://%s/%02d_%s.png" % [salida, _n, nombre])
 	root.get_texture().get_image().save_png(ruta)

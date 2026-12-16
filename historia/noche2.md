@@ -74,6 +74,12 @@ Por eso la abuela le dice "el Lucho" al calefón (él lo instaló). Ver `histori
 8. **TOCATA2 (Canaleta Rota)**: el set para cantar, en el living (`canaleta_living`: "Siete
    cuadras", "Paraguas dado vuelta" y "Velas"). El Pelusa en la batería y el Joaco arriba de la
    tarima; la Ro y la Coni en el suelo, frente al público. La Fabi le cuenta el 7/4 al Joaco.
+   - **Stage dive desde la escalera** (`escenas_n2.gd`, una vez): en "Paraguas dado vuelta" (0:35)
+     un cabro del público sube cinco peldaños de la escalera del living y se tira en cámara lenta
+     (la banda se arrastra un poco, Nico lo sigue con la mirada si está en el living). Con gente
+     debajo lo atajan y lo pasean en andas; si no, cae de guata en las cajas de la mudanza ("ROPA
+     ABUELA": huele a naftalina). Si el Bastián quedó curao al pie de la escalera, se tira él
+     ("¡¡ESTO ES POR TIIIII!!").
    - En el **coro final de "Velas"** (3:00) se corta la luz **en toda la cuadra**, como en 2001:
      faroles, ventanas, todo. La música se corta y el living termina el tema **a capela**: la Ro sin
      micrófono, el público cantando, encendedores y velas. Don Lucho llega a la puerta con más velas.

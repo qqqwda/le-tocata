@@ -7,6 +7,10 @@ extends Node
 ##   Cristóbal; 2 les pasó una chela → el Bastián llega solo y curao. Nico tiene tres respuestas con
 ##   consecuencias chicas (una luca, un taxi, una conversación bajo el alero, el Bastián en la
 ##   escalera). Sin dato (el atajo) es como 1.
+## - El stage dive desde la escalera (segundo set, Canaleta Rota, en "Paraguas dado vuelta"): un
+##   cabro del público sube la escalera del living y se tira en cámara lenta (como el vuelo del
+##   Kevin). Si hay gente debajo, lo atajan y lo pasean en andas; si no, cae de guata en las cajas
+##   de la mudanza. Si el Bastián quedó curao al pie de la escalera, se tira él. Una vez por noche.
 
 const Asistente := preload("res://scripts/demo/asistente.gd")
 
@@ -20,6 +24,20 @@ const T_BASTIAN_SOLO := 235.0   # separados: el Bastián llega después, solo
 const ALERO := [Vector3(-2.75, 0, -10.75), Vector3(-2.3, 0, -10.8)]
 ## Al pie de la escalera del living.
 const PIE_ESCALERA := Vector3(-3.25, 0.42, -9.35)
+## La escalera (casa_chilena.gd): x -3,35 al centro, la primera huella empieza en z -9,04 + 0,24 y
+## cada peldaño sube 17,5 cm. Se tira desde el quinto (1,3 m), del lado de la baranda.
+const ESC_X := -3.35
+const ESC_Z0 := -9.04
+const ESC_HUELLA := 0.24
+const ESC_ALTO := 0.175
+const PELDANO_SALTO := 5
+## Donde lo atajan (el público frente a la tarima) y las cajas donde cae si no (ROPA ABUELA y
+## NO ABRIR, contra la escalera: 76 cm de alto).
+const ATERRIZAJE := Vector3(-1.75, 0.42, -7.45)
+const CAJAS_ESCALERA := Vector3(-2.62, 0.42 + 0.76, -7.95)
+## Cuándo: en "Paraguas dado vuelta" (canaleta_4), después del primer coro (0:35).
+const T_DIVE_EN_TEMA := 35.0
+const T_DIVE_RAPIDO := 120.0  # en la prueba rápida, por reloj del set
 
 var juego: Node
 var fran: Node3D
@@ -27,6 +45,13 @@ var bastian: Node3D
 var cristobal: Node3D
 ## El Bastián curao quedó al pie de la escalera (de ahí sale el stage dive, ver abajo).
 var bastian_escalera := false
+var stage_dive_hecho := false
+var en_el_aire := false
+## Resultado del stage dive: "" no pasó, "atajado" o "cajas".
+var stage_dive := ""
+var buceador: Node3D
+## Para las pruebas: -1 decide la gente que hay debajo, 0 nadie lo ataja, 1 lo atajan.
+var atajan_forzado := -1
 var _hecho := {}
 
 
@@ -40,7 +65,11 @@ func estado() -> int:
 
 
 func _process(_delta: float) -> void:
-	if juego == null or juego.fase != F.TOCATA:
+	if juego == null:
+		return
+	if juego.fase == F.TOCATA2:
+		_quizas_stage_dive()
+	if juego.fase != F.TOCATA:
 		return
 	var t: float = juego.t_fase
 	match estado():
@@ -292,6 +321,185 @@ func _se_va(a: Node3D) -> void:
 	a.interactuable.activo = false
 	a.ir_a([j.PUERTA_ADENTRO, j.PUERTA_AFUERA, j.LLEGADA + Vector3(6, 0, 0)])
 	a.llego.connect(a.queue_free, CONNECT_ONE_SHOT)
+
+
+# ---------------------------------------------------------------- el stage dive desde la escalera
+
+func _quizas_stage_dive() -> void:
+	var j := juego
+	if stage_dive_hecho or j.apagon or not j.luz or not j.banda.sonando or j._en_dialogo > 0 or j._canaleta_estado != 5:
+		return
+	var toca := false
+	if j.rapido:
+		toca = j.t_fase >= T_DIVE_RAPIDO * _k()
+	else:
+		toca = (j.banda.tema_actual() == "canaleta_4" and j.banda.posicion() >= T_DIVE_EN_TEMA) \
+			or j._t_set_sonando >= 199.5 + T_DIVE_EN_TEMA
+	if not toca:
+		return
+	var a := _elegir_buceador()
+	if a == null:
+		return
+	stage_dive_hecho = true
+	_stage_dive(a)
+
+
+## El Bastián si quedó curao al pie de la escalera; si no, alguien del living que esté quieto.
+func _elegir_buceador() -> Node3D:
+	if bastian_escalera and bastian and is_instance_valid(bastian) and bastian in juego.adentro:
+		return bastian
+	var candidatos: Array = []
+	for a in juego.adentro:
+		if not is_instance_valid(a) or a.caminando() or a in juego.pedidos or a.has_meta("pareja") or a.especial:
+			continue
+		if a == juego._kevin or a == juego._cata or a == juego._vale2 or a.has_meta("jauria"):
+			continue
+		var p: Vector3 = a.global_position
+		if p.x < 0.5 and p.z < -6.8 and p.z > -9.0 and p.y < 1.0:
+			candidatos.append(a)
+	if candidatos.is_empty():
+		return null
+	return candidatos[randi() % candidatos.size()]
+
+
+func _nombre_buceador(a: Node3D) -> String:
+	return "Bastián" if a == bastian else "Cabro"
+
+
+func _stage_dive(a: Node3D) -> void:
+	var j := juego
+	buceador = a
+	var k := maxf(_k(), 0.8)  # en la prueba rápida igual se ve
+	var antes: Vector3 = a.position
+	var mirar_antes = a.mirar_a
+	a.bailando = false
+	a.mirar_a = null
+	a.set_meta("buceando", true)
+	if a == bastian:
+		j.hud.decir("Público", "¡Uuuh! ¡El curao se está subiendo a la escalera, weón!")
+	else:
+		j.hud.decir("Público", "¡Uuuh! ¡Se subió a la escalera el weón! ¡Se va a tirar!")
+	# Sube peldaño por peldaño (asistente.gd camina plano y sube al llegar a cada punto).
+	var ruta: Array = []
+	if a.position.distance_to(PIE_ESCALERA) > 0.3:
+		ruta.append(Vector3(-1.9, PIE_ESCALERA.y, -8.75))
+		ruta.append(PIE_ESCALERA)
+	for i in range(1, PELDANO_SALTO + 1):
+		ruta.append(Vector3(ESC_X, PIE_ESCALERA.y + i * ESC_ALTO, ESC_Z0 + i * ESC_HUELLA + ESC_HUELLA * 0.5))
+	a.velocidad = 1.5
+	a.ir_a(ruta)
+	await a.llego
+	if not is_instance_valid(a) or j.fase != F.TOCATA2 or j.apagon:
+		_terminar_dive(a, antes, mirar_antes)
+		return
+	a.rotation.y = PI * 0.5  # mira al living (+x)
+	a.hablando = true
+	if a == bastian:
+		j.hud.decir("Bastián", "(curao) ¡¡FRAAAN!! ¡¡ESTO ES POR TIIIII!!")
+	else:
+		j.hud.decir("Cabro", "¡¡ATÁJENMEEEE!!")
+	await get_tree().create_timer(1.1 * k).timeout
+	if not is_instance_valid(a):
+		return
+	a.hablando = false
+	# ¿Hay gente debajo? Con dos o más cerca del aterrizaje, lo atajan.
+	var debajo := 0
+	for p in j.adentro:
+		if is_instance_valid(p) and p != a and Vector2(p.global_position.x - ATERRIZAJE.x, p.global_position.z - ATERRIZAJE.z).length() < 1.3:
+			debajo += 1
+	var atajan := debajo >= 2 if atajan_forzado < 0 else atajan_forzado == 1
+	# Cámara lenta: Nico lo sigue con la mirada si está en el living, y la banda se arrastra un poco.
+	var mira: bool = _nico_en_living()
+	if mira:
+		j.jugador.bloqueado = true
+	j.banda.velocidad = 0.88
+	var c0: Vector3 = a.global_position + Vector3(0, 0.9, 0)
+	var c1: Vector3 = (ATERRIZAJE + Vector3(0, 1.5, 0)) if atajan else (CAJAS_ESCALERA + Vector3(0, 0.14, 0))
+	var giro_fin := PI if atajan else TAU  # de espaldas en andas, o de guata en las cajas
+	var dur := 2.6 * k
+	var t := 0.0
+	en_el_aire = true
+	while t < 1.0 and is_instance_valid(a):
+		t = minf(t + get_process_delta_time() / dur, 1.0)
+		var s := t - sin(TAU * t) / TAU * 0.75  # lento arriba: el momento dramático dura
+		var centro := c0.lerp(c1, s) + Vector3(0, sin(s * PI) * (0.35 if atajan else 0.2), 0)
+		var b := Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5 * minf(1.0, s * 2.5)) * Basis(Vector3.UP, giro_fin * s)
+		a.global_transform = Transform3D(b, centro - b.y * 0.85 * a.altura)
+		if mira:
+			_seguir_con_la_mirada(centro, get_process_delta_time())
+		await get_tree().process_frame
+	en_el_aire = false
+	j.banda.velocidad = 1.0
+	if mira and j._en_dialogo == 0 and j.fase == F.TOCATA2:
+		j.jugador.bloqueado = false
+	if not is_instance_valid(a):
+		return
+	var son: Node = j.sonido
+	if atajan:
+		stage_dive = "atajado"
+		j.hud.decir("Público", "¡¡EEEEEEEH!! ¡¡LO ATAJAMOS!!")
+		# En andas un par de metros hacia la puerta, y abajo.
+		var b2: Basis = a.global_transform.basis
+		var t2 := 0.0
+		var dur2 := 2.2 * k
+		while t2 < 1.0 and is_instance_valid(a):
+			t2 = minf(t2 + get_process_delta_time() / dur2, 1.0)
+			var centro2 := c1.lerp(c1 + Vector3(0.5, 0, -0.8), t2) + Vector3(0, sin(t2 * TAU * 2.0) * 0.05, 0)
+			a.global_transform = Transform3D(b2, centro2 - b2.y * 0.85 * a.altura)
+			await get_tree().process_frame
+		if a == bastian:
+			j.hud.decir("Bastián", "(curao) ¡Me atajaron! ¡La gente me quiere, Nico! ...Dile a la Fran.")
+		else:
+			j.hud.decir("Cabro", "¡Me atajaron, weón! ¡Me atajaron! ¡Esto en el patio no pasaba!")
+	else:
+		stage_dive = "cajas"
+		if son:
+			son.efecto("golpe_seco", CAJAS_ESCALERA + Vector3(0, 0.3, 0), 0.0, 0.8, 8.0)
+			son.efecto("bolsa_basura", CAJAS_ESCALERA + Vector3(0, 0.3, 0), -4.0, 0.6, 8.0)
+		j.hud.decir("", "Nadie lo atajó. Cae de guata en las cajas de la mudanza.")
+		j.hud.decir("Público", "¡Uuuuuuh! ¡Las cajas de la abuela, weón!")
+		if a == bastian:
+			j.hud.decir("Bastián", "(desde las cajas) ...Estoy bien. Se me pasó la curadera. Huele a naftalina.")
+		else:
+			j.hud.decir("Cabro", "(desde las cajas) ...Estoy bien, weón. Dice \"ROPA ABUELA\". Huele a naftalina.")
+		await get_tree().create_timer(2.5 * k).timeout
+	_terminar_dive(a, antes, mirar_antes)
+
+
+## Lo pone de pie y lo devuelve a su lugar.
+func _terminar_dive(a: Node3D, antes: Vector3, mirar_antes) -> void:
+	en_el_aire = false
+	juego.banda.velocidad = 1.0
+	if not is_instance_valid(a):
+		return
+	a.remove_meta("buceando")
+	var piso: Vector3 = a.global_position
+	piso.y = 0.42
+	if piso.x < -2.85:
+		piso = Vector3(-2.2, 0.42, -8.55)  # al lado de las cajas, no dentro de la escalera
+	a.global_transform = Transform3D(Basis(Vector3.UP, PI), piso)
+	a.velocidad = 1.3
+	if a == bastian:
+		bastian_escalera = false
+		a.pose = -1
+	a.mirar_a = mirar_antes
+	a.ir_a([antes if a != bastian else Vector3(-1.2, 0.42, -8.3)])
+
+
+func _nico_en_living() -> bool:
+	var p: Vector3 = juego.jugador.global_position
+	return p.x > -3.9 and p.x < 1.0 and p.z > -10.0 and p.z < -5.0 and p.y < 2.8
+
+
+## Mientras vuela, la cabeza de Nico lo sigue (como el vuelo del Kevin, absurdos.gd).
+func _seguir_con_la_mirada(p: Vector3, dt: float) -> void:
+	var jg: Node3D = juego.jugador
+	var d := p - (jg.global_position + Vector3(0, 1.6, 0))
+	var f := clampf(dt * 6.0, 0.0, 1.0)
+	jg.rotation.y = lerp_angle(jg.rotation.y, atan2(-d.x, -d.z), f)
+	var cab: Node3D = jg.get_node_or_null("Cabeza")
+	if cab:
+		cab.rotation.x = lerpf(cab.rotation.x, clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.2, 1.2), f)
 
 
 # ---------------------------------------------------------------- después
