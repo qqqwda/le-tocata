@@ -21,6 +21,11 @@ const ALTO_TARIMA := 0.18
 ## Rincón donde estaba el sofá: la tarima (x y z mínimos y máximos).
 const TARIMA_MIN := Vector2(-2.85, -6.55)
 const TARIMA_MAX := Vector2(-1.25, -5.25)
+## Tabla de subida en el costado oriente de la tarima (el jugador no sube escalones de más de
+## 8 cm): centro en z, ancho y largo en el suelo (de x -1,25 hacia el pasillo). ~23°.
+const RAMPA_Z := -6.15
+const RAMPA_ANCHO := 0.6
+const RAMPA_LARGO := 0.42
 
 ## Las 5 cajas sueltas del living que Nico corre a la pieza del fondo (base en el suelo).
 const CAJAS_LIVING: Array[Vector3] = [
@@ -47,6 +52,13 @@ const APILADAS := [
 const BANDA_LIVING := [
 	[Vector3(-2.45, PB + ALTO_TARIMA, -5.55), 2.8],
 	[Vector3(-1.6, PB + ALTO_TARIMA, -5.98), 2.8],
+]
+## Por dónde suben y bajan los de la banda: [en el suelo frente al borde, arriba del borde].
+## asistente.gd camina sin cambiar de altura hasta llegar a cada punto: así no van hundidos en
+## la tarima ni flotando sobre el piso; solo "suben el escalón" justo en el borde.
+const BORDE_BANDA := [
+	[Vector3(-2.62, PB, -6.62), Vector3(-2.62, PB + ALTO_TARIMA, -6.48)],
+	[Vector3(-1.45, PB, -6.62), Vector3(-1.45, PB + ALTO_TARIMA, -6.48)],
 ]
 ## Donde se dejan los equipos al entrarlos (bombo, ampli, estuche): al borde de la tarima.
 const DESTINO_EQUIPOS := Vector3(-1.9, PB, -6.85)
@@ -389,6 +401,41 @@ func armar_escenario() -> void:
 	col.add_child(forma)
 	col.position = Vector3(cx, PB + ALTO_TARIMA * 0.5, cz)
 	_escenario.add_child(col)
+	_rampa_tarima()
+
+
+## Dos tablas inclinadas en el costado oriente para subir a la tarima (con ellas entraron el
+## bombo), y su colisión: una rampa con la misma pendiente que sigue 8 cm bajo el piso.
+func _rampa_tarima() -> void:
+	var ang := atan2(ALTO_TARIMA, RAMPA_LARGO)
+	var largo := Vector2(RAMPA_LARGO, ALTO_TARIMA).length()
+	var normal := Vector3(sin(ang), cos(ang), 0.0)
+	var bajada := Vector3(cos(ang), -sin(ang), 0.0)  # a lo largo de la tabla, hacia el suelo
+	var arriba := Vector3(TARIMA_MAX.x, PB + ALTO_TARIMA, RAMPA_Z)  # borde alto, sobre las tablas
+	var medio := arriba + bajada * largo * 0.5
+	var ancho_tabla := (RAMPA_ANCHO - 0.02) * 0.5
+	for k in 2:
+		var dz := (k - 0.5) * (ancho_tabla + 0.02)
+		casa._caja(_escenario, medio - normal * 0.0125 + Vector3(0, 0, dz), Vector3(largo, 0.025, ancho_tabla),
+			casa._m_tri("madera", Color(0.58, 0.44, 0.3).darkened(k * 0.1)), false, Vector3(0, 0, -ang))
+	var rampa := StaticBody3D.new()
+	rampa.name = "Rampa_Tarima"
+	var forma := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(largo + 0.08, 0.1, RAMPA_ANCHO)
+	forma.shape = bx
+	rampa.add_child(forma)
+	rampa.position = medio + bajada * 0.04 - normal * 0.05
+	rampa.rotation.z = -ang
+	_escenario.add_child(rampa)
+
+
+## Ruta de un músico (k: 0 baterista, 1 guitarrista) para subir a su lugar o bajar al borde.
+func ruta_tarima(k: int, subir: bool) -> Array:
+	var borde: Array = BORDE_BANDA[k]
+	if subir:
+		return [borde[0], borde[1], BANDA_LIVING[k][0]]
+	return [borde[1], borde[0]]
 
 
 ## Batería chica, ampli de guitarra y su cable a la zapatilla, sobre la tarima.
