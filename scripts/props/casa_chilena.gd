@@ -66,11 +66,13 @@ func _fachada_casa() -> void:
 	var rampa := StaticBody3D.new()
 	var forma := CollisionShape3D.new()
 	var bx := BoxShape3D.new()
-	bx.size = Vector3(1.0, 0.1, 1.0)
+	# Sube desde la vereda (y=0, z-0,75) hasta el umbral (y=0,42, z-0,05): la punta alta va hacia
+	# la casa (rotation.x negativo); al revés era un muro de 40 cm frente a la puerta.
+	bx.size = Vector3(1.0, 0.1, 0.9)
 	forma.shape = bx
 	rampa.add_child(forma)
-	rampa.position = Vector3(0, 0.18, z - 0.35)
-	rampa.rotation.x = 0.42
+	rampa.position = Vector3(0, 0.155, z - 0.4)
+	rampa.rotation.x = -atan2(0.42, 0.7)
 	f.add_child(rampa)
 	_caja(f, Vector3(0, 0.06, z - 0.35), Vector3(1.6, 0.12, 0.6), _m_tri("concreto", Color(0.66, 0.64, 0.6)))
 	_quad(f, Vector3(0.95, 2.05, z - 0.05), Vector2(0.34, 0.13), _m_uv("numero_3"))
