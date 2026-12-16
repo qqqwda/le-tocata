@@ -110,7 +110,7 @@ var _props := {}
 ## "recuerdo" (2001, desde la botillería).
 var _estado := ""
 var _t := 0.0
-var _yendo := {}          # los que se están yendo por la lluvia (clave -> true)
+var _yendo := {}          # los que se están yendo por la lluvia (clave -> trechos extra caminados)
 var _apagon_dicho := {}   # quién ya comentó el apagón de la cuadra
 
 
@@ -236,15 +236,23 @@ const GENTE_N2 := {
 }
 ## En el recuerdo (2001, desde la botillería) solo quedan los que esa noche también estaban ahí.
 const EN_EL_RECUERDO := ["senora_paradero", "curao"]
-## Los que se van cuando empieza a llover: hacia dónde caminan y qué gritan al irse.
+## Los que se van cuando empieza a llover: hacia dónde caminan (un punto o una ruta) y qué gritan al irse.
+## El sopaipillero sigue por la vereda de enfrente hasta la transversal (x = -75) y dobla la esquina:
+## desaparece detrás de las casas, no a media cuadra.
 const SE_VAN_N2 := {
-	"sopaipillero": [Vector3(-52.0, 0.04, -17.7), ["Sopaipillero", "¡Ya, me fui! ¡Llegó el agua, joven! ¡Suerte con la tocata!"]],
+	"sopaipillero": [[Vector3(-73.2, 0.04, -17.7), Vector3(-73.2, 0.04, -34.0)],
+		["Sopaipillero", "¡Ya, me fui! ¡Llegó el agua, joven! ¡Suerte con la tocata!"]],
 	"cabro_1": [Vector3(62.0, 0.04, -18.0), ["Cabra", "¡Chucha, llueve! ¡Nos vemos en tu living, Nico!"]],
 	"cabro_2": [Vector3(63.0, 0.04, -17.6), []],
 	"nina_pelota": [Vector3(-30.0, 0.02, -14.6), ["Niña", "¡Mamáaa, está lloviendo!"]],
 }
-## El carro de sopaipillas va delante del sopaipillero cuando se va.
-const CARRO_DELANTE := Vector3(-0.9, 0.0, -0.2)
+## El carro de sopaipillas va delante del sopaipillero cuando se va (adelante y a un lado, según
+## hacia dónde camina: así dobla la esquina con él).
+const CARRO_ADELANTE := 0.9
+const CARRO_LADO := 0.2
+## Si Nico anda cerca cuando uno llega al final de su ruta, sigue caminando otro trecho
+## (hasta 3 veces) en vez de desaparecer frente a él.
+const TRECHO_EXTRA := 30.0
 
 
 func _proceso_n2() -> void:
@@ -258,7 +266,7 @@ func _proceso_n2() -> void:
 	if estado != _estado:
 		_estado_n2(estado)
 	if _yendo.has("sopaipillero"):
-		_props["sopaipillas"].position = _gente["sopaipillero"].position + CARRO_DELANTE
+		_carro_delante(_gente["sopaipillero"])
 
 
 func _estado_n2(estado: String) -> void:
@@ -300,10 +308,10 @@ func _mostrar(clave: String, si: bool, se_habla := true) -> void:
 func _irse(clave: String) -> void:
 	var a: Node3D = _gente[clave]
 	var ida: Array = SE_VAN_N2[clave]
-	_yendo[clave] = true
+	_yendo[clave] = 0
 	if a.interactuable:
 		a.interactuable.activo = false
-	a.ir_a([ida[0]])
+	a.ir_a(ida[0] if ida[0] is Array else [ida[0]])
 	a.llego.connect(_se_fue.bind(clave), CONNECT_ONE_SHOT)
 	var adios: Array = ida[1]
 	var pj: Node3D = juego.get("jugador")
@@ -313,10 +321,32 @@ func _irse(clave: String) -> void:
 
 
 func _se_fue(clave: String) -> void:
+	var a: Node3D = _gente[clave]
+	var pj: Node3D = juego.get("jugador") if juego else null
+	if pj and int(_yendo[clave]) < 3 and pj.global_position.distance_to(a.global_position) < 25.0:
+		_yendo[clave] = int(_yendo[clave]) + 1
+		var adelante := Vector3(sin(a.rotation.y), 0.0, cos(a.rotation.y))
+		var destino := a.position + adelante * TRECHO_EXTRA
+		destino.x = clampf(destino.x, -125.0, 125.0)
+		destino.z = clampf(destino.z, -70.0, 60.0)
+		a.ir_a([destino])
+		a.llego.connect(_se_fue.bind(clave), CONNECT_ONE_SHOT)
+		return
 	_yendo.erase(clave)
 	_mostrar(clave, false)
 	if clave == "sopaipillero":
 		_props["sopaipillas"].visible = false
+
+
+## Pone el carro de sopaipillas delante del que lo empuja, girado hacia donde camina
+## (las personas miran hacia +z local; el carro es largo en x).
+func _carro_delante(a: Node3D) -> void:
+	var carro: Node3D = _props["sopaipillas"]
+	var f := Vector3(sin(a.rotation.y), 0.0, cos(a.rotation.y))
+	# Suave: al partir y al doblar la esquina el carro gira con él, sin saltos.
+	var k := minf(1.0, get_process_delta_time() * 5.0)
+	carro.position = carro.position.lerp(a.position + f * CARRO_ADELANTE + Vector3(-f.z, 0.0, f.x) * CARRO_LADO, k)
+	carro.rotation.y = lerp_angle(carro.rotation.y, a.rotation.y + PI * 0.5, k)
 
 
 ## Un dato de la partida (las decisiones de la Noche 1 viven en el nodo Juego).

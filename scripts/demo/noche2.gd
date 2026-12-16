@@ -1225,12 +1225,62 @@ func _process(delta: float) -> void:
 	super(delta)
 	if fase in [Fase.PRUEBA, Fase.TOCATA, Fase.ENTRETIEMPO, Fase.TOCATA2]:
 		_proceso_charcos(delta)
-	# La lluvia se oye menos adentro de la casa.
+	# La lluvia se oye menos adentro de la casa, y ahogada (sin agudos), como a través del techo.
+	var p := jugador.global_position
+	var adentro_casa := p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0 and p.y > 0.3
 	if lluvia.sonando and fase != Fase.RECUERDO:
-		var p := jugador.global_position
-		var adentro_casa := p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0 and p.y > 0.3
 		var objetivo := -11.0 if adentro_casa else -2.0
 		lluvia.volumen_db = lerpf(lluvia.volumen_db, objetivo, minf(1.0, delta * 2.0))
+	_ahogar_lluvia(adentro_casa and fase != Fase.RECUERDO, delta)
+	_musica_por_pieza(p, delta)
+
+
+## La banda en el living suena a pieza chica: el tope de volumen cercano (max_db del reproductor
+## 3D, que no toca el ruido ni el volumen del ampli) baja según dónde está Nico. Fuera del living
+## la música llega a través de muros y del piso. Así las voces quedan sobre la música como en la
+## Noche 1 (6 a 11 dB; tools/medir_voces_n2.gd). "normal" es el tope de siempre (sintetizador.gd).
+const MUSICA_TOPE_DB := {"living": -1.0, "abajo": 0.0, "arriba": -1.0, "afuera": -2.0, "normal": 4.0}
+
+
+func _musica_por_pieza(p: Vector3, delta: float) -> void:
+	var r := banda._reproductor as AudioStreamPlayer3D if banda else null
+	if r == null:
+		return
+	var pieza := "afuera"
+	if banda.position.distance_to(_centro_escenario()) > 2.0 or fase == Fase.RECUERDO:
+		pieza = "normal"                      # la radio del Tata o el recuerdo: como siempre
+	elif p.y > 2.8:
+		pieza = "arriba"
+	elif p.x > -3.9 and p.x < 1.0 and p.z > -10.0 and p.z < -5.1:
+		pieza = "living"
+	elif p.x > -3.9 and p.x < 3.9 and p.z > -10.0 and p.z < 0.0:
+		pieza = "abajo"                       # pasillo y cocina
+	r.max_db = lerpf(r.max_db, MUSICA_TOPE_DB[pieza], minf(1.0, delta * 2.0))
+
+
+## Pasabajos del bus "Lluvia" (sale a Ambiente): se cierra adentro de la casa y se abre afuera.
+var _pasabajos_lluvia: AudioEffectLowPassFilter
+const LLUVIA_CORTE_AFUERA := 16000.0
+const LLUVIA_CORTE_ADENTRO := 700.0
+
+
+func _ahogar_lluvia(adentro_casa: bool, delta: float) -> void:
+	if _pasabajos_lluvia == null:
+		var i := AudioServer.get_bus_index("Lluvia")
+		if i < 0:
+			AudioServer.add_bus()
+			i = AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, "Lluvia")
+			AudioServer.set_bus_send(i, "Ambiente" if AudioServer.get_bus_index("Ambiente") >= 0 else "Master")
+			AudioServer.add_bus_effect(i, AudioEffectLowPassFilter.new())
+		_pasabajos_lluvia = AudioServer.get_bus_effect(i, 0) as AudioEffectLowPassFilter
+		_pasabajos_lluvia.cutoff_hz = LLUVIA_CORTE_AFUERA
+		if lluvia._reproductor:
+			lluvia._reproductor.bus = "Lluvia"
+	# El corte se mueve en escala logarítmica (de oído), en ~1 s al cruzar la puerta.
+	var objetivo := log(LLUVIA_CORTE_ADENTRO if adentro_casa else LLUVIA_CORTE_AFUERA)
+	var actual := log(_pasabajos_lluvia.cutoff_hz)
+	_pasabajos_lluvia.cutoff_hz = exp(lerpf(actual, objetivo, minf(1.0, delta * 3.0)))
 
 
 func _actualizar_hud() -> void:
@@ -1670,31 +1720,44 @@ func _recuerdo() -> void:
 	don_lucho.visible = false
 	var pos_lucho := DON_LUCHO
 	jugador.global_position = pos_lucho
-	var hacia := Vector3(0.0, 2.6, -9.0) - (pos_lucho + Vector3(0, 1.6, 0))
+	# Un poco hacia arriba: que entren el techo de la casa y el cable que cruza desde el poste.
+	var hacia := Vector3(0.0, 3.6, -9.0) - (pos_lucho + Vector3(0, 1.6, 0))
 	jugador.rotation.y = atan2(-hacia.x, -hacia.z)
 	var cab := jugador.get_node_or_null("Cabeza") as Node3D
 	if cab:
 		cab.rotation.x = atan2(hacia.y, Vector2(hacia.x, hacia.z).length())
 	post.set_shader_parameter("saturacion", 0.0)
 	post.set_shader_parameter("grano", 0.2)
-	post.set_shader_parameter("contraste", 1.15)
+	# Blanco y negro neutro (sin el tinte morado de la noche) y más claro: con el contraste
+	# que pivotea en el gris medio, una cuadra a oscuras se iba a negro puro.
+	# (restaurar_post() devuelve el tinte y el contraste al terminar.)
+	post.set_shader_parameter("contraste", 1.0)
+	post.set_shader_parameter("tinte", Color(1.3, 1.3, 1.3))
 	# El resplandor del patio por sobre el techo, y el cable que va del poste a la casa.
 	var brillo := OmniLight3D.new()
 	brillo.light_color = Color(1.0, 0.8, 0.5)
-	brillo.light_energy = 9.0
-	brillo.omni_range = 16.0
+	brillo.light_energy = 14.0
+	brillo.omni_range = 18.0
 	brillo.shadow_enabled = false
 	brillo.position = Vector3(0, 5.5, 4.0)
 	main.add_child(brillo)
 	# Sobre el techo, el resplandor del patio se ve desde la calle.
 	var techo := OmniLight3D.new()
 	techo.light_color = Color(1.0, 0.8, 0.5)
-	techo.light_energy = 6.0
-	techo.omni_range = 11.0
+	techo.light_energy = 9.0
+	techo.omni_range = 13.0
 	techo.shadow_enabled = false
 	techo.position = Vector3(0, 7.5, -4.0)
 	brillo.add_child(techo)
 	techo.global_position = Vector3(0, 7.5, -4.0)
+	# La luna detrás de las nubes: apenas una luz fría y pareja para que se lean la calle
+	# mojada y la fachada (sin sombra, para que nada parpadee).
+	var luna := DirectionalLight3D.new()
+	luna.light_color = Color(0.75, 0.8, 0.9)
+	luna.light_energy = 0.25
+	luna.shadow_enabled = false
+	brillo.add_child(luna)
+	luna.rotation = Vector3(-0.7, 0.4, 0.0)
 	# Relámpagos: de a ratos se ve la calle entera, la casa y el cable.
 	var relampago := DirectionalLight3D.new()
 	relampago.light_color = Color(0.85, 0.9, 1.0)
@@ -1784,7 +1847,8 @@ func _cable_colgado(a: Vector3, b: Vector3) -> Node3D:
 		var t := float(i) / tramos
 		var p := a.lerp(b, t) + Vector3(0, -1.2 * 4.0 * t * (1.0 - t), 0)
 		var largo := prev.distance_to(p)
-		var seg := _cil(n, (prev + p) * 0.5, 0.012, largo, _mat(Color(0.05, 0.05, 0.05)))
+		# Gris claro y más grueso que un cable real: mojado, brilla contra el cielo oscuro.
+		var seg := _cil(n, (prev + p) * 0.5, 0.03, largo, _mat(Color(0.6, 0.6, 0.6), 0.6))
 		seg.look_at_from_position((prev + p) * 0.5, p, Vector3.UP if absf((p - prev).normalized().y) < 0.99 else Vector3.RIGHT)
 		seg.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 		prev = p
