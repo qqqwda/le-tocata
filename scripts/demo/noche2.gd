@@ -1929,17 +1929,62 @@ func _reiniciar() -> void:
 	if fase == Fase.TERMINADO and (_pizarra == null or pizarra_2 >= 0 or str(_retomar.get("punto", "")) == "n2_fin"):
 		get_tree().change_scene_to_file("res://escenas/menu.tscn")
 		return
+	var cfg := get_node_or_null("/root/Config")
+	if cfg and not _seguir:
+		# Perdió: vuelve al último guardado de la Noche 2 (nunca a la Noche 1).
+		cfg.pendiente = _partida_reintento()
+		cfg.abrir_juego(get_tree())
+		return
 	super()
+
+
+## Desde dónde se reintenta al perder: el último guardado de esta noche en el slot; si no hay
+## (o es un atajo), como empezó esta noche.
+func _partida_reintento() -> Dictionary:
+	var d: Dictionary = _retomar.duplicate()
+	var cfg := get_node_or_null("/root/Config")
+	if cfg and not _retomar.get("atajo", false):
+		var g: Dictionary = cfg.info_partida(cfg.slot)
+		if int(g.get("noche", 1)) == noche and str(g.get("punto", "")) in ["n2_tarde", "n2_noche"]:
+			d = g
+	d["noche"] = noche
+	if not str(d.get("punto", "")).begins_with("n2_"):
+		d["punto"] = "n2_tarde"
+		d["lugar"] = "Noche 2 · El despertar (13:00)"
+	return d
+
+
+## Si los carabineros ya vinieron una vez esta noche (al perder, "volvieron").
+var _pacos_vinieron := false
+
+
+func _llegan_pacos() -> void:
+	if fase not in [Fase.TOCATA, Fase.TOCATA2, Fase.ENTRETIEMPO]:
+		return
+	super()
+	_pacos_vinieron = true
+	# Esta noche la tocata es en el living: el carabinero va a la puerta de la calle, no al portón.
+	for i in range(main.get_child_count() - 1, -1, -1):
+		var n := main.get_child(i)
+		if n.get("nombre") == "Carabinero" and n.has_method("ir_a"):
+			n.ir_a([PUERTA_AFUERA])
+			break
 
 
 func _perder() -> void:
 	fase = Fase.TERMINADO
 	banda.sonando = false
 	jugador.bloqueado = true
+	if jugador.cargado:
+		jugador.soltar(main, jugador.punto_al_frente()).queue_free()
+		_carga_tipo = ""
 	hud.mostrar_stats(false)
-	hud.decir("", "Se escuchan sirenas. Esta vez entran a la casa.")
+	hud.limpiar_subtitulos()
+	hud.decir("", "Se escuchan sirenas. Esta vez golpean la puerta de la calle.")
 	await hud.fundido(1.0, 2.5)
-	hud.cartel("Llegaron los carabineros.\nSe acabó la tocata en el living.\n\nRecaudado: $%s" % _miles(recaudado_entradas + recaudado_chelas))
+	var lugar := str(_partida_reintento().get("lugar", "")).trim_prefix("Noche 2 · ")
+	hud.cartel("%s los carabineros.\nTres reclamos de la vecina: se acabó la tocata en el living.\n\nRecaudado: $%s\n\nSe vuelve a: %s" % [
+		"Volvieron" if _pacos_vinieron else "Llegaron", _miles(recaudado_entradas + recaudado_chelas), lugar])
 	await _esperar(3.0)
 	_puede_reiniciar = true
 	_seguir = false
