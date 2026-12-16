@@ -315,8 +315,9 @@ func _cocina() -> void:
 	for i in 6:
 		var col: Color = [Color(0.8, 0.6, 0.3), Color(0.9, 0.85, 0.7), Color(0.4, 0.25, 0.15), Color(0.85, 0.2, 0.15)][i % 4]
 		_cilindro(k, Vector3(3.68, 2.15, -3.55 + i * 0.22), 0.05, 0.05, 0.17, _m_color(col), 6)
-	# Mesa con mantel de hule y dos sillas.
-	var mesa := Vector3(1.6, piso, -3.05)
+	# Mesa con mantel de hule y dos sillas, contra el muro del fondo (deja libre el centro de la
+	# cocina; la silla poniente es la de la abuela, juego.ABUELA_SILLA).
+	var mesa := Vector3(1.85, piso, -3.4)
 	_caja(k, mesa + Vector3(0, 0.74, 0), Vector3(0.95, 0.04, 0.75), _m_tri("hule", Color.WHITE, Vector2(2.0, 2.0)), true)
 	for dx in [-0.42, 0.42]:
 		for dz in [-0.32, 0.32]:

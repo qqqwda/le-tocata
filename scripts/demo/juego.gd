@@ -48,7 +48,7 @@ const FRENTE_ESCENARIO := Vector3(-0.2, 0, 3.6)
 const ESCENARIO := Vector3(-0.2, 0.4, 1.4)
 const MIRAR_ESCENARIO := Vector3(0, 0, 1.6)
 const COOLER := Vector3(2.05, 0, 6.6)
-const ABUELA_SILLA := Vector3(0.88, 0.42, -2.95)
+const ABUELA_SILLA := Vector3(1.13, 0.42, -3.3)
 const INICIO_JUGADOR := Vector3(2.75, 0.42, -1.4)
 const DON_TITO := Vector3(-28.0, 0, -19.85)
 const DON_LUCHO := Vector3(4.0, 0, -19.85)
@@ -1517,7 +1517,7 @@ func _empezar_cena() -> void:
 	if not sonido.hay("amb_grillos_noche"):
 		sonidos.reproducir("amb_noche", -12.0, true, 3.0)
 	sonido.efecto("tetera", Vector3(3.3, 1.4, -1.5), -6.0, 1.0, 2.5)
-	get_tree().create_timer(4.0).timeout.connect(func(): sonido.efecto("tazas", Vector3(1.6, 1.2, -3.0), -6.0, 1.0, 2.0))
+	get_tree().create_timer(4.0).timeout.connect(func(): sonido.efecto("tazas", Vector3(1.85, 1.2, -3.4), -6.0, 1.0, 2.0))
 	# La radio de la pieza del fondo toca, muy bajito, el tema del Pato. Nadie la prendió.
 	sonidos.reproducir_en("radio_cocina", Vector3(-1.75, 0.9, -3.2), -8.0, true, 2.0, 2.0)
 	if not alargador_nuevo:

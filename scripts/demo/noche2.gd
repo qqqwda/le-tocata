@@ -2129,7 +2129,7 @@ func _apagar_barrio(si: bool) -> void:
 
 func _encender_velas() -> void:
 	var lugares := [_centro_escenario() + Vector3(0.9, 0.6, 0.6), Vector3(-0.3, 1.0, -9.3),
-		Vector3(2.6, 1.32, -3.2), Vector3(-0.9, 0.95, -5.4)]
+		Vector3(3.3, 1.32, -2.55), Vector3(-0.9, 0.95, -5.4)]  # la tercera, sobre el mesón
 	for p in lugares:
 		var v := Node3D.new()
 		v.position = p
@@ -2360,7 +2360,12 @@ func _confesion() -> void:
 			await _linea("Don Lucho", "Pregúntale a tus amigos. A los que estaban esa noche. Yo estaba cerrando.", _lucho_n2)
 	await _linea("Don Lucho", "Mañana vengo a cambiarte ese tablero. Gratis. Es lo menos.", _lucho_n2)
 	_terminar_dialogo()
-	_lucho_n2.ir_a([PUERTA_ADENTRO, PUERTA_AFUERA, LLEGADA])
+	# Sale de la cocina por el pasillo (RUTA_COCINA al revés); en línea recta cruzaba los muros.
+	var salida: Array = []
+	for i in range(RUTA_COCINA.size() - 1, -1, -1):
+		salida.append(RUTA_COCINA[i])
+	salida.append_array([PUERTA_ADENTRO, PUERTA_AFUERA, LLEGADA])
+	_lucho_n2.ir_a(salida)
 	_lucho_n2.llego.connect(_lucho_n2.queue_free, CONNECT_ONE_SHOT)
 	await _esperar(2.0)
 	await _se_va_la_gente()

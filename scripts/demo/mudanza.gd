@@ -86,10 +86,11 @@ const LUGARES_LIVING: Array[Vector3] = [
 	Vector3(-3.85, PB, -8.9), Vector3(-3.15, PB, -8.9), Vector3(-2.45, PB, -8.9), Vector3(-1.75, PB, -8.9),
 	Vector3(0.5, PB, -7.55),
 ]
-## En la cocina, sin tapar el paso de la puerta del patio (0,8; -0,35) a la del pasillo (0,1; -1,8).
+## En la cocina, pocos y ordenados: una pareja conversando al centro y uno apoyado en el mesón.
+## Quedan libres el paso de la puerta del patio (0,8; -0,35) a la del pasillo (0,1; -1,8), la
+## franja z ≈ -1 hasta el tablero (3,66; -1,2), el trapero y el balde, la cocina a gas y el refri.
 const LUGARES_COCINA: Array[Vector3] = [
-	Vector3(1.75, PB, -0.95), Vector3(2.35, PB, -1.0), Vector3(1.5, PB, -1.6), Vector3(2.1, PB, -1.65),
-	Vector3(2.7, PB, -1.45), Vector3(1.4, PB, -2.3), Vector3(2.05, PB, -2.25), Vector3(2.75, PB, -2.4),
+	Vector3(1.7, PB, -1.62), Vector3(2.38, PB, -1.55), Vector3(2.95, PB, -2.2),
 ]
 ## En el pasillo, pegados a los muros (queda un paso libre de ~0,6 m).
 const LUGARES_PASILLO: Array[Vector3] = [
@@ -98,12 +99,12 @@ const LUGARES_PASILLO: Array[Vector3] = [
 ## La Jauría invitada, en torno a la mesa de la cocina (aparte de LUGARES_COCINA, que son del
 ## público: antes compartían los tres de atrás y quedaban uno dentro del otro).
 const LUGARES_JAURIA_COCINA: Array[Vector3] = [
-	Vector3(2.75, PB, -3.4), Vector3(2.05, PB, -3.72), Vector3(0.95, PB, -2.5),
+	Vector3(1.3, PB, -2.68), Vector3(1.98, PB, -2.6), Vector3(2.62, PB, -2.75),
 ]
-## Lo que mira la gente de la cocina: los cinco de adelante conversan en corro (su centro) y los
-## de atrás y la Jauría, la mesa con las sopaipillas.
-const CORRO_COCINA := Vector3(2.08, PB + 1.5, -1.33)
-const MESA_COCINA := Vector3(1.6, PB + 0.78, -3.05)
+## Lo que mira la gente de la cocina: la pareja se mira entre sí (el centro del corro) y el del
+## mesón y la Jauría, la mesa con las sopaipillas (contra el muro del fondo).
+const CORRO_COCINA := Vector3(2.04, PB + 1.5, -1.58)
+const MESA_COCINA := Vector3(1.85, PB + 0.78, -3.4)
 
 ## Enchufe de la cocina (en el muro poniente, junto a la puerta del patio).
 const ENCHUFE_COCINA := Vector3(0.2, PB + 0.3, -1.0)
