@@ -785,16 +785,17 @@ var _tolerancia_base := 0.5
 func _aparece_kevin() -> void:
 	if _kevin:
 		return
-	_kevin = _persona(Asistente.Estilo.POLERON, "Kevin", Vector3(7.2, 0, -19.5), PI * 1.15, false, "kevin")
+	# En la vereda, al lado de la banca (más adentro queda metido en el muro de la casa del lado).
+	_kevin = _persona(Asistente.Estilo.POLERON, "Kevin", Vector3(8.0, 0.04, -18.55), -0.9, false, "kevin")
 	_kevin.interactuable.activo = true
 	_kevin.interactuable.texto = "Hablar con el Kevin (con muletas)"
 	_kevin.interactuable.usado.connect(_on_kevin)
-	# Dos muletas apoyadas en la reja de la botillería.
+	# Dos muletas apoyadas en el muro de al lado (la punta queda a 2,5 cm del muro, en z -19,15).
 	var m := Node3D.new()
-	m.position = Vector3(7.75, 0, -19.75)
+	m.position = Vector3(7.55, 0.04, -19.05)
 	main.add_child(m)
 	for k in 2:
-		_cil(m, Vector3(k * 0.12, 0.62, 0), 0.015, 1.25, _mat(Color(0.7, 0.72, 0.75)), Vector3(0.12, 0, 0.06 - k * 0.12))
+		_cil(m, Vector3(k * 0.12, 0.62, 0), 0.015, 1.25, _mat(Color(0.7, 0.72, 0.75)), Vector3(-0.12, 0, 0.06 - k * 0.12))
 
 
 func _on_kevin() -> void:
