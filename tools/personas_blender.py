@@ -72,9 +72,9 @@ def nodos_cuerpo(mujer):
         "cintura": ((0, 0.0, 1.07), (0.135 * (0.82 if mujer else 1.0), 0.082 if mujer else 0.092)),
         "pecho": ((0, -0.005, 1.24), (0.165 * hs * (0.95 if mujer else 1.0), 0.104 if mujer else 0.108)),
         "hombros": ((0, 0.005, 1.40), (0.15 * hs, 0.085)),
-        "base_cuello": ((0, 0.01, 1.43), (0.06 if mujer else 0.066, 0.05 if mujer else 0.055)),
-        "cuello": ((0, 0.012, 1.475), (0.041 if mujer else 0.046, 0.043 if mujer else 0.048)),
-        "cuello2": ((0, 0.015, 1.56), (0.038 if mujer else 0.042, 0.04 if mujer else 0.044)),
+        "base_cuello": ((0, 0.01, 1.43), (0.052 if mujer else 0.058, 0.046 if mujer else 0.05)),
+        "cuello": ((0, 0.012, 1.475), (0.038 if mujer else 0.042, 0.04 if mujer else 0.045)),
+        "cuello2": ((0, 0.015, 1.56), (0.035 if mujer else 0.039, 0.037 if mujer else 0.041)),
     }
     for s, l in ((1, "i"), (-1, "d")):
         n["cadera_" + l] = ((0.088 * s * hc, 0.005, 0.86), (0.088 * hc * fl, 0.09 * fl))
@@ -616,7 +616,7 @@ def nodo_imagen(ob, im):
         nt.nodes.active = n
 
 
-def hornear_cuerpo(ob, nombre):
+def hornear_cuerpo(ob, nombre, cabeza=None):
     if not preparar_cycles():
         return
     im = imagen(nombre + "_sombra", (256, 256))
@@ -624,7 +624,9 @@ def hornear_cuerpo(ob, nombre):
     activar(ob)
     # Solo este cuerpo: los otros quedaban en el mismo lugar y le tapaban la luz (la mujer se
     # horneaba dentro del hombre y salía casi negra, con manchas que parecían deformaciones).
-    otros = [o for o in bpy.context.scene.objects if o != ob and o.type == "MESH" and not o.hide_render]
+    # Su propia cabeza sí se queda: oscurece el cuello bajo la mandíbula.
+    otros = [o for o in bpy.context.scene.objects
+             if o not in (ob, cabeza) and o.type == "MESH" and not o.hide_render]
     for o in otros:
         o.hide_render = True
     bpy.context.scene.cycles.samples = 512
@@ -740,7 +742,7 @@ def main():
         esq, cuerpo, cabeza = persona(nombre, mujer)
         clips(esq)
         if HORNEAR:
-            hornear_cuerpo(cuerpo, nombre)
+            hornear_cuerpo(cuerpo, nombre, cabeza)
         if EXPORTAR:
             exportar(esq, nombre + ".glb")
         esq.location.x = x

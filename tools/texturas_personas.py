@@ -22,6 +22,7 @@ W, H = 128, 64
 CX = 64.0      # centro de la cara en x
 MEDIO = 27.0   # media cara en píxeles (~75 grados)
 GRIS = 0.62
+GRIS_ROSTRO = 0.81  # ver cabeza()
 
 # Identidades: (nombre, rasgos)
 IDENTIDADES = [
@@ -70,7 +71,12 @@ def _sombreado_rostro():
     luz /= np.linalg.norm(luz)
     lam = np.clip((n * luz).sum(axis=2), 0.0, 1.0)
     s = (0.55 + 0.5 * lam) * (0.35 + 0.65 * ao ** 2)
-    return s / np.percentile(s, 92)
+    # El frente de la cara queda en 1 (mismo tono que el cuello y las manos) y el contraste se
+    # aplana: la luz del juego hace el resto. Antes la cara quedaba al 60-78 % de la piel.
+    fx, fy = _malla(s.shape[1], s.shape[0])
+    frente = (np.abs(fx) < 0.6) & (fy > 0.45) & (fy < 0.75)
+    s = s / s[frente].mean()
+    return np.clip(1.0 + (s - 1.0) * 0.6, 0.72, 1.12)
 
 
 def lamina_rostro():
@@ -94,7 +100,11 @@ def cabeza(idx, nombre, r, expr, lamina=None):
         W_, H_ = W, H
     else:
         fx, fy, W_, H_ = lamina["fx"], lamina["fy"], lamina["w"], lamina["h"]
-    rgb = np.full((H_, W_, 3), GRIS)
+    # Gris de la piel: psx_persona lee la textura como sRGB (la pasa a lineal) y la multiplica
+    # por 1.6. Con 0.62 la cara quedaba al 55 % del color de piel y el cuello al 100 %; 0.81
+    # da 1.0 (las cabezas viejas se quedan como estaban).
+    gris = GRIS if lamina is None else GRIS_ROSTRO
+    rgb = np.full((H_, W_, 3), gris)
     a = np.ones((H_, W_))
     rng = np.random.default_rng(900 + idx)
     n = ruido(W_, H_, 16 * W_ // W, 2, 910 + idx)
@@ -110,8 +120,10 @@ def cabeza(idx, nombre, r, expr, lamina=None):
     mult(np.ones_like(fx), 1.0)
     rgb *= (0.98 + n * 0.04)[..., None]
     # Lados y nuca un poco más oscuros (la luz real hace el resto).
+    horneado = lamina is not None  # la escultura ya trae lados, mandíbula y mentón
     lado = np.clip((np.abs(fx) - 0.7) / 0.8, 0, 1)
-    mult(lado, 0.9)
+    if not horneado:
+        mult(lado, 0.9)
     # Frente iluminada y cuencas de los ojos.
     ojo_y = 0.47 if not nino else 0.5
     for s in (-1, 1):
@@ -135,9 +147,9 @@ def cabeza(idx, nombre, r, expr, lamina=None):
         surco &= (fy > 0.63) & (fy < 0.74)
         mult(surco.astype(float), 0.88 if not viejo else 0.75)
     mandibula = np.clip((np.abs(fx) - 0.55) / 0.3, 0, 1) * np.clip((fy - 0.62) / 0.2, 0, 1)
-    mult(mandibula, 0.82)
+    mult(mandibula, 0.82 if not horneado else 0.94)
     bajo_menton = np.clip((fy - 0.9) / 0.08, 0, 1)
-    mult(bajo_menton, 0.72)
+    mult(bajo_menton, 0.72 if not horneado else 0.9)
 
     # Boca.
     boca_y = 0.725 if not nino else 0.71
@@ -202,7 +214,7 @@ def cabeza(idx, nombre, r, expr, lamina=None):
                 y -= 0.006
             m = (np.abs(fx - x) < 0.025) & (np.abs(fy - y) < grosor)
             a[m] = 0.25
-            rgb[m] = GRIS * 0.85
+            rgb[m] = gris * 0.85
 
     # Barba, bigote.
     barba = r.get("barba")
@@ -218,11 +230,11 @@ def cabeza(idx, nombre, r, expr, lamina=None):
             a[pts] = np.clip(0.84 - dist[pts] * 0.8, 0.74, 0.84)
         else:
             a[dentro] = np.clip(0.55 - dist[dentro] * 6.0, 0.25, 0.55) + rng.random(dentro.sum()) * 0.06
-            rgb[dentro] = GRIS * (0.85 + n[dentro][..., None] * 0.2)
+            rgb[dentro] = gris * (0.85 + n[dentro][..., None] * 0.2)
     if r.get("bigote") or barba == "completa":
         bg = (np.abs(fx) < 0.24) & (fy > nariz_b + 0.035) & (fy < boca_y - 0.02)
         a[bg] = 0.25
-        rgb[bg] = GRIS * 0.8
+        rgb[bg] = gris * 0.8
     if r.get("pecas"):
         for _ in range(18):
             x = rng.uniform(-0.55, 0.55)
