@@ -601,12 +601,13 @@ func _on_accion_libre() -> void:
 			if c != null:
 				_secar(c)
 			else:
-				# Sin charco cerca, lo deja apoyado ahí mismo.
-				var v: Node3D = jugador.soltar(main, p)
+				# Sin charco cerca, lo deja en el suelo frente a Nico, donde se pueda volver a tomar.
+				var donde := _punto_para_dejar()
+				var v: Node3D = jugador.soltar(main, donde)
 				v.queue_free()
 				_carga_tipo = ""
 				_modo_trapero = "suelo"
-				var t := _cargable("trapero", Vector3(p.x, jugador.global_position.y, p.z), jugador.rotation.y)
+				var t := _cargable("trapero", donde, jugador.rotation.y)
 				t.texto = "Tomar el trapero"
 		"bombo", "ampli", "estuche":
 			if p.distance_to(_centro_escenario()) > 2.6:
@@ -623,6 +624,37 @@ func _on_accion_libre() -> void:
 			_carga_tipo = ""
 		_:
 			super()
+
+
+## Punto del suelo frente a Nico donde dejar algo: lo más lejos posible (hasta 0,9 m) sin que quede
+## metido en un muro o un mueble y con piso debajo a la altura de sus pies. Si no hay, a sus pies.
+## (Antes el trapero se dejaba a 0,9 m pasara lo que pasara y podía quedar dentro de un muro,
+## donde el rayo de interacción ya no lo alcanza.)
+func _punto_para_dejar() -> Vector3:
+	var espacio := jugador.get_world_3d().direct_space_state
+	var pie := jugador.global_position
+	var forma := CylinderShape3D.new()
+	forma.radius = 0.18
+	forma.height = 1.2
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = forma
+	q.collision_mask = 1
+	q.exclude = [jugador.get_rid()]
+	for dist in [0.9, 0.7, 0.5, 0.3]:
+		var p: Vector3 = jugador.punto_al_frente(dist)
+		# Que no haya nada entre Nico y el punto (no dejarlo al otro lado de un muro).
+		var rayo := PhysicsRayQueryParameters3D.create(pie + Vector3(0, 0.7, 0), p + Vector3(0, 0.7, 0), 1, [jugador.get_rid()])
+		if not espacio.intersect_ray(rayo).is_empty():
+			continue
+		q.transform = Transform3D(Basis(), p + Vector3(0, 0.7, 0))
+		if not espacio.intersect_shape(q, 1).is_empty():
+			continue
+		var abajo := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p + Vector3(0, -0.5, 0), 1, [jugador.get_rid()])
+		var h := espacio.intersect_ray(abajo)
+		if h.is_empty() or absf(h.position.y - pie.y) > 0.15:
+			continue
+		return Vector3(p.x, h.position.y, p.z)
+	return pie
 
 
 func _centro_escenario() -> Vector3:
@@ -1172,6 +1204,23 @@ func _nuevo_charco(en_cable := false) -> void:
 	var c := {"nodo": nodo, "inter": i, "en_cable": en_cable or mudanza.charco_toca_cable(nodo), "tam": 0.3}
 	i.usado.connect(_secar.bind(c))
 	charcos.append(c)
+	_asegurar_trapero()
+
+
+## Si el trapero se perdió (no está en la mano ni en el suelo, o quedó donde no se alcanza: bajo
+## el piso, fuera de la casa por un muro), vuelve a su lugar en la cocina junto al balde.
+func _asegurar_trapero() -> void:
+	if jugador.cargado and _carga_tipo == "trapero":
+		return
+	for g in get_tree().get_nodes_in_group("cargables"):
+		if is_instance_valid(g) and not g.is_queued_for_deletion() and str(g.get_meta("tipo", "")) == "trapero":
+			var y: float = g.global_position.y - 0.4
+			if y > mudanza.PB - 0.5 and y < 6.0:
+				return
+			g.queue_free()
+	_modo_trapero = "apoyado"
+	var t := _cargable("trapero", mudanza.TRAPERO_LUGAR, mudanza.TRAPERO_ROT_Y)
+	t.texto = "Tomar el trapero"
 
 
 func _charco_cerca(p: Vector3, dist: float):
@@ -1189,7 +1238,8 @@ func _secar(c: Dictionary) -> void:
 	if not c in charcos:
 		return
 	if not (jugador.cargado and _carga_tipo == "trapero"):
-		hud.aviso("Necesitas el trapero (está en la cocina, al lado del refri).", 3.0)
+		_asegurar_trapero()
+		hud.aviso("Necesitas el trapero (sigue la flecha verde).", 3.0)
 		return
 	charcos.erase(c)
 	charcos_secados += 1
