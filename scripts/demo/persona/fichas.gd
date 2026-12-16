@@ -150,7 +150,7 @@ const FICHAS := {
 		"pelo": "chasquilla_lado", "color_pelo": Color(0.15, 0.1, 0.07), "color_piel": Color(0.86, 0.68, 0.55),
 		"accesorios": ["munequeras"], "cinturon": true, "mochila": true, "color_mochila": Color(0.12, 0.12, 0.14)},
 	# El cabro del polerón noventero: un niño. Nadie se acuerda de su cara.
-	"cabro_fantasma": {"estilo": E.POLERON, "mujer": false, "especial": true, "altura": 0.74,
+	"cabro_fantasma": {"estilo": E.POLERON, "mujer": false, "especial": true, "altura": 0.88,
 		"cara": "cabro_borroso", "contextura": "nino", "tex_ropa": "tela_lana", "capucha": true,
 		"estampado": "", "pantalon": Color(0.2, 0.25, 0.38), "tex_pant": "tela_jeans",
 		"zapato": Color(0.85, 0.85, 0.82), "tipo_zapato": "zapatilla", "pelo": "corto",
